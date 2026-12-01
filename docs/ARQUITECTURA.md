@@ -1,0 +1,67 @@
+# Arquitectura
+
+Estado 2026-12-01: implementado sólo `config/` y la app `accounts`; lo demás es la estructura acordada para lo que se construya (AR-xx).
+
+## Vista general
+
+- AR-01 Un solo backend Django sirve tres cosas: la API (`/api/`, Django Ninja), el admin (`/admin/`) y, en el despliegue, el build de React. Todo en el mismo origen (ADR-06).
+- AR-02 PostgreSQL guarda todo el estado: usuarios, plantillas, checklists, evidencia (metadatos) e historial. Los archivos de evidencia van a una carpeta del equipo (`MEDIA_ROOT`), fuera del repositorio.
+- AR-03 El frontend React sólo muestra y pide; toda regla de negocio y todo permiso se decide en el backend (DJ-05, FE-04).
+
+## Carpetas
+
+```text
+kmv_todolist/
+  AGENTS.md, README.md, .gitignore
+  docs/
+  backend/
+    manage.py, requirements.txt, .env (no se versiona), venv/ (no se versiona)
+    config/          settings, urls, api.py (NinjaAPI que reúne los routers)
+    accounts/        usuario propio, roles, sesión
+    qc_templates/    plantillas, versiones, secciones e ítems
+    checklists/      trabajos, checklists, ítems, evidencia, revisión, propuestas
+    audit/           eventos del historial y alertas
+  frontend/
+    src/
+      api/           cliente HTTP único (cookie + CSRF) y tipos del contrato
+      features/      una carpeta por función: auth, jobs, checklist, review
+      ui/            componentes reutilizables sin lógica de dominio
+```
+
+- AR-04 Cada app de Django tiene la misma forma: `models.py`, `admin.py`, `schemas.py` (entrada y salida de la API), `services.py` (reglas de negocio), `api.py` (router Ninja delgado), `tests/`.
+- AR-05 Dependencias permitidas: `checklists` usa `qc_templates` y `audit`; `audit` no depende de nadie salvo `accounts`; ninguna app importa de `config` salvo settings.
+
+## API
+
+Prefijo `/api/`. Contrato propuesto; cada spec define el suyo y lo confirma al implementarse.
+
+- `GET /api/auth/csrf`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` (SPEC-01).
+- `GET /api/templates`, `GET /api/templates/{id}/current` (SPEC-02). Al inicio las plantillas se editan desde el admin.
+- `GET /api/jobs`, `POST /api/jobs`, `GET /api/jobs/{id}` (SPEC-03).
+- `GET /api/checklists/{id}`, `PATCH /api/checklists/{id}/items/{item_id}`, `POST /api/checklists/{id}/items`, `POST /api/checklists/{id}/items/{item_id}/evidence` (SPEC-03).
+- `POST /api/checklists/{id}/submit`, `POST /api/checklists/{id}/review`, `GET /api/review/inbox`, `POST /api/proposals/{id}/promote` (SPEC-04).
+- `GET /api/checklists/{id}/history` (SPEC-05).
+
+Errores con forma fija: `{"code": "CHECKLIST_NOT_SUBMITTABLE", "message": "...", "details": {...}}`; el código es estable y el mensaje es para la persona.
+
+## Sesión y seguridad
+
+- AR-06 Sesión de Django con cookie httpOnly y protección CSRF; nada de JWT (ADR-06). El frontend pide `/api/auth/csrf` al arrancar y envía `X-CSRFToken` en cada escritura.
+- En desarrollo, Vite (5173) reenvía `/api` a Django (8000) con su proxy, así navegador y API comparten origen.
+- Permisos por rol (grupo) y por propiedad: un diseñador sólo ve y toca sus checklists; el revisor ve todos (SPEC-01).
+
+## Despliegue local
+
+- AR-07 En la red de la oficina: un equipo Windows siempre encendido con PostgreSQL, Django servido por waitress (gunicorn no corre en Windows) y el build de React (`pnpm build`) servido como archivos estáticos desde el mismo origen. Alternativa: Docker Compose si el equipo lo permite (PEN-12).
+- AR-08 Respaldos diarios de la base (`pg_dump`) y de `MEDIA_ROOT` (PEN-09).
+
+## Configuración
+
+Variables en `backend/.env`, leídas en `config/settings.py` con python-dotenv (ADR-12):
+
+- `DJANGO_SECRET_KEY`: obligatoria.
+- `DJANGO_DEBUG`: `1` sólo en desarrollo.
+- `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` (por defecto `127.0.0.1`), `DB_PORT` (por defecto `5432`).
+- Futuras: `DJANGO_ALLOWED_HOSTS`, `MEDIA_ROOT` (PEN-10, DA-05).
+
+Zona horaria: `TIME_ZONE = 'America/Lima'` con `USE_TZ = True`: la base guarda UTC y el admin muestra hora de Lima (DJ-08).
