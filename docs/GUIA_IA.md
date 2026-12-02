@@ -5,8 +5,8 @@ Protocolo obligatorio para cualquier IA que modifique este proyecto. Si contradi
 ## Contexto mínimo
 
 - Aplicación local de checklists de QC: Django + Django Ninja + PostgreSQL en `backend/`, React + TypeScript + Vite en `frontend/`.
-- Roles: diseñador (`Designer`) y revisor de QC (`Reviewer`); el superusuario de Django administra usuarios (SPEC-01).
-- No depende de Smartsheet ni de internet. Un trabajo se enlaza con Smartsheet sólo por un texto de referencia (ADR-11).
+- Roles locales: diseñador (`Designer`) y revisor de QC (`Reviewer`). Dos cuentas superusuario administran usuarios y pueden consultar todas las hojas habilitadas (SPEC-01, SPEC-06).
+- Django consulta Smartsheet en modo de sólo lectura y enlaza el checklist local por hoja y fila. El To-Do List usa sus propios endpoints (ADR-13).
 - Los secretos viven sólo en `backend/.env`.
 
 ## Flujo de trabajo (SDD)

@@ -14,41 +14,44 @@ Que el revisor de QC pueda asegurarse de que cada diseñador hizo realmente las 
 - RQ-04 Lo que hizo: el diseñador marca cada ítem como hecho o no aplica; "no aplica" exige justificación (SPEC-03).
 - RQ-05 Lo que faltó: el diseñador puede agregar ítems propios a su checklist; quedan marcados con quién los agregó y pueden proponerse para la plantilla general (SPEC-03, SPEC-04).
 - RQ-06 Evidencia: los ítems marcados como críticos exigen evidencia (archivo, captura, enlace o valor medido) antes de darse por hechos (SPEC-03).
-- RQ-07 Revisión: el diseñador envía el checklist a QC; el revisor lo aprueba o lo devuelve con observaciones. Un trabajo sólo está terminado con el checklist aprobado (SPEC-04).
-- RQ-08 Usuarios y roles: inicio de sesión propio; roles diseñador y revisor de QC; el administrador da de alta y de baja usuarios (SPEC-01).
+- RQ-07 Revisión: el diseñador envía el checklist a QC. El revisor lo aprueba o lo devuelve con observaciones. La aprobación registra el cierre del QC en la app (SPEC-04).
+- RQ-08 Usuarios y roles: inicio de sesión propio, con roles diseñador y revisor de QC. Dos cuentas superusuario administran los usuarios locales y sus permisos (SPEC-01).
 - RQ-09 Nadie aprueba su propio trabajo, aunque tenga rol de revisor (SPEC-04).
 - RQ-10 Historial inmutable: quién marcó qué, cuándo, con qué evidencia, y cada envío, aprobación y devolución (SPEC-05).
 - RQ-11 Señales para el revisor: avisar cuando muchos ítems se marcan en muy poco tiempo y permitir verificar ítems al azar (SPEC-05).
-- RQ-12 Local: funciona en la red de la oficina sin internet ni Smartsheet (ADR-01).
-- RQ-13 Complementa, no reemplaza: Smartsheet sigue siendo la fuente de verdad de los proyectos; el trabajo se enlaza por texto (Stable ID o número de proyecto) (ADR-11).
+- RQ-12 Local: Django y PostgreSQL corren en el equipo Windows de la oficina. Actualizar los datos de origen requiere conexión a Smartsheet (ADR-01, ADR-13).
+- RQ-13 Smartsheet es la fuente de verdad de los proyectos, las asignaciones y su estado operativo. Django sólo consulta esos datos y registra el QC en PostgreSQL (ADR-13).
 - RQ-14 Escalable: más usuarios, plantillas, tipos de ítem y equipos sin rehacer el modelo (ADR-04, ADR-09).
 - RQ-15 Respaldos: la base y los archivos de evidencia se respaldan automáticamente (PEN-09).
+- RQ-16 Consulta de trabajos: mostrar por proyecto, hoja, responsable, fecha y estado las columnas necesarias de las hojas habilitadas. El detalle enlaza el checklist local por hoja y fila (SPEC-06).
+- RQ-17 Asignaciones: admitir contactos simples o múltiples y nombres guardados como texto o como opciones de lista. Los superusuarios resuelven los vínculos ambiguos con cuentas locales (SPEC-06).
 
 ## Límites honestos
 
 - El sistema no puede probar que una prueba de calidad se hizo; reduce la posibilidad de marcar sin hacer mediante evidencia obligatoria, tiempos por ítem, muestreo y revisión humana.
 - Al ser local, si el equipo que lo aloja está apagado nadie puede usarlo; y sin respaldos una falla de disco pierde todo.
-- No hay sincronización con Smartsheet: si el trabajo cambia de nombre o se cierra en Smartsheet, el checklist no se entera.
+- La consulta a Smartsheet es de sólo lectura. Los cambios que se hagan allí aparecen al actualizar la vista y la aprobación de QC queda registrada en la app.
 
 ## Decisiones abiertas
 
 - DA-01 Idioma de la interfaz: español, inglés o ambos.
 - DA-02 Librería de componentes del frontend (propuesta: Fluent 2, como en el panel de permisos).
-- DA-03 Quién crea el trabajo y su checklist: el diseñador (propuesta) o el revisor al asignarlo.
+- DA-03 Quién puede iniciar el checklist local de un trabajo ya asignado en Smartsheet y con qué acción. La primera vista es de consulta.
 - DA-04 Si habrá varias plantillas (por tipo de trabajo o etapa) desde el inicio o una sola.
 - DA-05 Archivos de evidencia: tipos permitidos, tamaño máximo y carpeta en el equipo.
 - DA-06 Umbral de la alerta de marcado rápido (propuesta: 10 ítems en menos de 2 minutos).
 - DA-07 Si un revisor de QC puede ser también diseñador (afecta RQ-09 y la asignación de revisión).
+- DA-08 Qué hojas usar en la primera vista (producción actual o prototipo KMV 2.0), qué columna define la fecha de filtro en cada hoja y qué campos mostrar.
 
 ## Pendientes (backlog priorizado)
 
 ### PEN-01 Confirmar la base y el admin
 
-Prioridad: alta. Estado: parcial. `makemigrations accounts` generó `accounts/migrations/0001_initial.py` (2026-12-01 17:10). Falta confirmar `migrate`, `createsuperuser` y entrar a `/admin` viendo Users y Groups.
+Prioridad: alta. Estado: parcial. `showmigrations --plan` confirmó que las migraciones iniciales están aplicadas. Falta verificar las dos cuentas superusuario y el acceso a Users y Groups en `/admin`.
 
 ### PEN-02 Git
 
-Prioridad: alta. Estado: sin empezar. `git init` en la raíz desde Windows (ya existe `.gitignore`), primer commit sin `backend/.env` ni `venv`.
+Prioridad: alta. Estado: terminado. El repositorio ya tiene un commit en `main`. `backend/.env` y el venv están ignorados y fuera del índice.
 
 ### PEN-03 Contenido de la plantilla inicial
 
@@ -58,13 +61,17 @@ Prioridad: alta. Estado: sin empezar. Reunir con el revisor de QC la lista actua
 
 Prioridad: alta. Estado: parcial (usuario propio creado). Grupos `Designer` y `Reviewer`, API de inicio y cierre de sesión con cookie y CSRF (SPEC-01).
 
+### PEN-14 Consulta de trabajos de Smartsheet
+
+Prioridad: alta. Estado: acceso de prueba confirmado, implementación pendiente. Crear el cliente de lectura de Django, resolver asignaciones y exponer listado y detalle (SPEC-06). Falta confirmar las primeras hojas, la fecha y las columnas visibles (DA-08).
+
 ### PEN-05 Plantillas versionadas
 
 Prioridad: alta. Estado: spec en borrador. App `qc_templates`, modelos, admin para editarlas y publicar versiones (SPEC-02).
 
 ### PEN-06 Checklist por trabajo
 
-Prioridad: alta. Estado: spec en borrador. App `checklists`: trabajo, checklist, ítems, ítems agregados y evidencia (SPEC-03).
+Prioridad: alta. Estado: spec en borrador. App `checklists` para enlazar el trabajo de origen con su checklist local, ítems agregados y evidencia (SPEC-03, PEN-14).
 
 ### PEN-07 Revisión de QC
 
@@ -84,10 +91,11 @@ Prioridad: alta antes del uso real. Estado: sin empezar.
 - Usuario de PostgreSQL propio para la app (hoy se usa `postgres`, superusuario del servidor).
 - Nueva `DJANGO_SECRET_KEY` y nueva contraseña de la base: las actuales se compartieron en una conversación.
 - `DJANGO_DEBUG` apagado y `ALLOWED_HOSTS` con el nombre o IP del equipo.
+- Configurar un token propio para la app, asociado a una cuenta con acceso de lectura a las hojas habilitadas (ADR-13).
 
 ### PEN-11 Frontend
 
-Prioridad: media. Estado: plantilla de Vite sin cambios. Cliente de API con cookie y CSRF, inicio de sesión, lista de mis trabajos, checklist y bandeja del revisor. Depende de DA-01, DA-02 y PEN-04.
+Prioridad: media. Estado: plantilla de Vite sin cambios. Cliente con cookie y CSRF, inicio de sesión, primera vista de consulta y detalle por trabajo (PEN-04, PEN-14). Luego, edición del checklist y bandeja del revisor (PEN-06, PEN-07). Depende también de DA-01 y DA-02.
 
 ### PEN-12 Despliegue en la red de la oficina
 

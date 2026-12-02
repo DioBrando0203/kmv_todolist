@@ -7,8 +7,9 @@ Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se di
 ## Usuarios (`accounts`)
 
 - MD-01 `User` (implementado): hereda de `AbstractUser` (username, password, email, first_name, last_name, is_active, is_staff, is_superuser, groups). Sin campos propios por ahora.
-- MD-02 Roles con grupos de Django: `Designer` y `Reviewer` (ADR-08). El superusuario administra usuarios. Una persona puede tener los dos grupos (DA-07).
+- MD-02 Roles con grupos de Django: `Designer` y `Reviewer` (ADR-08). Las dos cuentas con `is_superuser` administran usuarios. La combinación de los dos grupos está pendiente de DA-07.
 - MD-03 Las bajas se hacen con `is_active = False`, nunca borrando: el historial conserva a quién se refiere.
+- MD-20 Vinculación de cuentas con asignaciones de Smartsheet (SPEC-06): los contactos se resuelven por correo y los nombres en texto mediante una correspondencia local confirmada por un superusuario. Se conserva el alcance de hoja y columna cuando haga falta distinguir nombres iguales.
 
 ## Plantillas (`qc_templates`)
 
@@ -21,7 +22,7 @@ Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se di
 
 ## Trabajos y checklists (`checklists`)
 
-- MD-08 `Job`: reference (texto libre: Stable ID o número de proyecto de Smartsheet, ADR-11), title, designer (User), created_by, status (`open`, `done`). Un trabajo puede tener más de un checklist si DA-04 lo requiere.
+- MD-08 `Job`: vínculo local del QC con un trabajo de Smartsheet. `source_sheet_id` y `source_row_id` se guardan como texto y su par es único. `project_reference` permite agrupar trabajos en la vista sin sustituir la identidad de la fila. El título, los responsables, la fecha y el estado operativo se leen de Smartsheet. El estado de QC se obtiene del checklist local. La consulta puede mostrar trabajos que aún no tienen vínculo local (ADR-13, SPEC-06).
 - MD-09 `Checklist`: job, template_version, owner (User, el diseñador), status, submitted_at, reviewed_at, reviewer (User), review_round (1, 2, 3... sube con cada devolución).
 - MD-10 Estados del checklist:
   - `in_progress`: el diseñador trabaja.

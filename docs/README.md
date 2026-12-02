@@ -28,5 +28,6 @@ Docs escritos para IA y personas: listas e IDs citables, sin tablas ni separador
 - `specs/SPEC-03-checklist-trabajo.md`: checklist de cada trabajo, ítems agregados y evidencia.
 - `specs/SPEC-04-revision-qc.md`: envío a QC, aprobación, devolución y propuestas a la plantilla.
 - `specs/SPEC-05-historial-alertas.md`: historial inmutable y alertas para el revisor.
+- `specs/SPEC-06-consulta-smartsheet.md`: lectura de hojas y asignaciones, lista por proyecto y detalle con checklist local.
 - `bloqueos/BLOQUEOS.md`: errores conocidos, causa y solución (B-xx).
 - `bitacora/BITACORA.md`: registro de tareas con fecha, estado y evidencia.

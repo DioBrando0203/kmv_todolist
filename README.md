@@ -6,7 +6,7 @@ Checklist de control de calidad (QC) para el equipo de diseño:
 - Cada diseñador marca lo que hizo, agrega lo que faltó y adjunta evidencia.
 - El revisor de QC revisa, aprueba o devuelve antes de que el trabajo se dé por terminado.
 
-Corre de forma local en un equipo Windows de la oficina. Complementa a Smartsheet, no lo reemplaza.
+Corre de forma local en un equipo Windows de la oficina. La vista prevista consulta los trabajos asignados y su estado en Smartsheet con acceso de sólo lectura. El checklist de cada trabajo se guarda en PostgreSQL. El acceso al prototipo se verificó por API. Las pantallas de consulta están pendientes. Ver [SPEC-06](docs/specs/SPEC-06-consulta-smartsheet.md).
 
 ## Stack
 

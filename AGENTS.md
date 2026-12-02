@@ -2,7 +2,7 @@
 
 KMV To-Do List: checklist de control de calidad (QC) para el equipo de diseño. Una plantilla general para todos los diseñadores; cada uno marca lo que hizo, agrega lo que faltó y adjunta evidencia; el revisor de QC lo revisa y aprueba antes de dar el trabajo por terminado.
 
-Estado 2026-12-01 17:37: proyecto recién creado. Django con usuario propio (`accounts.User`) y migración inicial generada; frontend Vite + React + TypeScript sin pantallas propias. Sin git todavía. Detalle en `docs/bitacora/BITACORA.md`.
+Estado 2026-12-02: Django con usuario propio (`accounts.User`) y migraciones iniciales aplicadas; frontend Vite + React + TypeScript sin pantallas propias. Git inicializado. Lectura del prototipo Smartsheet verificada por API, con integración en la app pendiente (SPEC-06). Detalle en `docs/bitacora/BITACORA.md`.
 
 ## ¿Qué podemos continuar?
 
@@ -12,12 +12,12 @@ Antes de modificar, leer este archivo y `docs/README.md` (orden de lectura). Met
 
 ## Requisitos permanentes
 
-- Proyecto aparte y local: corre en un equipo Windows de la oficina, sin internet obligatorio y sin depender de Smartsheet (ADR-01).
-- Complementa, no reemplaza: Smartsheet sigue siendo la fuente de verdad de los proyectos. Este sistema sólo guarda el checklist de QC y su revisión; enlaza cada trabajo por texto (Stable ID o número de proyecto), sin llamar a Smartsheet (ADR-11).
+- Proyecto aparte y local: Django y PostgreSQL corren en un equipo Windows de la oficina (ADR-01). La consulta de los trabajos requiere conexión directa a Smartsheet y usa los endpoints del To-Do List (ADR-13).
+- Smartsheet es la fuente de verdad de proyectos y asignaciones. Se consulta sólo en lectura. El checklist de QC se guarda en PostgreSQL y se enlaza al trabajo por ID de hoja y fila (ADR-13, SPEC-06).
 - Ningún diseñador aprueba su propio trabajo (RQ-09).
 - Una plantilla publicada no cambia los checklists ya iniciados: cada checklist guarda su copia (ADR-09).
 - El historial no se edita ni se borra (ADR-10).
-- Secretos sólo en `backend/.env` (clave de Django y contraseña de PostgreSQL). Nunca en `settings.py`, docs, bitácora, commits ni chats.
+- Secretos sólo en `backend/.env` (clave de Django, contraseña de PostgreSQL y token de Smartsheet al configurar la integración). Nunca en `settings.py`, docs, bitácora, commits ni chats.
 - No registrar nombres ni correos de personas reales en docs, bitácora ni datos de prueba; usar roles ("revisor de QC", "diseñador") y datos sintéticos (`persona1@example.com`).
 - Código, modelos, campos, grupos y rutas en inglés; conversación y docs en español.
 
