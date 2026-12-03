@@ -16,7 +16,7 @@ flowchart LR
     subgraph office["Equipo Windows de la oficina"]
         react["React + Vite · puerto 5173<br/>Plantilla disponible, pantallas pendientes"]
         admin["Admin de Django · /admin/<br/>Usuarios y grupos"]
-        api["Django Ninja · /api/<br/>Sesión, consulta y QC"]
+        api["Django Ninja · /api/<br/>Sesión disponible, consulta y QC pendientes"]
         services["Servicios de Django<br/>Permisos y reglas de negocio"]
         client["Cliente de Smartsheet"]
         db[("PostgreSQL<br/>Hoy: usuarios y datos de Django<br/>Previsto: plantillas, checklists e historial")]
@@ -25,7 +25,7 @@ flowchart LR
 
     people -->|"Superusuario"| admin
     people -.->|"Uso diario"| react
-    react -.->|"Proxy de Vite → Django en 8000"| api
+    react -->|"Proxy de Vite → Django en 8000"| api
     admin --> db
     api -.-> services
     services -.->|"ORM de Django"| db
@@ -34,8 +34,8 @@ flowchart LR
     client -.->|"GET a la API oficial"| smart
 ```
 
-- En el repositorio ya existe el proxy de Vite para `/api`. La línea punteada muestra que todavía falta montar las rutas de Django Ninja. [Configuración de Vite](../frontend/vite.config.ts) · [Rutas de Django](../backend/config/urls.py)
-- La vista prevista usa la sesión de Django para autenticar al navegador. El token de acceso a Smartsheet se usa en el backend. Django consultará la API oficial directamente. [Arquitectura](ARQUITECTURA.md) · [ADR-13](decisiones/ADR.md#adr-13-lectura-directa-de-smartsheet-desde-django)
+- El proxy de Vite reenvía `/api` a Django. Las rutas de sesión ya están montadas. La pantalla de inicio de sesión de React está pendiente. [Configuración de Vite](../frontend/vite.config.ts) · [Rutas de Django](../backend/config/urls.py)
+- La API autentica al navegador con la sesión de Django. El token de acceso a Smartsheet se usará en el backend para consultar la API oficial directamente. [Arquitectura](ARQUITECTURA.md) · [ADR-13](decisiones/ADR.md#adr-13-lectura-directa-de-smartsheet-desde-django)
 
 ## 2. Clases que ya existen
 
@@ -60,7 +60,7 @@ classDiagram
     UserAdmin ..> User : administra
 ```
 
-`accounts.User` es la clase propia. `AbstractUser`, `Group` y `UserAdmin` vienen de Django. La relación con `Group` se hereda. Los grupos concretos `Designer` y `Reviewer` se crearán mediante la migración de PEN-04. [Modelo](../backend/accounts/models.py) · [Registro en el admin](../backend/accounts/admin.py) · [SPEC-01](specs/SPEC-01-usuarios-roles.md)
+`accounts.User` es la clase propia. `AbstractUser`, `Group` y `UserAdmin` vienen de Django. La relación con `Group` se hereda. Los grupos concretos `Designer` y `Reviewer` se crean mediante la migración de PEN-04. [Modelo](../backend/accounts/models.py) · [Registro en el admin](../backend/accounts/admin.py) · [SPEC-01](specs/SPEC-01-usuarios-roles.md)
 
 ## 3. Clases previstas para el QC
 
@@ -202,7 +202,7 @@ stateDiagram-v2
 
 ## 6. Dónde mirar al implementar
 
-- `config/` conecta las piezas. Carga la configuración, habilita el admin y reunirá los routers de Django Ninja.
-- `accounts/` gestiona cuentas, grupos y sesión. Empieza aquí para completar PEN-04. [Guía de Django](GUIA_DJANGO.md)
+- `config/` conecta las piezas. Carga la configuración, habilita el admin y monta el router de sesión en Django Ninja.
+- `accounts/` gestiona cuentas, grupos y sesión. [Guía de Django](GUIA_DJANGO.md)
 - `qc_templates/` gestionará borradores y publicación. `checklists/` gestionará el vínculo con el trabajo, las tareas y sus revisiones. `audit/` registrará los eventos que produce ese flujo. [Dependencias permitidas](ARQUITECTURA.md#carpetas)
 - En cada app, `api.py` recibe la petición, `schemas.py` define sus datos y `services.py` aplica las reglas de negocio. `models.py` define lo que se guarda. La interpretación de celdas de Smartsheet queda en el cliente de integración, de modo que las reglas de permisos se pueden probar con filas sintéticas. [Reglas de código](reglas/REGLAS.md)

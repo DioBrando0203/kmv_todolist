@@ -67,3 +67,10 @@ Estado: terminada (migración de grupos). La API de sesión sigue pendiente en P
 Cambios: se corrigió `apps.getmodel` por `apps.get_model` en `accounts.0002_create_role_groups` mientras la migración estaba pendiente. Se actualizó SPEC-01, PEN-04 y la guía práctica.
 Evidencia: `sqlmigrate` mostró una operación Python. `migrate accounts 0002_create_role_groups` terminó con `OK` y `showmigrations accounts` marcó `0002` como aplicada. Una consulta ORM confirmó un grupo `Designer` y un grupo `Reviewer`. `check` y `makemigrations --check --dry-run` pasaron. `manage.py test` encontró 0 pruebas.
 Notas: la migración asegura los nombres de los grupos. La asignación de cuentas se hace en el admin.
+
+## 2026-12-03 12:02 -05:00 API de sesión con Django Ninja
+
+Estado: terminada (PEN-04). Las comprobaciones de acceso a trabajos y QC quedan en las specs de esas funciones.
+Cambios: Django Ninja en `/api/` con CSRF, login, logout y usuario actual. Swagger sirve sus archivos desde el paquete instalado. La API usa la sesión de Django y expone los roles de la cuenta. Se actualizaron SPEC-01, PEN-04, los ADR y la documentación de arranque y arquitectura.
+Evidencia: cinco pruebas del flujo fallaron antes de montar las rutas y pasan en una base PostgreSQL temporal. Comprueban cookies y rotación de CSRF, sesión y cierre, credenciales inválidas, roles y validación de entradas. `manage.py check` y `makemigrations --check --dry-run` pasaron. El cliente de Django obtuvo 200 en la documentación interactiva y en OpenAPI, que listó las cuatro rutas.
+Notas: la consulta en la base de desarrollo encontró una cuenta superusuario activa habilitada para el admin. PEN-01 conserva pendiente la confirmación de la segunda cuenta.

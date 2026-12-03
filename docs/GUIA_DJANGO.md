@@ -152,7 +152,7 @@ flowchart LR
 ### Usa lo que ya trae Django
 
 - **Usuarios, admin y grupos.** Conserva `accounts.User`, `UserAdmin` y el modelo `Group`. En futuros modelos que necesiten apuntar a un usuario, usa `settings.AUTH_USER_MODEL` en la relación. Al consultar el modelo activo desde código Python, usa `get_user_model()`. [Modelo de usuario de Django](https://docs.djangoproject.com/en/6.1/topics/auth/customizing/#referencing-the-user-model)
-- **Sesión y CSRF.** Cuando empieces la API de sesión (PEN-04), usa la autenticación de Django y la cookie de sesión. CSRF comprueba que las peticiones que cambian datos lleven un token válido asociado al navegador. El primer endpoint de lectura que vale la pena probar es `GET /api/auth/me`. Prueba una sesión válida y una petición sin sesión. [SPEC-01](specs/SPEC-01-usuarios-roles.md)
+- **Sesión y CSRF.** La API ya usa la autenticación de Django y la cookie de sesión. CSRF comprueba que las peticiones que cambian datos lleven un token válido asociado al navegador. Puedes comparar `GET /api/auth/me` en una sesión válida y en una ventana privada sin sesión. [SPEC-01](specs/SPEC-01-usuarios-roles.md)
 
 ### Adapta lo útil del proyecto de Smartsheet
 
@@ -166,4 +166,12 @@ flowchart LR
 - **Cliente de Smartsheet.** Conoce la API externa y sus formatos de celdas. Entrega al servicio los campos que éste necesita. Así puedes probar el servicio con filas sintéticas sin llamar a Smartsheet.
 - **Modelos y migraciones.** Declaran lo que persiste en PostgreSQL. El enlace del checklist se identifica por hoja y fila, aunque varias filas compartan la referencia visible del proyecto. La unicidad del par se puede hacer cumplir en la base.
 
-El siguiente paso después de la práctica de roles es terminar la sesión de la API en PEN-04. Para PEN-14 sigue abierta DA-08, donde se eligen las hojas, las columnas visibles y la fecha de filtro. Empieza con el camino completo de una hoja hasta el detalle, y usa el segundo formato de asignación para comprobar qué parte de la lectura conviene compartir. [Pendientes](REQUERIMIENTOS.md#pendientes-backlog-priorizado) · [Reglas de código](reglas/REGLAS.md)
+## 6. Prueba la API de sesión
+
+Con Django corriendo, abre `http://127.0.0.1:8000/api/docs`. Al probarlo con el admin, usa el mismo nombre de host en ambas URLs para compartir la cookie.
+
+1. En una ventana privada, abre `http://127.0.0.1:8000/api/auth/me`. Espera 401 `NOT_AUTHENTICATED`. En el navegador donde ya entraste a `/admin/`, la misma URL devuelve el usuario y sus roles.
+2. Para probar el inicio de sesión de la API, abre `/api/docs` en la ventana privada y ejecuta `POST /api/auth/login` con una cuenta local. La consola interactiva puede preparar y enviar el token CSRF. Un cliente de React primero llamará a `GET /api/auth/csrf` y pondrá la cookie CSRF en `X-CSRFToken`.
+3. Recarga `/api/docs` después de iniciar sesión para que la consola lea el token renovado. Ejecuta `POST /api/auth/logout`. Debe devolver 204, y la siguiente consulta de `/api/auth/me` debe devolver 401.
+
+El router está en [`accounts/api.py`](../backend/accounts/api.py) y el contrato también está disponible como JSON en `/api/openapi.json`. Para avanzar con PEN-14, DA-08 recoge la elección de hojas, columnas visibles y fecha de filtro. [Pendientes](REQUERIMIENTOS.md#pendientes-backlog-priorizado)

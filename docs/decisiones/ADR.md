@@ -32,14 +32,14 @@ Consecuencias: instalar y respaldar PostgreSQL en el equipo local; agregar un ti
 
 ## ADR-05 Django Ninja para la API
 
-Fecha: 2026-12-01. Estado: aceptado, sin implementar.
+Fecha: 2026-12-01. Estado: implementado para la API de sesión.
 Contexto: el usuario conoce FastAPI; Django REST Framework es más verboso.
 Decisión: Django Ninja, con sintaxis tipo FastAPI y esquemas con tipos.
 Consecuencias: routers por app en `api.py` y esquemas en `schemas.py` (AR-04).
 
 ## ADR-06 Sesión de Django y mismo origen
 
-Fecha: 2026-12-01. Estado: aceptado, sin implementar.
+Fecha: 2026-12-01. Estado: sesión y CSRF implementados en Django. Cliente de React y despliegue pendientes.
 Contexto: app interna con navegador; los tokens JWT en el navegador son más frágiles y complejos.
 Decisión: cookie de sesión httpOnly con CSRF. En desarrollo, el proxy de Vite; en despliegue, el build de React servido desde el mismo origen que la API.
 Consecuencias: sin CORS ni almacenamiento de tokens en el navegador. El frontend debe enviar `X-CSRFToken` en cada escritura.
@@ -53,7 +53,7 @@ Consecuencias: se le pueden agregar campos más adelante con una migración norm
 
 ## ADR-08 Roles con grupos de Django
 
-Fecha: 2026-12-01. Estado: aceptado, sin implementar.
+Fecha: 2026-12-01. Estado: grupos implementados y expuestos en la sesión. Permisos de trabajos y QC pendientes.
 Decisión: grupos `Designer` y `Reviewer`; los permisos se asignan al grupo, no a la persona. El superusuario administra usuarios.
 Consecuencias: agregar un rol (por ejemplo, líder de equipo) es crear un grupo y ajustar las reglas de acceso.
 

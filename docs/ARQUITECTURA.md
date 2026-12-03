@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado 2026-12-01: implementado sólo `config/` y la app `accounts`; lo demás es la estructura acordada para lo que se construya (AR-xx).
+Estado 2026-12-03: `config/` monta el admin y Django Ninja. `accounts` implementa el usuario local, los grupos y la API de sesión. Las rutas de trabajos y QC siguen en diseño (AR-xx).
 
 El [mapa visual](DIAGRAMAS.md) conecta la arquitectura con las clases, el detalle de un trabajo y los estados del checklist.
 
@@ -38,7 +38,7 @@ kmv_todolist/
 
 Prefijo `/api/`. Contrato propuesto; cada spec define el suyo y lo confirma al implementarse.
 
-- `GET /api/auth/csrf`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` (SPEC-01).
+- Implementadas `GET /api/auth/csrf`, `POST /api/auth/login`, `POST /api/auth/logout` y `GET /api/auth/me`. El contrato se publica en `/api/docs` y `/api/openapi.json` (SPEC-01).
 - `GET /api/templates`, `GET /api/templates/{id}/current` (SPEC-02). Al inicio las plantillas se editan desde el admin.
 - `GET /api/jobs` lista los trabajos de Smartsheet con filtros. `GET /api/jobs/{id}` muestra sus datos de origen y el checklist de QC local cuando exista (SPEC-06, SPEC-03).
 - `GET /api/checklists/{id}`, `PATCH /api/checklists/{id}/items/{item_id}`, `POST /api/checklists/{id}/items`, `POST /api/checklists/{id}/items/{item_id}/evidence` (SPEC-03).
@@ -49,7 +49,7 @@ Errores con forma fija: `{"code": "CHECKLIST_NOT_SUBMITTABLE", "message": "...",
 
 ## Sesión y seguridad
 
-- AR-06 Sesión de Django con cookie httpOnly y protección CSRF; nada de JWT (ADR-06). El frontend pide `/api/auth/csrf` al arrancar y envía `X-CSRFToken` en cada escritura.
+- AR-06 Sesión de Django con cookie HttpOnly y protección CSRF (ADR-06). El frontend puede pedir `/api/auth/csrf` al arrancar y envía `X-CSRFToken` en cada escritura. Tras iniciar sesión debe leer la cookie CSRF renovada.
 - En desarrollo, Vite (5173) reenvía `/api` a Django (8000) con su proxy, así navegador y API comparten origen.
 - Permisos por rol y por asignación: un diseñador ve sus trabajos vinculados y sólo edita sus propios checklists. Los superusuarios pueden consultar todas las hojas habilitadas y los revisores acceden a la revisión de QC según SPEC-01 y SPEC-04.
 
