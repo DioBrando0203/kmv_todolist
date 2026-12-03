@@ -34,7 +34,7 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 - En las hojas anteriores, la documentación del proyecto de permisos describe `Designer1` y `Designer2` como listas de nombres en texto. La prueba de esta variante queda pendiente hasta elegir la hoja productiva (DA-08).
 - El cliente de `permisos_smartsheet` sirve de referencia para pedir sólo las columnas necesarias, extraer correos y reintentar errores transitorios. [Lectura de filas](https://github.com/DioBrando0203/permisos_smartsheet/blob/49dbd86ca8134b440bad3d6c75d6a9aaec29a0fb/backend/app/services/smartsheet/rows.py) · [Lectura de contactos](https://github.com/DioBrando0203/permisos_smartsheet/blob/49dbd86ca8134b440bad3d6c75d6a9aaec29a0fb/backend/app/services/smartsheet/mappers.py#L155) · [Transporte HTTP](https://github.com/DioBrando0203/permisos_smartsheet/blob/49dbd86ca8134b440bad3d6c75d6a9aaec29a0fb/backend/app/services/smartsheet/transport.py)
 
-La lista y el detalle sólo exponen filas cuyo estado de origen es `DESIGN IN PROGRESS`, independientemente del rol. La comparación ignora mayúsculas y espacios exteriores. Esta regla se combina con los filtros de la consulta y con los permisos existentes.
+La lista y el detalle sólo exponen filas cuyo estado de origen es `2. Design Process`, independientemente del rol. La comparación ignora mayúsculas y espacios exteriores. Esta regla se combina con los filtros de la consulta y con los permisos existentes.
 
 ## Criterios de aceptación
 
@@ -56,6 +56,6 @@ La lista y el detalle sólo exponen filas cuyo estado de origen es `DESIGN IN PR
 
 ## Hojas de producción habilitadas
 
-- En ambas hojas, las opciones de `Project Status` incluyen `2. Design Process`. La restricción de la API compara el valor literal `DESIGN IN PROGRESS`.
+- En ambas hojas, las opciones de `Project Status` incluyen `2. Design Process`. La API filtra por ese estado de origen.
 
 - Crown Castle 2026 y Blue Stream 2026 usan `Tracking Project`, `Project Name`, `Project Status` y `Drawing Due Date`. Los responsables de `Designer1` y `Designer2` se vinculan por nombre mediante `AssigneeLink`, con alcance por hoja.

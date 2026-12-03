@@ -29,8 +29,8 @@ class JobRow:
     qc: dict | None = None
 
     @property
-    def is_design_in_progress(self) -> bool:
-        return self.status.strip().casefold() == "design in progress"
+    def is_in_design_process(self) -> bool:
+        return self.status.strip().casefold() == "2. design process"
 
     @property
     def user_ids(self) -> set[int]:
@@ -73,7 +73,7 @@ def to_job_row(sheet: SourceSheet, row: dict, resolver: AssigneeResolver) -> Job
 
 
 def _matches(job: JobRow, filters) -> bool:
-    if not job.is_design_in_progress:
+    if not job.is_in_design_process:
         return False
     if filters.project and filters.project.casefold() not in job.project.casefold():
         return False
@@ -127,7 +127,7 @@ def get_job(user, sheet_id: str, row_id: str) -> JobRow:
     row = next((row for row in rows if str(row["id"]) == row_id), None)
     if row is not None:
         job = to_job_row(sheet, row, AssigneeResolver())
-        if job.is_design_in_progress and (can_see_all_jobs(user) or user.id in job.user_ids):
+        if job.is_in_design_process and (can_see_all_jobs(user) or user.id in job.user_ids):
             _attach_qc([job])
             return job
     raise ApiError(404, "JOB_NOT_FOUND", "Job not found.")

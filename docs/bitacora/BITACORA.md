@@ -144,3 +144,9 @@ Estado: terminada
 Cambios: lista y detalle de trabajos requieren el estado de Smartsheet DESIGN IN PROGRESS (PEN-14, SPEC-06).
 Evidencia: check, makemigrations --check --dry-run y 69 pruebas en verde. En las dos hojas de producción la consulta de una cuenta de diseño devolvió cero trabajos con ese estado literal.
 Notas: ambas hojas ofrecen 2. Design Process en Project Status.
+
+## 2026-12-03 17:30 -05:00 Estado de diseño de las hojas de producción
+
+Estado: terminada
+Cambios: se corrigió la restricción de lista y detalle al valor 2. Design Process de Project Status (PEN-14, SPEC-06).
+Evidencia: check, makemigrations --check --dry-run y 69 pruebas en verde. La consulta real de una cuenta de diseño devolvió un trabajo en Crown Castle y ninguno en Blue Stream. Las dos hojas respondieron.

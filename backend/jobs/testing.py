@@ -22,7 +22,7 @@ def contact(username: str) -> dict:
     return {"objectType": "CONTACT", "email": f"{username}@example.com", "name": username.title()}
 
 
-def make_row(row_id, project="KMV-TEST-0001", contacts=(), names="", status="DESIGN IN PROGRESS", day="2026-12-10"):
+def make_row(row_id, project="KMV-TEST-0001", contacts=(), names="", status="2. Design Process", day="2026-12-10"):
     """A Smartsheet row with synthetic data (DJ-12)."""
     people = {"objectType": "MULTI_CONTACT", "values": [contact(username) for username in contacts]}
     return {

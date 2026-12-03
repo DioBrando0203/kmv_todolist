@@ -76,9 +76,9 @@ class JobApiTests(TestCase):
         self.assertEqual(data["jobs"], [])
         self.assertEqual(data["unavailable_sheets"], ["Synthetic sheet"])
 
-    def test_only_design_in_progress_jobs_are_visible(self):
+    def test_only_design_process_jobs_are_visible(self):
         self.get_rows.return_value = [
-            make_row(1, contacts=["persona1"], status=" design in progress "),
+            make_row(1, contacts=["persona1"], status=" 2. design process "),
             make_row(2, contacts=["persona1"], status="DESIGN COMPLETED"),
             make_row(3, contacts=["persona1"], status=""),
         ]
