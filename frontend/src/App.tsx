@@ -1,122 +1,86 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useCallback, useEffect, useState } from 'react'
+import { ApiError, request } from './api/client'
+import type { Session } from './api/types'
+import { Login } from './features/auth/Login'
+import { JobDetail } from './features/jobs/JobDetail'
+import { JobList } from './features/jobs/JobList'
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+const roleLabels: Record<string, string> = {
+  designer: 'Diseñador', reviewer: 'Revisor de QC', superuser: 'Administrador',
 }
 
-export default App
+export default function App() {
+  const [session, setSession] = useState<Session | null | undefined>()
+  const [expired, setExpired] = useState(false)
+  const [sessionError, setSessionError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [hash, setHash] = useState(window.location.hash)
+  const onExpired = useCallback(() => {
+    setExpired(true)
+    setSessionError('')
+    setSession(null)
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    request<Session>('/auth/me', { signal: controller.signal }).then(
+      (user) => { if (!controller.signal.aborted) setSession(user) },
+      (error: unknown) => {
+        if (controller.signal.aborted) return
+        if (error instanceof ApiError && error.status === 401) setSession(null)
+        else setSessionError(error instanceof ApiError && error.status === 403
+          ? 'Tu cuenta no tiene acceso a KMV.' : 'No se pudo comprobar la sesión.')
+      },
+    )
+    return () => controller.abort()
+  }, [attempt])
+
+  useEffect(() => {
+    const update = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', update)
+    return () => window.removeEventListener('hashchange', update)
+  }, [])
+
+  async function logout() {
+    setLoggingOut(true)
+    setSessionError('')
+    try {
+      await request('/auth/logout', { method: 'POST' })
+      window.location.hash = ''
+      setExpired(false)
+      setSession(null)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) onExpired()
+      else setSessionError('No se pudo cerrar sesión. Intenta de nuevo.')
+    } finally {
+      setLoggingOut(false)
+    }
+  }
+
+  if (session === undefined) return <main className="session-state">
+    {sessionError ? <>
+      <p role="alert">{sessionError}</p>
+      <button onClick={() => { setSessionError(''); setAttempt(attempt + 1) }}>Reintentar</button>
+    </> : <p role="status">Comprobando sesión…</p>}
+  </main>
+  if (!session) return <Login expired={expired} onLogin={(user) => { setExpired(false); setSession(user) }} />
+
+  const route = /^#trabajos\/(\d+)\/(\d+)$/.exec(hash)
+  return <>
+    <header className="topbar">
+      <div className="topbar-inner">
+        <a className="brand" href="#"><span className="brand-mark">K</span><span>KMV To-Do List</span></a>
+        <div className="account">
+          <div><strong>{session.full_name || session.username}</strong><small>{session.roles.map((role) => roleLabels[role] ?? role).join(' · ')}</small></div>
+          <button onClick={logout} disabled={loggingOut}>{loggingOut ? 'Saliendo…' : 'Cerrar sesión'}</button>
+        </div>
+      </div>
+    </header>
+    <main className="workspace">
+      {sessionError && <p className="notice error" role="alert">{sessionError}</p>}
+      {route ? <JobDetail key={route[0]} path={'/jobs/' + route.slice(1).join('/')} onExpired={onExpired}
+        isAdmin={session.roles.includes('superuser')} /> : <JobList onExpired={onExpired} />}
+    </main>
+  </>
+}

@@ -2,7 +2,7 @@
 
 KMV To-Do List: checklist de control de calidad (QC) para el equipo de diseño. Una plantilla general para todos los diseñadores; cada uno marca lo que hizo, agrega lo que faltó y adjunta evidencia; el revisor de QC lo revisa y aprueba antes de dar el trabajo por terminado.
 
-Estado 2026-12-03: el backend sigue el libro hasta el capítulo 11, con sesión, plantillas, consulta de Smartsheet, checklists, revisión de QC, historial y alertas. El frontend conserva la plantilla de Vite. Siguen pendientes las pantallas, el contenido real de la plantilla y las hojas de uso diario. Si vienes del piloto anterior, lee `docs/AVISO_CAMBIO_ESTRUCTURA.md`. Detalle en `docs/bitacora/BITACORA.md`.
+Estado 2026-12-03: el backend sigue el libro hasta el capítulo 11, con sesión, plantillas, consulta de Smartsheet, checklists, revisión de QC, historial y alertas. El frontend implementa sesión, listado con filtros y detalle. Siguen pendientes las pantallas de checklist y revisión, el contenido real de la plantilla y las hojas de uso diario. Si vienes del piloto anterior, lee `docs/AVISO_CAMBIO_ESTRUCTURA.md`. Detalle en `docs/bitacora/BITACORA.md`.
 
 ## ¿Qué podemos continuar?
 

@@ -1,6 +1,6 @@
 # Frontend de KMV To-Do List
 
-La base es React, TypeScript y Vite. Django ya expone sesión, listado y detalle del piloto de Smartsheet. La primera entrega de React conectará esas rutas en este orden: inicio de sesión, lista con filtros, detalle y cierre de sesión. [Especificación de la primera entrega](../docs/specs/SPEC-07-frontend-consulta.md)
+La base es React, TypeScript y Vite. Django ya expone sesión, listado y detalle del piloto de Smartsheet. La primera entrega de React conecta inicio y cierre de sesión, lista con filtros y detalle. [Especificación de la primera entrega](../docs/specs/SPEC-07-frontend-consulta.md)
 
 ## Arranque en Windows
 
@@ -22,20 +22,20 @@ La base es React, TypeScript y Vite. Django ya expone sesión, listado y detalle
    pnpm dev
    ```
 
-   `pnpm install` prepara las dependencias. `pnpm dev` arranca el servidor. Abre la URL que imprime Vite, normalmente `http://localhost:5173`. Si pruebas el admin y React con la misma sesión, usa el mismo nombre de host en ambos. [Configuración del proxy](vite.config.ts) · [Opciones de proxy en Vite](https://vite.dev/config/server-options#server-proxy)
+   `pnpm install` prepara las dependencias. `pnpm dev` arranca el servidor. Abre la URL que imprime Vite, normalmente `http://localhost:5173`. Si pruebas el admin y React con la misma sesión, usa el mismo nombre de host en ambos. Para el inicio de sesión en desarrollo, Django confía en `http://localhost:5173` y `http://127.0.0.1:5173` cuando `DEBUG` está activo. [Configuración del proxy](vite.config.ts) · [Opciones de proxy en Vite](https://vite.dev/config/server-options#server-proxy)
 
 La configuración local de Smartsheet está en el backend. Reinicia Django si cambias `backend/.env`. Si al invocar pnpm aparece **NVM4306**, NVM bloqueó el ejecutable que delega. Restablece la instalación de Node o pnpm mediante el mecanismo confiable de NVM antes de volver a probar. [Arranque y piloto](../docs/ARRANQUE_WINDOWS.md#piloto-de-smartsheet)
 
-## Dónde escribir cada parte
+## Organización de src
 
 - `src/main.tsx` y `src/App.tsx` ya existen. Conserva el punto de entrada. Usa `App.tsx` para ensamblar la sesión y la vista actual.
-- `src/api/client.ts` concentrará las peticiones a rutas relativas como `/api/jobs`, las cookies, el encabezado CSRF, la lectura de JSON y los errores. Guarda los tipos del contrato en `src/api/types.ts`. Los esquemas de Django Ninja y OpenAPI son la referencia.
-- `src/features/auth/` contendrá el formulario de sesión y la lógica para consultar y cerrar la sesión.
-- `src/features/jobs/` contendrá el listado, los filtros y el detalle. Reutiliza los tipos de la API y deja que Django aplique la visibilidad de los trabajos.
+- `src/api/client.ts` concentra las peticiones a rutas relativas como `/api/jobs`, las cookies, el encabezado CSRF, la lectura de JSON y los errores. Guarda los tipos del contrato en `src/api/types.ts`. Los esquemas de Django Ninja y OpenAPI son la referencia.
+- `src/features/auth/` contiene el formulario de sesión y la lógica para consultar y cerrar la sesión.
+- `src/features/jobs/` contiene el listado, los filtros y el detalle. Reutiliza los tipos de la API y deja que Django aplique la visibilidad de los trabajos.
 - `src/features/source-sheets/` se reserva para el panel de superusuarios que seleccionará hojas, elegirá columnas y confirmará responsables. [SPEC-08](../docs/specs/SPEC-08-panel-hojas-smartsheet.md)
 - `src/ui/` es para componentes reutilizables de presentación cuando los necesites. Crea primero los componentes que usen las pantallas del piloto. [Reglas de frontend](../docs/reglas/REGLAS.md#frontend-react--typescript)
 
-## Primer recorrido para implementar
+## Recorrido de la primera entrega
 
 1. **Sesión.** Consulta `GET /api/auth/me` al montar la app. Si responde 401, muestra el formulario. Antes de enviar el login, llama a `GET /api/auth/csrf` y envía la cookie `csrftoken` en `X-CSRFToken`. Django la renueva al iniciar sesión. Lee la cookie actual antes de cada envío que la necesite. [SPEC-01](../docs/specs/SPEC-01-usuarios-roles.md) · [CSRF en Django](https://docs.djangoproject.com/en/6.1/howto/csrf/#using-csrf-protection-with-ajax)
 2. **Lista.** Cuando haya sesión, usa `GET /api/jobs`. Empieza con proyecto y estado. Luego agrega responsable e intervalo de fechas. Conserva como cadenas los IDs de hoja y fila para evitar perder precisión.

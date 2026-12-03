@@ -123,3 +123,10 @@ Estado: terminada
 Cambios: capítulos 09 a 11 en el backend. Checklist por hoja y fila, copia de plantilla, ítems propios, evidencia, envío a QC, aprobación y devolución, propuestas, historial, señales y muestreo (PEN-06, PEN-07 y PEN-08).
 Evidencia: se revisó `sqlmigrate checklists 0001` y se aplicó `checklists.0001_initial` en PostgreSQL. `check` y `makemigrations --check --dry-run` pasaron. `test --noinput` ejecutó 68 pruebas en verde en PostgreSQL. Se verificaron las rutas en el OpenAPI del servidor local.
 Notas: el respaldo previo encontrado estaba vacío. Se creó un respaldo posterior a la migración fuera del repo y se verificó su catálogo con `pg_restore --list`. Quedan las pantallas y la validación con la plantilla y las hojas de uso diario.
+
+## 2026-12-03 16:38 -05:00 Frontend de sesión y consulta
+
+Estado: parcial
+Cambios: primera entrega de PEN-11 (SPEC-07). React incorpora sesión, listado filtrable con paginación local y detalle con estado de QC. Django confía en los orígenes locales de Vite cuando DEBUG está activo.
+Evidencia: ESLint, TypeScript y Vite pasaron usando los ejecutables locales con Node porque NVM bloqueó pnpm (NVM4306). Edge renderizó el formulario a tamaño móvil. El proxy devolvió 401 sin sesión y el login inválido pasó la comprobación de CSRF. Django pasó check, makemigrations --check --dry-run y 68 pruebas.
+Notas: interfaz inicial en español con CSS propio mientras se confirman DA-01 y DA-02. Falta el recorrido autenticado con una cuenta y una hoja del equipo.

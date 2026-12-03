@@ -1,6 +1,6 @@
 # SPEC-07 Frontend de sesión y consulta de trabajos
 
-Estado: borrador listo para implementar. `frontend/` conserva la plantilla de Vite. Las rutas de sesión, listado y detalle ya existen en Django.
+Estado: primera entrega implementada. Pendiente el recorrido autenticado con una cuenta y una hoja del equipo.
 Relacionadas: PEN-11, PEN-04, PEN-14, DA-01, DA-02, DA-08, SPEC-01, SPEC-06 y FE-01 a FE-06.
 
 ## Alcance de la primera entrega
@@ -37,9 +37,9 @@ El panel de superusuarios para agregar hojas y vincular responsables amplía est
 - CA-01 Una persona sin sesión puede iniciar con una cuenta válida, recargar la página y conservar la sesión. Después de cerrar sesión vuelve al formulario y el listado anterior se descarta.
 - CA-02 El login funciona antes de tener sesión y el logout usa el CSRF renovado después del login. Una respuesta 204 se procesa con éxito.
 - CA-03 Un diseñador ve sólo los trabajos que devuelve Django para su cuenta. Abrir directamente un ID ajeno muestra trabajo no disponible y un usuario con 403 ve un mensaje de acceso.
-- CA-04 Filtrar y paginar actualiza el listado autorizado y conserva los valores de filtro al avanzar de página. Cambiar un filtro reinicia el desplazamiento.
+- CA-04 Filtrar consulta Django y paginar localmente actualiza el listado autorizado y conserva los valores de filtro al avanzar de página. Cambiar un filtro reinicia el desplazamiento.
 - CA-05 Se distinguen una lista vacía, una respuesta parcial y una fuente no disponible. Una respuesta anterior que llega tarde no sustituye los filtros o el detalle actuales.
-- CA-06 Abrir un trabajo muestra su fila y el estado vacío del QC si llega `checklist: null`. El formulario y la navegación principal funcionan con teclado. Lint y build pasan.
+- CA-06 Abrir un trabajo muestra su fila y el estado vacío del QC si llega `qc: null`. El formulario y la navegación principal funcionan con teclado. Lint y build pasan.
 
 ## Decisiones abiertas
 
