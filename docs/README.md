@@ -32,5 +32,7 @@ Docs escritos para IA y personas: listas e IDs citables, sin tablas ni separador
 - `specs/SPEC-04-revision-qc.md`: envío a QC, aprobación, devolución y propuestas a la plantilla.
 - `specs/SPEC-05-historial-alertas.md`: historial inmutable y alertas para el revisor.
 - `specs/SPEC-06-consulta-smartsheet.md`: lectura de hojas y asignaciones, lista por proyecto y detalle con checklist local.
+- `specs/SPEC-07-frontend-consulta.md`: primera entrega de React, flujos de sesión y consulta, contrato y criterios de aceptación.
+- `../frontend/README.md`: arranque local y orden de implementación de las pantallas.
 - `bloqueos/BLOQUEOS.md`: errores conocidos, causa y solución (B-xx).
 - `bitacora/BITACORA.md`: registro de tareas con fecha, estado y evidencia.

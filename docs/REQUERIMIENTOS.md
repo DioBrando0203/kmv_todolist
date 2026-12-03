@@ -95,7 +95,7 @@ Prioridad: alta antes del uso real. Estado: sin empezar.
 
 ### PEN-11 Frontend
 
-Prioridad: media. Estado: plantilla de Vite sin cambios. Cliente con cookie y CSRF, inicio de sesión, primera vista de consulta y detalle por trabajo (PEN-04, PEN-14). Luego, edición del checklist y bandeja del revisor (PEN-06, PEN-07). Depende también de DA-01 y DA-02.
+Prioridad: media. Estado: primera entrega especificada y pendiente de implementación. Vite conserva su plantilla. La API piloto de sesión y trabajos está disponible (PEN-04, PEN-14). DA-01 y DA-02 siguen abiertas. La edición del checklist y la bandeja corresponden a PEN-06 y PEN-07. [SPEC-07](specs/SPEC-07-frontend-consulta.md)
 
 ### PEN-12 Despliegue en la red de la oficina
 

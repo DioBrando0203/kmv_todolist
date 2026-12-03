@@ -3,6 +3,7 @@
 Estado 2026-12-03: Django monta el admin, la API de sesión y la consulta de trabajos de Smartsheet. Las pantallas y las rutas del checklist de QC siguen pendientes (AR-xx).
 
 El [mapa visual](DIAGRAMAS.md) conecta la arquitectura con las clases, el detalle de un trabajo y los estados del checklist.
+El [plan de la primera entrega de React](specs/SPEC-07-frontend-consulta.md) describe cómo conectar las rutas de sesión y trabajos.
 
 ## Vista general
 

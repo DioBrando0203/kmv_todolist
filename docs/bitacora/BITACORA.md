@@ -81,3 +81,10 @@ Estado: terminada (backend piloto de PEN-14). Las hojas y fechas de uso diario, 
 Cambios: `smartsheet/` configura las hojas y lee su API. `checklists/jobs/` aplica los permisos y expone listado, detalle y filtros. La migración `accounts.0003_smartsheet_assignee_alias` permite al superusuario confirmar nombres en el admin. Se habilitó la maestra del prototipo con `Drawing Due Date` como fecha de filtro mediante la configuración local ignorada por Git.
 Evidencia: se revisó el SQL de la migración y se aplicó a PostgreSQL. Pasaron 12 pruebas en una base temporal de PostgreSQL. Contra la hoja real, el cliente de pruebas de Django recibió 200 en listado y detalle, 404 para una fila inexistente y ocho trabajos visibles para una cuenta superusuario sintética. La prueba en vivo usó una base en memoria para la cuenta local.
 Notas: las columnas de texto del prototipo devolvieron valores primitivos en `objectValue`. El lector admite tanto esos valores como los objetos de contacto. La API consulta las hojas habilitadas al recibir cada petición. Limitar las hojas por filtro reduce las lecturas externas.
+
+## 2026-12-03 12:38 -05:00 Guía y especificación de React
+
+Estado: terminada (documentación). PEN-11 queda listo para implementar la primera entrega.
+Cambios: el README de `frontend/` explica el arranque, las responsabilidades por carpeta y el orden de implementación. SPEC-07 define sesión, filtros, detalle y manejo de errores. Se enlazaron la guía y la spec desde el índice y el backlog.
+Evidencia: se contrastaron las seis rutas, sus estados y los filtros con el OpenAPI generado por Django. Pasó la revisión de enlaces locales. Al consultar `pnpm --version`, NVM volvió a bloquear la ejecución con NVM4306. La tarea sólo modificó documentación.
+Notas: DA-01 y DA-02 siguen abiertas. La hoja piloto sirve para probar la consulta mientras se confirma DA-08.
