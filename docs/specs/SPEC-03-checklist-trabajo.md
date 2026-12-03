@@ -1,7 +1,7 @@
 # SPEC-03 Checklist de cada trabajo
 
-Estado: borrador.
-Código: `backend/checklists/` (por crear)
+Estado: backend implementado según el capítulo 09.
+Código: `backend/checklists/`
 Relacionadas: ADR-09, ADR-13, MD-08 a MD-12, MD-16, PEN-06, SPEC-06
 
 ## Objetivo
@@ -28,7 +28,10 @@ Que el diseñador registre qué pruebas hizo en un trabajo, agregue lo que falta
 - CA-05 Cada marca, ítem agregado y evidencia crea un `audit.Event`.
 - CA-06 El avance de un checklist con 8 de 10 ítems resueltos es 80 %.
 
+- CA-07 Un diseñador asignado inicia el checklist mediante `POST /api/checklists`, con hoja, fila y plantilla. Sólo se permite un checklist por fila (DA-03, DA-11).
+- CA-08 Los archivos se entregan como adjuntos desde un endpoint autenticado. El límite inicial es 20 MiB por archivo (DA-05).
+- CA-09 Retirar la última evidencia vigente de un ítem completado que la exige falla con `EVIDENCE_REQUIRED`. El diseñador puede volver el ítem a pendiente primero.
+
 ## Preguntas abiertas
 
-- DA-03 Quién puede iniciar el checklist local de un trabajo ya asignado y con qué acción.
 - DA-05 Tipos y tamaño de archivos de evidencia, y carpeta donde se guardan.

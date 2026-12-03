@@ -1,0 +1,124 @@
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+
+from accounts.roles import DESIGNER
+from audit.models import Event
+from checklists import services
+from common.testing import make_user
+from jobs.testing import SHEET_ID
+from qc_templates import services as template_services
+from qc_templates.models import TemplateItem
+from qc_templates.testing import published_template
+
+from .helpers import ChecklistTestMixin
+
+
+class ChecklistServiceTests(ChecklistTestMixin, TestCase):
+    def test_start_copies_published_items(self):
+        checklist = self.start()
+        self.assertEqual(checklist.items.count(), 3)
+        self.assertTrue(Event.objects.filter(checklist_id=checklist.id, action="created").exists())
+
+    def test_designer_not_assigned_cannot_start(self):
+        self.assertApiError("JOB_NOT_FOUND", self.start, make_user("persona2", DESIGNER))
+
+    def test_one_checklist_per_job(self):  # DA-11
+        self.start()
+        self.assertApiError("CHECKLIST_EXISTS", self.start)
+
+    def test_not_applicable_needs_reason(self):  # CA-01
+        checklist = self.start()
+        item = checklist.items.first()
+        self.assertApiError(
+            "NA_REASON_REQUIRED", services.mark_item, self.designer, checklist.id, item.id, "not_applicable"
+        )
+
+    def test_evidence_required_before_done(self):  # CA-02
+        checklist = self.start()
+        item = checklist.items.first()
+        item.evidence_required = True
+        item.save()
+        self.assertApiError("EVIDENCE_REQUIRED", services.mark_item, self.designer, checklist.id, item.id, "done")
+        services.add_evidence(self.designer, checklist.id, item.id, "link", url="https://example.com/capture")
+        marked = services.mark_item(self.designer, checklist.id, item.id, "done")
+        self.assertEqual(marked.status, "done")
+
+    def test_completed_item_keeps_required_evidence(self):
+        checklist = self.start()
+        item = checklist.items.first()
+        item.evidence_required = True
+        item.save()
+        evidence = services.add_evidence(self.designer, checklist.id, item.id, "note", note="Synthetic note")
+        services.mark_item(self.designer, checklist.id, item.id, "done")
+        self.assertApiError(
+            "EVIDENCE_REQUIRED", services.withdraw_evidence, self.designer, checklist.id, evidence.id, "Obsolete"
+        )
+        services.mark_item(self.designer, checklist.id, item.id, "pending")
+        withdrawn = services.withdraw_evidence(self.designer, checklist.id, evidence.id, "Obsolete")
+        self.assertTrue(withdrawn.is_withdrawn)
+
+    def test_submitted_checklist_is_locked(self):  # CA-03
+        checklist = self.start()
+        checklist.status = "submitted"
+        checklist.save()
+        item = checklist.items.first()
+        self.assertApiError("CHECKLIST_LOCKED", services.mark_item, self.designer, checklist.id, item.id, "done")
+
+    def test_added_item_keeps_author_and_template(self):  # CA-04
+        checklist = self.start()
+        item = services.add_item(self.designer, checklist.id, "Extra", "Synthetic extra check")
+        self.assertEqual((item.origin, item.added_by), ("added", self.designer))
+        self.assertEqual(TemplateItem.objects.count(), 3)
+
+    def test_every_change_creates_an_event(self):  # CA-05
+        checklist = self.start()
+        item = checklist.items.first()
+        services.mark_item(self.designer, checklist.id, item.id, "done")
+        services.add_item(self.designer, checklist.id, "Extra", "Synthetic extra check")
+        services.add_evidence(self.designer, checklist.id, item.id, "note", note="Synthetic note")
+        actions = list(Event.objects.filter(checklist_id=checklist.id).values_list("action", flat=True))
+        self.assertEqual(actions, ["created", "item_marked", "item_added", "evidence_added"])
+
+    def test_progress_counts_resolved_items(self):  # CA-06
+        template = published_template(self.reviewer, items=10, name="Ten checks")
+        checklist = self.start(template=template)
+        for item in list(checklist.items.all())[:8]:
+            services.mark_item(self.designer, checklist.id, item.id, "done")
+        self.assertEqual(services.progress(checklist), 80)
+
+    def test_new_template_version_does_not_change_checklist(self):  # SPEC-02 CA-03
+        checklist = self.start()
+        draft = template_services.get_or_create_draft(self.template)
+        template_services.add_item(draft, "General", "Synthetic check 4")
+        template_services.publish(draft, self.reviewer)
+        self.assertEqual(checklist.items.count(), 3)
+        self.assertEqual(checklist.template_version.number, 1)
+
+
+class ChecklistApiTests(ChecklistTestMixin, TestCase):
+    def test_other_designer_gets_404(self):  # SPEC-01 CA-02
+        checklist = self.start()
+        self.client.force_login(make_user("persona2", DESIGNER))
+        self.assertEqual(self.client.get(f"/api/checklists/{checklist.id}").status_code, 404)
+
+    def test_start_upload_and_download_evidence(self):
+        self.client.force_login(self.designer)
+        body = {"sheet_id": SHEET_ID, "row_id": "1", "template_id": self.template.id}
+        created = self.client.post("/api/checklists", body, content_type="application/json")
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.json()["owner_name"], "persona1")
+        checklist_id, item_id = created.json()["id"], created.json()["items"][0]["id"]
+        upload = SimpleUploadedFile("capture.png", b"synthetic", content_type="image/png")
+        url = f"/api/checklists/{checklist_id}/items/{item_id}/evidence"
+        evidence = self.client.post(url, {"kind": "file", "file": upload})
+        self.assertEqual(evidence.status_code, 201)
+        download = self.client.get(f"/api/checklists/{checklist_id}/evidence/{evidence.json()['id']}/file")
+        self.assertEqual(b"".join(download.streaming_content), b"synthetic")
+        download.close()
+
+    def test_job_listing_shows_qc_state(self):  # SPEC-06 CA-05
+        checklist = self.start()
+        self.client.force_login(self.designer)
+        job = self.client.get("/api/jobs").json()["jobs"][0]
+        self.assertEqual(job["qc"]["checklist_id"], checklist.id)
+        self.assertEqual(job["qc"]["status"], "in_progress")

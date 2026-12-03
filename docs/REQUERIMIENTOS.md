@@ -82,15 +82,15 @@ Prioridad: alta. Estado: código del capítulo 06 del libro aplicado (modelos, a
 
 ### PEN-06 Checklist por trabajo
 
-Prioridad: alta. Estado: spec en borrador. App `checklists` para enlazar el trabajo de origen con su checklist local, ítems agregados y evidencia (SPEC-03, PEN-14).
+Prioridad: alta. Estado: backend implementado. La API inicia un checklist por fila, registra ítems y evidencia y devuelve el avance con los trabajos. Falta la pantalla del diseñador y validar con la plantilla real (PEN-03, PEN-11).
 
 ### PEN-07 Revisión de QC
 
-Prioridad: alta. Estado: spec en borrador. Envío, aprobación, devolución y propuestas a la plantilla (SPEC-04).
+Prioridad: alta. Estado: backend implementado. La API cubre envío, bandeja, aprobación, devolución y propuestas. Falta la pantalla del revisor.
 
 ### PEN-08 Historial y alertas
 
-Prioridad: media. Estado: parcial. App `audit` con eventos inmutables (capítulo 05 del libro, ADR-15). Faltan la alerta de marcado rápido y el muestreo (capítulo 11) (SPEC-05).
+Prioridad: media. Estado: backend implementado. La API ofrece historial, alertas y muestreo. Falta integrarlos en la pantalla del revisor y confirmar los umbrales (DA-06).
 
 ### PEN-09 Respaldos
 

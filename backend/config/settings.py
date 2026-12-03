@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     'audit',
     'qc_templates',
     'jobs',
+    'checklists',
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -150,3 +151,15 @@ LOGGING = {
     "root": {"handlers": ["console", "file"], "level": "INFO"},
     "loggers": {"django": {"handlers": ["console", "file"], "level": "INFO", "propagate": False}},
 }
+
+# Evidence files are served only through the authenticated API.
+MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
+EVIDENCE_MAX_BYTES = 20 * 1024 * 1024
+
+
+# QC reviewer signals (SPEC-05, DA-06)
+QC_RAPID_MARK_COUNT = 10
+QC_RAPID_MARK_SECONDS = 120
+QC_LATE_EVIDENCE_COUNT = 5
+QC_LATE_EVIDENCE_SECONDS = 60
+QC_SAMPLE_SIZE = 3

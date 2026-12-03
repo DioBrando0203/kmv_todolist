@@ -27,7 +27,7 @@ kmv_todolist/
     qc_templates/    plantillas, versiones, secciones e ítems; comando import_template
     jobs/            hojas habilitadas, vínculos de responsables, consulta de trabajos
       smartsheet/    cliente HTTP de sólo lectura y lectura de celdas
-    checklists/      checklist, ítems, evidencia, revisión y propuestas (previsto, capítulo 09 del libro)
+    checklists/      checklist, ítems, evidencia, revisión y propuestas (capítulos 09 a 11 del libro)
   frontend/
     src/
       api/           cliente HTTP único (cookie + CSRF) y tipos del contrato
@@ -36,7 +36,7 @@ kmv_todolist/
 ```
 
 - AR-04 Cada app de Django tiene la misma forma: `models.py`, `admin.py`, `schemas.py` (entrada y salida de la API), `services.py` (reglas de negocio), `api.py` (router Ninja delgado), `tests/`.
-- AR-05 `jobs` lee la fuente con su cliente (`jobs/smartsheet/`, que sólo conoce el contrato externo), resuelve responsables con `AssigneeLink` y las cuentas de `accounts`, y expone la consulta (ADR-15). Para el flujo de QC, `checklists` usará `jobs`, `qc_templates` y `audit`. `audit` no depende de nadie salvo `accounts`. Las apps acceden a la configuración mediante `django.conf.settings`.
+- AR-05 `jobs` lee la fuente con su cliente (`jobs/smartsheet/`, que sólo conoce el contrato externo), resuelve responsables con `AssigneeLink` y las cuentas de `accounts`, y expone la consulta (ADR-15). Para el flujo de QC, `checklists` usa `jobs`, `qc_templates` y `audit`. `audit` no depende de nadie salvo `accounts`. Las apps acceden a la configuración mediante `django.conf.settings`.
 
 ## API
 
@@ -45,9 +45,9 @@ Prefijo `/api/`. Contrato propuesto; cada spec define el suyo y lo confirma al i
 - Implementadas `GET /api/auth/csrf`, `POST /api/auth/login`, `POST /api/auth/logout` y `GET /api/auth/me`. El contrato se publica en `/api/docs` y `/api/openapi.json` (SPEC-01).
 - Implementadas `GET /api/templates` y `GET /api/templates/{id}/current` (SPEC-02). Las plantillas se editan desde el admin o se importan con `import_template`.
 - Implementadas `GET /api/jobs` para el listado con filtros y `GET /api/jobs/{sheet_id}/{row_id}` para el detalle de una fila de Smartsheet. El enlace al checklist local se agrega en SPEC-03.
-- `GET /api/checklists/{id}`, `PATCH /api/checklists/{id}/items/{item_id}`, `POST /api/checklists/{id}/items`, `POST /api/checklists/{id}/items/{item_id}/evidence` (SPEC-03).
+- `POST /api/checklists`, `GET /api/checklists/{id}`, `PATCH /api/checklists/{id}/items/{item_id}`, `POST /api/checklists/{id}/items`, `POST /api/checklists/{id}/items/{item_id}/evidence` (SPEC-03).
 - `POST /api/checklists/{id}/submit`, `POST /api/checklists/{id}/review`, `GET /api/review/inbox`, `POST /api/proposals/{id}/promote` (SPEC-04).
-- `GET /api/checklists/{id}/history` (SPEC-05).
+- `GET /api/checklists/{id}/history`, `GET /api/checklists/{id}/signals` y `POST /api/checklists/{id}/items/{item_id}/verify` (SPEC-05).
 
 Errores con forma fija: `{"code": "CHECKLIST_NOT_SUBMITTABLE", "message": "...", "details": {...}}`; el código es estable y el mensaje es para la persona.
 

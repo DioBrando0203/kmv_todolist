@@ -1,7 +1,7 @@
 # SPEC-04 Revisión de QC
 
-Estado: borrador.
-Código: `backend/checklists/` (por crear)
+Estado: backend implementado según el capítulo 10.
+Código: `backend/checklists/`
 Relacionadas: RQ-07, RQ-09, MD-09, MD-10, MD-13, MD-14, MD-16 a MD-18, PEN-07
 
 ## Objetivo
@@ -19,13 +19,13 @@ Que el revisor de QC confirme que las pruebas se hicieron antes de que el trabaj
 7. Propuestas: los ítems agregados que el diseñador propuso aparecen al revisor. Aceptar copia el ítem a un borrador de la plantilla (sin publicarlo); rechazar lo deja como estaba. Publicar sigue el flujo de SPEC-02.
 
 ## Criterios de aceptación
-
 - CA-01 Enviar con un obligatorio `pending` falla con `CHECKLIST_NOT_SUBMITTABLE` y lista los ítems que faltan.
 - CA-02 Un revisor que intenta revisar su propio checklist recibe 403 `SELF_REVIEW_FORBIDDEN`.
 - CA-03 Devolver sin comentarios falla con `REVIEW_COMMENTS_REQUIRED`.
 - CA-04 Tras una devolución y un reenvío, el checklist tiene dos `Review` (rondas 1 y 2).
 - CA-05 Un checklist `approved` rechaza cualquier cambio con `CHECKLIST_LOCKED`.
 - CA-06 Aceptar una propuesta no cambia la versión publicada de la plantilla.
+- CA-07 Sólo el revisor puede acceder a la bandeja y resolver propuestas.
 
 ## Preguntas abiertas
 

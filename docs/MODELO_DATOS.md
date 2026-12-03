@@ -24,14 +24,14 @@ Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se di
 
 - MD-21 Catálogo local de hojas (SPEC-08). La base existe: `jobs.SourceSheet` (capítulo 07 del libro) guarda la hoja, su nombre, `is_enabled` y los IDs de columna. SPEC-08 la amplía para que guarde `sheet_id` único, nombre visible, `is_active`, mapeo por IDs de columna, tipo de cada columna de responsable y reglas de clasificación de estados. Al desactivar una hoja se conserva el registro y sus vínculos locales.
 - MD-08 `Job`: vínculo local del QC con un trabajo de Smartsheet. `source_sheet_id` y `source_row_id` se guardan como texto y su par es único. `project_reference` permite agrupar trabajos en la vista sin sustituir la identidad de la fila. El título, los responsables, la fecha y el estado operativo se leen de Smartsheet. El estado de QC se obtiene del checklist local. La consulta puede mostrar trabajos que aún no tienen vínculo local (ADR-13, SPEC-06).
-- MD-09 `Checklist`: job, template_version, owner (User, el diseñador), status, submitted_at, reviewed_at, reviewer (User), review_round (1, 2, 3... sube con cada devolución).
+- MD-09 `Checklist`: un registro por job; job, template_version, owner (User, el diseñador), status, submitted_at, reviewed_at, reviewer (User), review_round (1, 2, 3... sube con cada devolución).
 - MD-10 Estados del checklist:
   - `in_progress`: el diseñador trabaja.
   - `submitted`: enviado a QC; el diseñador ya no edita.
   - `returned`: devuelto con observaciones; el diseñador vuelve a editar y reenvía.
   - `approved`: final; nada se edita.
   - Transiciones válidas: `in_progress` → `submitted`; `submitted` → `approved` o `returned`; `returned` → `submitted`.
-- MD-11 `ChecklistItem`: checklist, section_title, text, help_text, kind, required, evidence_required, order, config, origin, source_item, added_by, status, value, na_reason, done_at, done_by, verified_by_reviewer, verified_at.
+- MD-11 `ChecklistItem`: checklist, section_title, text, help_text, kind, required, evidence_required, order, config, origin, source_item, added_by, status, value, na_reason, done_at, done_by, verified_by, verified_at.
   - Al crear el checklist se copian los ítems de la versión de plantilla (snapshot, ADR-09): `origin = template`, `source_item` apunta al `TemplateItem`.
   - Los ítems que agrega el diseñador: `origin = added`, `added_by` = quien lo agregó, `source_item` vacío.
   - `status`: `pending`, `done`, `not_applicable`.
