@@ -1,6 +1,6 @@
 # SPEC-01 Usuarios, roles y sesión
 
-Estado: parcial. Implementado `accounts.User` y su registro en el admin; roles y API de sesión sin implementar.
+Estado: parcial. `accounts.User` y su registro en el admin están implementados. La migración de datos `accounts.0002_create_role_groups` crea los grupos `Designer` y `Reviewer`. Quedan pendientes la API de sesión y las comprobaciones de acceso por rol.
 Código: `backend/accounts/`
 Relacionadas: ADR-06, ADR-07, ADR-08, MD-01 a MD-03, MD-20, PEN-04, SPEC-06
 

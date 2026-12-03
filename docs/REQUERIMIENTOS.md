@@ -59,7 +59,7 @@ Prioridad: alta. Estado: sin empezar. Reunir con el revisor de QC la lista actua
 
 ### PEN-04 Roles y sesión
 
-Prioridad: alta. Estado: parcial (usuario propio creado). Falta crear los grupos `Designer` y `Reviewer` mediante una migración de datos e implementar la API de sesión con cookie y CSRF (SPEC-01). Ver [ejercicio de migración](GUIA_DJANGO.md#4-genera-el-archivo-y-escribe-la-migración-de-roles-pen-04).
+Prioridad: alta. Estado: parcial. Usuario propio creado y grupos `Designer` y `Reviewer` verificados en PostgreSQL tras aplicar `accounts.0002_create_role_groups`. Falta implementar la API de sesión con cookie y CSRF y las comprobaciones de acceso de SPEC-01. Ver [ejercicio de migración](GUIA_DJANGO.md#4-genera-el-archivo-y-escribe-la-migración-de-roles-pen-04).
 
 ### PEN-14 Consulta de trabajos de Smartsheet
 

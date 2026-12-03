@@ -106,6 +106,8 @@ python manage.py sqlmigrate accounts 0002_create_role_groups
 
 En `migrate --plan` espera ver la migración de roles y una operación Python. El comando sólo muestra el plan. `sqlmigrate` muestra el SQL que Django puede representar para una migración. Aquí la operación ejecuta Python y el SQL del ORM se decide cuando corre la función. Revisa el código de `RunPython` para saber qué datos tocará. Si Django generó otro nombre para el archivo, usa ese nombre sin `.py`. [Comandos de migración de Django](https://docs.djangoproject.com/en/6.1/ref/django-admin/#sqlmigrate)
 
+Si al aplicar esta migración aparece `AttributeError` en `apps.getmodel`, comprueba con `showmigrations accounts` que siga pendiente. Corrige la llamada a `apps.get_model` y vuelve a aplicar la migración.
+
 ```cmd
 python manage.py migrate
 python manage.py showmigrations accounts

@@ -60,3 +60,10 @@ Estado: terminada (documentación).
 Cambios: sección en `REFERENCIA_PROYECTO.md` con ejemplos de cambios de hojas, fechas, responsables, plantillas, evidencia, roles y presentación. Cada caso indica dónde trabajar y qué verificar.
 Evidencia: enlaces locales y `git diff --check` verificados.
 Notas: los casos enlazan pendientes y decisiones existentes.
+
+## 2026-12-03 10:41 -05:00 Migración de grupos de QC
+
+Estado: terminada (migración de grupos). La API de sesión sigue pendiente en PEN-04.
+Cambios: se corrigió `apps.getmodel` por `apps.get_model` en `accounts.0002_create_role_groups` mientras la migración estaba pendiente. Se actualizó SPEC-01, PEN-04 y la guía práctica.
+Evidencia: `sqlmigrate` mostró una operación Python. `migrate accounts 0002_create_role_groups` terminó con `OK` y `showmigrations accounts` marcó `0002` como aplicada. Una consulta ORM confirmó un grupo `Designer` y un grupo `Reviewer`. `check` y `makemigrations --check --dry-run` pasaron. `manage.py test` encontró 0 pruebas.
+Notas: la migración asegura los nombres de los grupos. La asignación de cuentas se hace en el admin.
