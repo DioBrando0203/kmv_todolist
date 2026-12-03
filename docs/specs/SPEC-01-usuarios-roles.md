@@ -12,7 +12,7 @@ Que cada persona entre con su usuario y vea sólo lo que su rol permite, y que e
 
 ## Comportamiento
 
-1. Las dos cuentas superusuario administran usuarios locales desde `/admin` y les asignan los grupos `Designer` o `Reviewer`. La posibilidad de combinar ambos se define en DA-07.
+1. Las dos cuentas superusuario administran usuarios locales desde React o `/admin` y les asignan los grupos `Designer` o `Reviewer`. La posibilidad de combinar ambos se define en DA-07.
 2. Los grupos `Designer` y `Reviewer` se crean con una migración de datos, para que existan en cualquier instalación.
 3. `GET /api/auth/csrf` devuelve 200 con `csrf_token` y deja la cookie CSRF; se puede llamar antes de iniciar sesión (ADR-15).
 4. `POST /api/auth/login` exige `X-CSRFToken` incluso antes de iniciar sesión. Recibe `username` y `password`, abre sesión y responde 200 con el usuario actual. Las credenciales inválidas responden 401 `INVALID_CREDENTIALS` sin decir cuál falló. Django renueva el token CSRF al iniciar sesión. El cliente debe leer la cookie actualizada antes de la siguiente escritura.
@@ -26,6 +26,12 @@ Que cada persona entre con su usuario y vea sólo lo que su rol permite, y que e
 
 El contrato de la API se puede consultar en `/api/docs` y `/api/openapi.json` mientras Django está corriendo.
 
+## Panel de usuarios
+
+- Un superusuario puede listar y crear cuentas locales, asignar los grupos Designer y Reviewer, cambiar su estado activo y establecer una contraseña desde React.
+- La edición desde este panel se limita a cuentas sin privilegio de personal del admin o de superusuario. Las contraseñas se validan en el backend y se guardan como hash.
+- Los registros iniciales conservan las cuentas existentes y dejan las cuentas nuevas sin contraseña hasta que un superusuario la configure.
+
 ## Criterios de aceptación
 
 - CA-01 Un usuario sin rol ni privilegio de superusuario puede iniciar sesión. Fuera de `/api/auth/*` la API responde 403 `NO_ROLE`.
@@ -34,6 +40,7 @@ El contrato de la API se puede consultar en `/api/docs` y `/api/openapi.json` mi
 - CA-04 Login y logout sin `X-CSRFToken` válido responden 403 `FORBIDDEN`. El token anterior al inicio de sesión deja de ser válido.
 - CA-05 Las contraseñas pasan los validadores de Django configurados en `AUTH_PASSWORD_VALIDATORS`.
 - CA-06 Cada superusuario puede administrar cuentas y consultar las hojas habilitadas aunque no pertenezca a `Designer` ni a `Reviewer`.
+- CA-07 El panel exige superusuario, permite establecer la primera contraseña de cuentas locales y protege las cuentas administrativas de cambios desde esa pantalla.
 - CA-07 Tras iniciar sesión, `/api/auth/me` coincide con el usuario devuelto por login. Tras cerrar sesión, devuelve 401 `NOT_AUTHENTICATED`.
 - CA-08 Un cuerpo inválido devuelve `INVALID_REQUEST` con el formato de error de la API (DJ-09). La respuesta no incluye las credenciales enviadas.
 

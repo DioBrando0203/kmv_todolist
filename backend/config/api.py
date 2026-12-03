@@ -4,6 +4,7 @@ from ninja.errors import AuthenticationError, HttpError, ValidationError
 
 from accounts.api import router as auth_router
 from accounts.auth import app_auth
+from accounts.users_api import router as users_router
 from checklists.api import router as checklists_router
 from checklists.history_api import router as history_router
 from checklists.review_api import inbox_router, proposals_router
@@ -16,6 +17,7 @@ from jobs.source_sheets_api import router as source_sheets_router
 api = NinjaAPI(title="KMV To-Do List", version="1", auth=app_auth)
 
 api.add_router("/auth", auth_router)
+api.add_router("/users", users_router)
 api.add_router("/templates", templates_router)
 api.add_router("/jobs", jobs_router)
 api.add_router("/source-sheets", source_sheets_router)

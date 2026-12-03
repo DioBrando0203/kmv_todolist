@@ -5,6 +5,7 @@ import { Login } from './features/auth/Login'
 import { JobDetail } from './features/jobs/JobDetail'
 import { JobList } from './features/jobs/JobList'
 import { SourceSheets } from './features/source-sheets/SourceSheets'
+import { UserPanel } from './features/users/UserPanel'
 
 const roleLabels: Record<string, string> = {
   designer: 'Diseñador', reviewer: 'Revisor de QC', superuser: 'Administrador',
@@ -74,7 +75,9 @@ export default function App() {
       <div className="topbar-inner">
         <a className="brand" href="#"><span className="brand-mark">K</span><span>KMV To-Do List</span></a>
         <div className="account">
-          {isAdmin && <a href="#hojas">Hojas y responsables</a>}
+          {isAdmin && <nav className="account" aria-label="Administración">
+            <a href="#usuarios">Usuarios</a><a href="#hojas">Hojas y responsables</a>
+          </nav>}
           <div><strong>{session.full_name || session.username}</strong><small>{session.roles.map((role) => roleLabels[role] ?? role).join(' · ')}</small></div>
           <button onClick={logout} disabled={loggingOut}>{loggingOut ? 'Saliendo…' : 'Cerrar sesión'}</button>
         </div>
@@ -82,7 +85,8 @@ export default function App() {
     </header>
     <main className="workspace">
       {sessionError && <p className="notice error" role="alert">{sessionError}</p>}
-      {isAdmin && hash === '#hojas' ? <SourceSheets onExpired={onExpired} /> : route ? <JobDetail key={route[0]} path={'/jobs/' + route.slice(1).join('/')} onExpired={onExpired}
+      {isAdmin && hash === '#usuarios' ? <UserPanel onExpired={onExpired} /> :
+        isAdmin && hash === '#hojas' ? <SourceSheets onExpired={onExpired} /> : route ? <JobDetail key={route[0]} path={'/jobs/' + route.slice(1).join('/')} onExpired={onExpired}
         isAdmin={isAdmin} /> : <JobList onExpired={onExpired} />}
     </main>
   </>

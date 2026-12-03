@@ -42,6 +42,10 @@ La configuración local de Smartsheet está en el backend. Reinicia Django si ca
 3. **Detalle.** Al seleccionar un trabajo, usa `GET /api/jobs/{sheet_id}/{row_id}` con los IDs que entregó Django. Muestra los datos de origen y el estado actual del QC según el contrato. `qc` llega como `null` mientras el trabajo no tenga checklist.
 4. **Cierre.** Llama a `POST /api/auth/logout` con CSRF. Al recibir 204, vuelve al formulario de inicio y limpia los datos de trabajos de la sesión anterior.
 
+## Administrar usuarios
+
+Desde **Usuarios**, un superusuario puede dar de alta cuentas, ajustar los roles de diseño y revisión, desactivar cuentas locales y establecer sus contraseñas. Los privilegios de administración se gestionan en Django Admin.
+
 ## Vincular responsables
 
 Con una cuenta superusuario, abre **Hojas y responsables** y pulsa **Buscar responsables**. Por cada nombre pendiente, selecciona la cuenta local y pulsa **Confirmar**. Usa el admin de Django para configurar hojas nuevas.

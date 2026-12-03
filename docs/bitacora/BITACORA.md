@@ -157,3 +157,10 @@ Estado: parcial
 Cambios: panel de superusuario para buscar nombres y confirmar cuentas usando las hojas guardadas (PEN-15, SPEC-08). Comando interactivo para dar de alta cuentas locales con los grupos de las migraciones (PEN-01).
 Evidencia: check, comprobación de migraciones y 71 pruebas de Django en verde; ESLint, TypeScript y build de Vite pasaron con los ejecutables locales. El comando creó y validó una cuenta sintética dentro de una transacción revertida.
 Notas: quedan el alta y el mapeo de hojas en React. Las contraseñas de cuentas se introducen en la terminal o en el admin y se guardan como hash.
+
+## 2026-12-03 18:41 -05:00 Panel de usuarios y cuentas iniciales
+
+Estado: terminada
+Cambios: panel React para que un superusuario administre cuentas de diseño y revisión. Migración de datos para tres cuentas iniciales, conservando las existentes y dejando las nuevas con contraseña pendiente (PEN-01, SPEC-01).
+Evidencia: migración aplicada en PostgreSQL, check y comprobación de migraciones en verde, 74 pruebas de Django aprobadas. Pasaron ESLint, TypeScript y la compilación de Vite. Se confirmó que las tres cuentas tienen el rol de diseño.
+Notas: los privilegios administrativos se gestionan en Django Admin. La prueba visual con las cuentas administrativas queda pendiente.
