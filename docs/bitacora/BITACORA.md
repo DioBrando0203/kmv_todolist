@@ -53,3 +53,10 @@ Estado: terminada (documentación).
 Cambios: `REFERENCIA_PROYECTO.md` reúne puntos de entrada del código, responsabilidades, dependencias entre pendientes y pasos para registrar mejoras. Se enlazó desde el índice y el mapa visual.
 Evidencia: se verificaron 50 enlaces locales y sus anclas cuando correspondía, además de `git diff --check`. La tarea sólo modificó Markdown.
 Notas: el estado de cada pendiente se mantiene en `REQUERIMIENTOS.md`.
+
+## 2026-12-03 09:58 -05:00 Casos de cambios posibles
+
+Estado: terminada (documentación).
+Cambios: sección en `REFERENCIA_PROYECTO.md` con ejemplos de cambios de hojas, fechas, responsables, plantillas, evidencia, roles y presentación. Cada caso indica dónde trabajar y qué verificar.
+Evidencia: enlaces locales y `git diff --check` verificados.
+Notas: los casos enlazan pendientes y decisiones existentes.

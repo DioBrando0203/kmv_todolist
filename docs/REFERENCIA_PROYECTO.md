@@ -38,6 +38,17 @@ Usa esta página para retomar el proyecto, ubicar un cambio y preparar mejoras. 
 - **PEN-09, PEN-10 y PEN-12 · Antes de usarlo en la oficina.** Verifica una restauración que recupere PostgreSQL y los archivos de evidencia, aplica la configuración de seguridad y comprueba el acceso desde otro equipo de la red. [Pendientes de operación](REQUERIMIENTOS.md#pen-09-respaldos) · [Despliegue local](ARQUITECTURA.md#despliegue-local)
 - **PEN-13 · Herramientas de calidad.** Ruff, pytest-django y Prettier están en el backlog. Los comandos habituales del repo siguen en `AGENTS.md`. [Pendiente de herramientas](REQUERIMIENTOS.md#pen-13-herramientas-de-calidad) · [Verificación](../AGENTS.md#verificación)
 
+## Posibles cambios y su impacto
+
+Estos casos sirven para evaluar cambios en el diseño previsto. Cada uno indica dónde intervenir y qué comprobar.
+
+- **Incorporar otra hoja o cambiar la fecha del filtro (PEN-14, DA-08).** Revisa el mapeo de la hoja por IDs de columna. Si se reemplaza una columna, configura el ID nuevo. Si el cambio es de fecha de entrega a fecha de recepción, comprueba que el filtro incluya las filas esperadas y que la vista indique qué fecha está mostrando. [SPEC-06](specs/SPEC-06-consulta-smartsheet.md)
+- **Cambiar la columna de responsable de texto a contactos (PEN-14).** Ajusta el mapeo y comprueba que el cliente lea el formato elegido. Prueba el vínculo con una cuenta local y los casos de varias personas, una celda vacía y un nombre ambiguo. Verifica la visibilidad en el listado y al abrir el detalle. [SPEC-06](specs/SPEC-06-consulta-smartsheet.md)
+- **Agregar, quitar o reordenar tareas de QC (PEN-05).** Edita un borrador y publica una versión nueva. Compara un checklist iniciado antes de la publicación con uno iniciado después. Cada uno debe conservar las tareas de su propia versión. [SPEC-02](specs/SPEC-02-plantillas.md)
+- **Cambiar los tipos o el tamaño máximo de la evidencia (PEN-06, DA-05).** Actualiza la validación en Django y los mensajes de la pantalla. Comprueba una carga válida, el rechazo de una que exceda el límite y la lectura de los archivos de checklists anteriores. [SPEC-03](specs/SPEC-03-checklist-trabajo.md)
+- **Permitir que una cuenta sea diseñadora y revisora (PEN-04, PEN-07, DA-07).** Actualiza la política de roles en el backend y prueba la bandeja y la acción de revisión. La cuenta puede revisar trabajos de otros según sus permisos. El intento de aprobar su propio trabajo sigue rechazado. [SPEC-01](specs/SPEC-01-usuarios-roles.md) · [SPEC-04](specs/SPEC-04-revision-qc.md)
+- **Cambiar sólo una etiqueta o el orden visual de columnas (PEN-11).** Revisa el componente de React. Si los campos y sus significados se mantienen, el contrato de la API y las tablas pueden seguir igual. Si cambia el significado de un campo, actualiza también su esquema y el criterio en la spec. [Arquitectura](ARQUITECTURA.md#api)
+
 ## Cómo registrar una mejora futura
 
 1. **Identifica el comportamiento que quieres cambiar.** Si ya tiene un PEN, enlázalo. Para una mejora nueva, registra primero su PEN en `REQUERIMIENTOS.md`. Si hace falta decidir entre opciones, deja la decisión en la sección DA.
