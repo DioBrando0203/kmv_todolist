@@ -46,3 +46,10 @@ Estado: terminada (documentación).
 Cambios: `DIAGRAMAS.md` con cinco diagramas de arquitectura, clases actuales y previstas, secuencia de consulta y estados del checklist. Se enlazó desde el índice, la arquitectura y la guía de Django.
 Evidencia: los cinco bloques se renderizaron con Mermaid 11.12.0 en Chrome y se comprobaron los enlaces a archivos del repositorio.
 Notas: el mapa refleja la implementación actual y el diseño de SPEC-01 a SPEC-06.
+
+## 2026-12-03 09:57 -05:00 Referencia para retomar y mejorar el proyecto
+
+Estado: terminada (documentación).
+Cambios: `REFERENCIA_PROYECTO.md` reúne puntos de entrada del código, responsabilidades, dependencias entre pendientes y pasos para registrar mejoras. Se enlazó desde el índice y el mapa visual.
+Evidencia: se verificaron 50 enlaces locales y sus anclas cuando correspondía, además de `git diff --check`. La tarea sólo modificó Markdown.
+Notas: el estado de cada pendiente se mantiene en `REQUERIMIENTOS.md`.

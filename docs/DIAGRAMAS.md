@@ -2,6 +2,8 @@
 
 El sistema consulta los trabajos asignados en Smartsheet y guarda su control de calidad (QC) en PostgreSQL. Los diagramas muestran qué corre hoy, cómo se conectarán las partes y cómo se recorrerá un trabajo desde la consulta hasta la aprobación.
 
+Para ubicar archivos y retomar mejoras, consulta la [referencia del proyecto](REFERENCIA_PROYECTO.md).
+
 ## 1. Arquitectura del sistema
 
 Las flechas continuas indican conexiones disponibles en el repositorio. Las punteadas indican conexiones previstas.

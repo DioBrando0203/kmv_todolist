@@ -21,6 +21,7 @@ Docs escritos para IA y personas: listas e IDs citables, sin tablas ni separador
 - `REQUERIMIENTOS.md`: requisitos verificables (RQ-xx), límites honestos, decisiones abiertas y backlog priorizado (PEN-xx).
 - `ARQUITECTURA.md`: stack, carpetas, apps de Django, API, sesión y despliegue local (AR-xx).
 - `DIAGRAMAS.md`: mapa visual de componentes, clases actuales y previstas, consulta y revisión de QC.
+- `REFERENCIA_PROYECTO.md`: rutas de código, responsabilidades y cómo retomar o registrar mejoras del backlog.
 - `MODELO_DATOS.md`: entidades, campos, estados y reglas de integridad (MD-xx).
 - `ARRANQUE_WINDOWS.md`: instalación desde cero en Windows, `.env`, PostgreSQL y comandos del día a día (IN-xx).
 - `decisiones/ADR.md`: decisiones de arquitectura (ADR-xx).
