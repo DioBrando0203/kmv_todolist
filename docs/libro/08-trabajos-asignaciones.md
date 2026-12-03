@@ -217,7 +217,7 @@ class JobRow:
 
 
 def can_see_all_jobs(user) -> bool:
-    """DA-10 (provisional): superusers and QC reviewers see every enabled sheet."""
+    """DA-12 (provisional): superusers and QC reviewers see every enabled sheet."""
     return user.is_superuser or is_reviewer(user)
 
 
@@ -657,5 +657,5 @@ python manage.py test jobs
 
 - [ ] Pruebas en verde; CA-01 a CA-04 y CA-07 de SPEC-06 cubiertos (CA-05 llega en el capítulo 09, CA-06 en el 07).
 - [ ] `scan_assignees` corrió y los nombres pendientes se resolvieron en el admin.
-- [ ] DA-10 anotada como provisional en `REQUERIMIENTOS.md` si el revisor de QC no la confirmó.
+- [ ] DA-12 anotada como provisional en `REQUERIMIENTOS.md` si el revisor de QC no la confirmó.
 - [ ] SPEC-06, PEN-14, bitácora y commit.

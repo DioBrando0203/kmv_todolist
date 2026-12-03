@@ -6,7 +6,7 @@ Objetivo: iniciar el checklist de un trabajo copiando la plantilla publicada, ma
 
 Lee SPEC-03, MD-09 a MD-12, MD-16 y MD-19. Criterios: CA-01 `NA_REASON_REQUIRED`, CA-02 `EVIDENCE_REQUIRED`, CA-03 `CHECKLIST_LOCKED`, CA-04 ítem agregado con autor, CA-05 eventos, CA-06 avance del 80 %. También SPEC-02 CA-03, SPEC-01 CA-02 y SPEC-06 CA-05.
 
-Decisiones provisionales (capítulo 00): DA-03 (inicia un diseñador asignado), DA-09 (un checklist por fila, su dueño es quien lo inicia). Un cambio de nombre: MD-11 dice `verified_by_reviewer`; usamos `verified_by` (quién verificó) y `verified_at`, como pide SPEC-05 CA-04. Anótalo en MD-11.
+Decisiones provisionales (capítulo 00): DA-03 (inicia un diseñador asignado), DA-11 (un checklist por fila, su dueño es quien lo inicia). Un cambio de nombre: MD-11 dice `verified_by_reviewer`; usamos `verified_by` (quién verificó) y `verified_at`, como pide SPEC-05 CA-04. Anótalo en MD-11.
 
 ## Las piezas
 
@@ -216,7 +216,7 @@ class ItemProposal(models.Model):
 
 Aprende:
 
-- `OneToOneField` es una `ForeignKey` única: un `Job` tiene como máximo un checklist (DA-09). Desde el trabajo se llega con `job.checklist`.
+- `OneToOneField` es una `ForeignKey` única: un `Job` tiene como máximo un checklist (DA-11). Desde el trabajo se llega con `job.checklist`.
 - `"jobs.Job"` entre comillas: referencia por nombre, sin importar el módulo. Evita imports circulares.
 - `Review` e `ItemProposal` se usan en el capítulo 10, pero se crean ahora para tener una sola migración.
 - `FileField` guarda en la base sólo la ruta; el archivo va a `MEDIA_ROOT/evidence/2026/12/`.
@@ -854,7 +854,7 @@ class ChecklistServiceTests(ChecklistTestMixin, TestCase):
     def test_designer_not_assigned_cannot_start(self):
         self.assertApiError("JOB_NOT_FOUND", self.start, make_user("persona2", DESIGNER))
 
-    def test_one_checklist_per_job(self):  # DA-09
+    def test_one_checklist_per_job(self):  # DA-11
         self.start()
         self.assertApiError("CHECKLIST_EXISTS", self.start)
 

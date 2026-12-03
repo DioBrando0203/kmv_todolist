@@ -17,8 +17,11 @@ Docs escritos para IA y personas: listas e IDs citables, sin tablas ni separador
 ## Mapa
 
 - `GUIA_IA.md`: protocolo para agentes IA.
+- `GUIA_DJANGO.md`: práctica guiada del admin y los roles de Django, con comandos, resultados y diagrama del To-Do List.
 - `REQUERIMIENTOS.md`: requisitos verificables (RQ-xx), límites honestos, decisiones abiertas y backlog priorizado (PEN-xx).
 - `ARQUITECTURA.md`: stack, carpetas, apps de Django, API, sesión y despliegue local (AR-xx).
+- `DIAGRAMAS.md`: mapa visual de componentes, clases actuales y previstas, consulta y revisión de QC.
+- `REFERENCIA_PROYECTO.md`: rutas de código, responsabilidades y cómo retomar o registrar mejoras del backlog.
 - `MODELO_DATOS.md`: entidades, campos, estados y reglas de integridad (MD-xx).
 - `ARRANQUE_WINDOWS.md`: instalación desde cero en Windows, `.env`, PostgreSQL y comandos del día a día (IN-xx).
 - `decisiones/ADR.md`: decisiones de arquitectura (ADR-xx).
@@ -29,6 +32,9 @@ Docs escritos para IA y personas: listas e IDs citables, sin tablas ni separador
 - `specs/SPEC-04-revision-qc.md`: envío a QC, aprobación, devolución y propuestas a la plantilla.
 - `specs/SPEC-05-historial-alertas.md`: historial inmutable y alertas para el revisor.
 - `specs/SPEC-06-consulta-smartsheet.md`: lectura de hojas y asignaciones, lista por proyecto y detalle con checklist local.
+- `specs/SPEC-07-frontend-consulta.md`: primera entrega de React, flujos de sesión y consulta, contrato y criterios de aceptación.
+- `specs/SPEC-08-panel-hojas-smartsheet.md`: panel de hojas activas, descubrimiento, responsables y carga de trabajo.
+- `../frontend/README.md`: arranque local y orden de implementación de las pantallas.
 - `bloqueos/BLOQUEOS.md`: errores conocidos, causa y solución (B-xx).
 - `bitacora/BITACORA.md`: registro de tareas con fecha, estado y evidencia.
 - `libro/README.md`: libro didáctico para construir el backend paso a paso aprendiendo Django y Smartsheet (capítulos 00 a 13 y chuleta).

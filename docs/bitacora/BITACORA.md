@@ -36,13 +36,76 @@ Notas: el proyecto de permisos aporta referencias de lectura de filas y contacto
 ## 2026-12-02 21:45 -05:00 Libro didáctico del backend
 
 Estado: terminada (documentación). El código del libro todavía no está en `backend/`: lo escribe el usuario capítulo a capítulo.
-Cambios: carpeta `docs/libro/` con README, capítulos 00 a 11 y chuleta (entorno, Django básico, API y errores, SPEC-01 a SPEC-06). Mapa en `docs/README.md`. DA-09 y DA-10 en `REQUERIMIENTOS.md`.
+Cambios: carpeta `docs/libro/` con README, capítulos 00 a 11 y chuleta (entorno, Django básico, API y errores, SPEC-01 a SPEC-06). Mapa en `docs/README.md`. DA-11 y DA-12 en `REQUERIMIENTOS.md`.
 Evidencia: revisión previa en esta copia sin `venv` ni `.env`, con un venv temporal de Python 3.14.7 y variables falsas. `manage.py check` sin problemas y `makemigrations --check --dry-run` sin cambios. `pnpm lint` y `pnpm build` pasaron con pnpm 10.34.9. `manage.py test` no se corrió en esta copia. Para el libro, el código de todos los capítulos se extrajo automáticamente a una copia aparte del backend. En esa copia, `check` no encontró problemas, `makemigrations --check --dry-run` no detectó cambios y `manage.py test` corrió 64 pruebas en verde sobre SQLite. No se probó contra PostgreSQL.
-Notas: el libro propone la app `jobs` (cliente de Smartsheet, MD-08 y MD-20) y el paquete `common/`. Los capítulos 03 y 07 piden registrarlos en `ARQUITECTURA.md` al implementarlos. También agrega `checklist_id` a `audit.Event` y renombra `verified_by_reviewer` a `verified_by`. Decisiones provisionales: DA-03, DA-07, DA-09 y DA-10. Hallazgos de la revisión aplicados en el libro: `CREATEDB` y recreación de la base para el usuario propio (capítulo 01), CSRF explícito en el login (capítulo 04), admin de sólo lectura para historial y QC (capítulos 05 y 09) y caché de lectura de Smartsheet (capítulo 08). El frontend queda para un libro posterior.
+Notas: el libro propone la app `jobs` (cliente de Smartsheet, MD-08 y MD-20) y el paquete `common/`. Los capítulos 03 y 07 piden registrarlos en `ARQUITECTURA.md` al implementarlos. También agrega `checklist_id` a `audit.Event` y renombra `verified_by_reviewer` a `verified_by`. Decisiones provisionales: DA-03, DA-07, DA-11 y DA-12. Hallazgos de la revisión aplicados en el libro: `CREATEDB` y recreación de la base para el usuario propio (capítulo 01), CSRF explícito en el login (capítulo 04), admin de sólo lectura para historial y QC (capítulos 05 y 09) y caché de lectura de Smartsheet (capítulo 08). El frontend queda para un libro posterior.
+
+## 2026-12-03 09:49 -05:00 Guía práctica de Django
+
+Estado: terminada (documentación). La comprobación manual del admin y la implementación de los roles siguen en PEN-01 y PEN-04.
+Cambios: `GUIA_DJANGO.md` con diagrama, comandos comentados, ejercicio de grupos, consulta de DBeaver y referencias desde el índice, los pendientes y SPEC-01.
+Evidencia: `manage.py check` y `makemigrations --check --dry-run` pasaron. `manage.py test` encontró 0 pruebas. Se probó el ejemplo del documento en una base SQLite en memoria. Creó el grupo faltante, conservó el existente y mantuvo ambos al repetir y revertir la operación.
+Notas: la prueba aislada deja pendiente aplicar la práctica en PostgreSQL.
+
+## 2026-12-03 09:56 -05:00 Mapa visual del proyecto
+
+Estado: terminada (documentación).
+Cambios: `DIAGRAMAS.md` con cinco diagramas de arquitectura, clases actuales y previstas, secuencia de consulta y estados del checklist. Se enlazó desde el índice, la arquitectura y la guía de Django.
+Evidencia: los cinco bloques se renderizaron con Mermaid 11.12.0 en Chrome y se comprobaron los enlaces a archivos del repositorio.
+Notas: el mapa refleja la implementación actual y el diseño de SPEC-01 a SPEC-06.
+
+## 2026-12-03 09:57 -05:00 Referencia para retomar y mejorar el proyecto
+
+Estado: terminada (documentación).
+Cambios: `REFERENCIA_PROYECTO.md` reúne puntos de entrada del código, responsabilidades, dependencias entre pendientes y pasos para registrar mejoras. Se enlazó desde el índice y el mapa visual.
+Evidencia: se verificaron 50 enlaces locales y sus anclas cuando correspondía, además de `git diff --check`. La tarea sólo modificó Markdown.
+Notas: el estado de cada pendiente se mantiene en `REQUERIMIENTOS.md`.
+
+## 2026-12-03 09:58 -05:00 Casos de cambios posibles
+
+Estado: terminada (documentación).
+Cambios: sección en `REFERENCIA_PROYECTO.md` con ejemplos de cambios de hojas, fechas, responsables, plantillas, evidencia, roles y presentación. Cada caso indica dónde trabajar y qué verificar.
+Evidencia: enlaces locales y `git diff --check` verificados.
+Notas: los casos enlazan pendientes y decisiones existentes.
+
+## 2026-12-03 10:41 -05:00 Migración de grupos de QC
+
+Estado: terminada (migración de grupos). La API de sesión sigue pendiente en PEN-04.
+Cambios: se corrigió `apps.getmodel` por `apps.get_model` en `accounts.0002_create_role_groups` mientras la migración estaba pendiente. Se actualizó SPEC-01, PEN-04 y la guía práctica.
+Evidencia: `sqlmigrate` mostró una operación Python. `migrate accounts 0002_create_role_groups` terminó con `OK` y `showmigrations accounts` marcó `0002` como aplicada. Una consulta ORM confirmó un grupo `Designer` y un grupo `Reviewer`. `check` y `makemigrations --check --dry-run` pasaron. `manage.py test` encontró 0 pruebas.
+Notas: la migración asegura los nombres de los grupos. La asignación de cuentas se hace en el admin.
+
+## 2026-12-03 12:02 -05:00 API de sesión con Django Ninja
+
+Estado: terminada (PEN-04). Las comprobaciones de acceso a trabajos y QC quedan en las specs de esas funciones.
+Cambios: Django Ninja en `/api/` con CSRF, login, logout y usuario actual. Swagger sirve sus archivos desde el paquete instalado. La API usa la sesión de Django y expone los roles de la cuenta. Se actualizaron SPEC-01, PEN-04, los ADR y la documentación de arranque y arquitectura.
+Evidencia: cinco pruebas del flujo fallaron antes de montar las rutas y pasan en una base PostgreSQL temporal. Comprueban cookies y rotación de CSRF, sesión y cierre, credenciales inválidas, roles y validación de entradas. `manage.py check` y `makemigrations --check --dry-run` pasaron. El cliente de Django obtuvo 200 en la documentación interactiva y en OpenAPI, que listó las cuatro rutas.
+Notas: la consulta en la base de desarrollo encontró una cuenta superusuario activa habilitada para el admin. PEN-01 conserva pendiente la confirmación de la segunda cuenta.
+
+## 2026-12-03 12:33 -05:00 Piloto de consulta de trabajos
+
+Estado: terminada (backend piloto de PEN-14). Las hojas y fechas de uso diario, las pantallas y el enlace al checklist siguen en DA-08, PEN-11 y PEN-06.
+Cambios: `smartsheet/` configura las hojas y lee su API. `checklists/jobs/` aplica los permisos y expone listado, detalle y filtros. La migración `accounts.0003_smartsheet_assignee_alias` permite al superusuario confirmar nombres en el admin. Se habilitó la maestra del prototipo con `Drawing Due Date` como fecha de filtro mediante la configuración local ignorada por Git.
+Evidencia: se revisó el SQL de la migración y se aplicó a PostgreSQL. Pasaron 12 pruebas en una base temporal de PostgreSQL. Contra la hoja real, el cliente de pruebas de Django recibió 200 en listado y detalle, 404 para una fila inexistente y ocho trabajos visibles para una cuenta superusuario sintética. La prueba en vivo usó una base en memoria para la cuenta local.
+Notas: las columnas de texto del prototipo devolvieron valores primitivos en `objectValue`. El lector admite tanto esos valores como los objetos de contacto. La API consulta las hojas habilitadas al recibir cada petición. Limitar las hojas por filtro reduce las lecturas externas.
+
+## 2026-12-03 12:38 -05:00 Guía y especificación de React
+
+Estado: terminada (documentación). PEN-11 queda listo para implementar la primera entrega.
+Cambios: el README de `frontend/` explica el arranque, las responsabilidades por carpeta y el orden de implementación. SPEC-07 define sesión, filtros, detalle y manejo de errores. Se enlazaron la guía y la spec desde el índice y el backlog.
+Evidencia: se contrastaron las seis rutas, sus estados y los filtros con el OpenAPI generado por Django. Pasó la revisión de enlaces locales. Al consultar `pnpm --version`, NVM volvió a bloquear la ejecución con NVM4306. La tarea sólo modificó documentación.
+Notas: DA-01 y DA-02 siguen abiertas. La hoja piloto sirve para probar la consulta mientras se confirma DA-08.
+
+## 2026-12-03 12:39 -05:00 Panel de hojas activas y responsables
+
+Estado: terminada (documentación). La implementación queda en PEN-15.
+Cambios: SPEC-08 define el alta manual, el descubrimiento de hojas, el mapeo de columnas, las sugerencias de correspondencia y la carga por responsable. Se añadieron RQ-18 a RQ-20, DA-09 y DA-10, MD-21 y referencias desde las specs del piloto y el frontend.
+Evidencia: se contrastó el descubrimiento con la documentación de listado de hojas de Smartsheet y se verificaron los enlaces locales y sus anclas. La tarea sólo modificó documentación.
+Notas: el catálogo editable conservará el token en `backend/.env` y guardará las hojas y sus mapeos en PostgreSQL.
 
 ## 2026-12-03 14:57 -05:00 Libro: calidad, puesta en marcha e importación de plantillas
 
-Estado: terminada (documentación). El código sigue fuera de `backend/`: lo escribe el usuario capítulo a capítulo.
+Estado: terminada (documentación).
 Cambios: capítulos 12 (Ruff) y 13 (seguridad, WhiteNoise, waitress, Programador de tareas y respaldos con restauración probada). En el capítulo 06, el comando `import_template` y el formato `docs/plantillas/plantilla-qc.csv`. En el 07, logs rotativos en `backend/logs` que nunca guardan el token. En el 09, `owner_name`, `verified_by_name` y `__str__` en los modelos. En el 11, `datetime.UTC`. Pulido: ADR-14 (HTTP dentro de la red, propuesta), README del libro y mapa de `docs/` con los capítulos 12 y 13, chuleta con Ruff, comandos y errores nuevos, guías en PEN-03, PEN-09, PEN-10, PEN-12 y PEN-13, borrado de la plantilla de práctica (capítulo 06), `mkdir(parents=True)` para `LOG_DIR` (capítulo 07) y nota sobre `common` como app (capítulo 13).
-Evidencia: el código de los capítulos 00 a 13 se extrajo automáticamente de los docs ya pulidos a una copia aparte del backend, con Python 3.14, Django 6.1.3, django-ninja 1.8.0, whitenoise 6.12.0, waitress 3.0.2 y ruff 0.17.6, sobre un PostgreSQL 17 temporal. `check` no encontró problemas y `makemigrations --check --dry-run` no detectó cambios. `manage.py test` corrió 74 pruebas en verde. Antes del capítulo 12, `ruff check` marcó los cinco avisos que anuncia el capítulo y `ruff format --check` marcó 18 archivos. Al final, `ruff check` y `ruff format --check` pasaron sin cambios. `check --deploy` con `DEBUG` apagado dejó sólo W004, W008, W012 y W016. El comando `backup` se probó sólo con `pg_dump` simulado. No se probaron un respaldo y una restauración reales, el Programador de tareas, el firewall ni la entrada desde otro equipo.
-Notas: el capítulo 12 deja pytest-django fuera de PEN-13 (provisional). ADR-14 queda en propuesta hasta que la confirme quien administre la red. El capítulo 13 convierte `common` en app para alojar el comando `backup`.
+Evidencia: el código de los capítulos 00 a 13 se extrajo automáticamente de los docs ya pulidos a una copia aparte del backend inicial (sólo `accounts`, antes de integrar el remoto), con Python 3.14, Django 6.1.3, django-ninja 1.8.0, whitenoise 6.12.0, waitress 3.0.2 y ruff 0.17.6, sobre un PostgreSQL 17 temporal. `check` no encontró problemas y `makemigrations --check --dry-run` no detectó cambios. `manage.py test` corrió 74 pruebas en verde. Antes del capítulo 12, `ruff check` marcó los cinco avisos que anuncia el capítulo y `ruff format --check` marcó 18 archivos. Al final, `ruff check` y `ruff format --check` pasaron sin cambios. `check --deploy` con `DEBUG` apagado dejó sólo W004, W008, W012 y W016. El comando `backup` se probó sólo con `pg_dump` simulado. No se probaron un respaldo y una restauración reales, el Programador de tareas, el firewall ni la entrada desde otro equipo.
+Notas: el capítulo 12 deja pytest-django fuera de PEN-13 (provisional). ADR-14 queda en propuesta hasta que la confirme quien administre la red. El capítulo 13 convierte `common` en app para alojar el comando `backup`. Al integrar el remoto, las decisiones del libro DA-09 y DA-10 pasaron a DA-11 y DA-12, porque SPEC-08 ya usa esos números. El remoto implementó la sesión (PEN-04) y el piloto de consulta (PEN-14) con otra estructura (`accounts/api.py`, `backend/smartsheet/`, `backend/checklists/jobs/`): el libro todavía no está alineado con ese código.

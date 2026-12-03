@@ -1,75 +1,52 @@
-# React + TypeScript + Vite
+# Frontend de KMV To-Do List
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+La base es React, TypeScript y Vite. Django ya expone sesión, listado y detalle del piloto de Smartsheet. La primera entrega de React conectará esas rutas en este orden: inicio de sesión, lista con filtros, detalle y cierre de sesión. [Especificación de la primera entrega](../docs/specs/SPEC-07-frontend-consulta.md)
 
-Currently, two official plugins are available:
+## Arranque en Windows
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Desde la raíz del repositorio, abre una terminal **Command Prompt** para Django.
 
-## React Compiler
+   ```cmd
+   cd backend
+   venv\Scripts\activate
+   python manage.py runserver
+   ```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+   La API y el admin están en el puerto 8000. Abre [la consola de la API](http://localhost:8000/api/docs) para revisar las rutas y [OpenAPI](http://localhost:8000/api/openapi.json) para consultar los esquemas.
 
-## Expanding the ESLint configuration
+2. En otra terminal, también desde la raíz, prepara Vite.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+   ```cmd
+   cd frontend
+   pnpm install
+   pnpm dev
+   ```
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+   `pnpm install` prepara las dependencias. `pnpm dev` arranca el servidor. Abre la URL que imprime Vite, normalmente `http://localhost:5173`. Si pruebas el admin y React con la misma sesión, usa el mismo nombre de host en ambos. [Configuración del proxy](vite.config.ts) · [Opciones de proxy en Vite](https://vite.dev/config/server-options#server-proxy)
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+La configuración local de Smartsheet está en el backend. Reinicia Django si cambias `backend/.env`. Si al invocar pnpm aparece **NVM4306**, NVM bloqueó el ejecutable que delega. Restablece la instalación de Node o pnpm mediante el mecanismo confiable de NVM antes de volver a probar. [Arranque y piloto](../docs/ARRANQUE_WINDOWS.md#piloto-de-smartsheet)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Dónde escribir cada parte
 
+- `src/main.tsx` y `src/App.tsx` ya existen. Conserva el punto de entrada. Usa `App.tsx` para ensamblar la sesión y la vista actual.
+- `src/api/client.ts` concentrará las peticiones a rutas relativas como `/api/jobs`, las cookies, el encabezado CSRF, la lectura de JSON y los errores. Guarda los tipos del contrato en `src/api/types.ts`. Los esquemas de Django Ninja y OpenAPI son la referencia.
+- `src/features/auth/` contendrá el formulario de sesión y la lógica para consultar y cerrar la sesión.
+- `src/features/jobs/` contendrá el listado, los filtros, la paginación y el detalle. Reutiliza los tipos de la API y deja que Django aplique la visibilidad de los trabajos.
+- `src/features/source-sheets/` se reserva para el panel de superusuarios que seleccionará hojas, elegirá columnas y confirmará responsables. [SPEC-08](../docs/specs/SPEC-08-panel-hojas-smartsheet.md)
+- `src/ui/` es para componentes reutilizables de presentación cuando los necesites. Crea primero los componentes que usen las pantallas del piloto. [Reglas de frontend](../docs/reglas/REGLAS.md#frontend-react--typescript)
+
+## Primer recorrido para implementar
+
+1. **Sesión.** Consulta `GET /api/auth/me` al montar la app. Si responde 401, muestra el formulario. Antes de enviar el login, llama a `GET /api/auth/csrf` y envía la cookie `csrftoken` en `X-CSRFToken`. Django la renueva al iniciar sesión. Lee la cookie actual antes de cada envío que la necesite. [SPEC-01](../docs/specs/SPEC-01-usuarios-roles.md) · [CSRF en Django](https://docs.djangoproject.com/en/6.1/howto/csrf/#using-csrf-protection-with-ajax)
+2. **Lista.** Cuando haya sesión, usa `GET /api/jobs`. Empieza con proyecto y estado. Luego agrega responsable, intervalo de fechas y paginación. Conserva como cadenas los IDs de hoja y fila para evitar perder precisión.
+3. **Detalle.** Al seleccionar un trabajo, usa `GET /api/jobs/{id}` con el ID que entregó Django. Muestra los datos de origen y el estado actual del QC según el contrato. En el piloto, `checklist` llega como `null`.
+4. **Cierre.** Llama a `POST /api/auth/logout` con CSRF. Al recibir 204, vuelve al formulario de inicio y limpia los datos de trabajos de la sesión anterior.
+
+## Verificación
+
+```cmd
+pnpm lint
+pnpm build
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+`lint` revisa reglas de código. `build` comprueba TypeScript y genera la salida en `dist/`. Además, recorre en el navegador los casos de sesión activa y ausente, listado vacío o parcial, detalle autorizado y cierre de sesión. [Criterios de aceptación](../docs/specs/SPEC-07-frontend-consulta.md#criterios-de-aceptación)

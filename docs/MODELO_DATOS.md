@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Estado 2026-12-01: implementado sólo `accounts.User`. El resto es diseño acordado (MD-xx); al implementarse, cada entidad confirma aquí sus campos reales.
+Estado 2026-12-03: están implementados `accounts.User` y `SmartsheetAssigneeAlias`. El resto es diseño acordado (MD-xx); al implementarse, cada entidad confirma aquí sus campos reales.
 
 Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se diga otra cosa, `created_at` y `updated_at`.
 
@@ -9,7 +9,7 @@ Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se di
 - MD-01 `User` (implementado): hereda de `AbstractUser` (username, password, email, first_name, last_name, is_active, is_staff, is_superuser, groups). Sin campos propios por ahora.
 - MD-02 Roles con grupos de Django: `Designer` y `Reviewer` (ADR-08). Las dos cuentas con `is_superuser` administran usuarios. La combinación de los dos grupos está pendiente de DA-07.
 - MD-03 Las bajas se hacen con `is_active = False`, nunca borrando: el historial conserva a quién se refiere.
-- MD-20 Vinculación de cuentas con asignaciones de Smartsheet (SPEC-06): los contactos se resuelven por correo y los nombres en texto mediante una correspondencia local confirmada por un superusuario. Se conserva el alcance de hoja y columna cuando haga falta distinguir nombres iguales.
+- MD-20 `SmartsheetAssigneeAlias` (implementado, SPEC-06) guarda `sheet_id`, `column_id`, `source_name` y `user` sin marcas de tiempo en esta versión. La combinación de hoja, columna y nombre, sin distinción de mayúsculas ni espacios exteriores, es única. Los contactos se resuelven por correo cuando coincide con una sola cuenta activa. Los nombres en texto requieren un vínculo de la misma hoja y columna confirmado en el admin.
 
 ## Plantillas (`qc_templates`)
 
@@ -22,6 +22,7 @@ Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se di
 
 ## Trabajos y checklists (`checklists`)
 
+- MD-21 Catálogo local de hojas (previsto, SPEC-08): `SmartsheetSheet` guarda `sheet_id` único, nombre visible, `is_active`, mapeo por IDs de columna, tipo de cada columna de responsable y reglas de clasificación de estados. Al desactivar una hoja se conserva el registro y sus vínculos locales.
 - MD-08 `Job`: vínculo local del QC con un trabajo de Smartsheet. `source_sheet_id` y `source_row_id` se guardan como texto y su par es único. `project_reference` permite agrupar trabajos en la vista sin sustituir la identidad de la fila. El título, los responsables, la fecha y el estado operativo se leen de Smartsheet. El estado de QC se obtiene del checklist local. La consulta puede mostrar trabajos que aún no tienen vínculo local (ADR-13, SPEC-06).
 - MD-09 `Checklist`: job, template_version, owner (User, el diseñador), status, submitted_at, reviewed_at, reviewer (User), review_round (1, 2, 3... sube con cada devolución).
 - MD-10 Estados del checklist:

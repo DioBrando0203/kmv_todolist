@@ -32,14 +32,14 @@ Consecuencias: instalar y respaldar PostgreSQL en el equipo local; agregar un ti
 
 ## ADR-05 Django Ninja para la API
 
-Fecha: 2026-12-01. Estado: aceptado, sin implementar.
+Fecha: 2026-12-01. Estado: implementado para la API de sesión.
 Contexto: el usuario conoce FastAPI; Django REST Framework es más verboso.
 Decisión: Django Ninja, con sintaxis tipo FastAPI y esquemas con tipos.
 Consecuencias: routers por app en `api.py` y esquemas en `schemas.py` (AR-04).
 
 ## ADR-06 Sesión de Django y mismo origen
 
-Fecha: 2026-12-01. Estado: aceptado, sin implementar.
+Fecha: 2026-12-01. Estado: sesión y CSRF implementados en Django. Cliente de React y despliegue pendientes.
 Contexto: app interna con navegador; los tokens JWT en el navegador son más frágiles y complejos.
 Decisión: cookie de sesión httpOnly con CSRF. En desarrollo, el proxy de Vite; en despliegue, el build de React servido desde el mismo origen que la API.
 Consecuencias: sin CORS ni almacenamiento de tokens en el navegador. El frontend debe enviar `X-CSRFToken` en cada escritura.
@@ -53,7 +53,7 @@ Consecuencias: se le pueden agregar campos más adelante con una migración norm
 
 ## ADR-08 Roles con grupos de Django
 
-Fecha: 2026-12-01. Estado: aceptado, sin implementar.
+Fecha: 2026-12-01. Estado: grupos implementados y expuestos en la sesión. Permisos de trabajos y QC pendientes.
 Decisión: grupos `Designer` y `Reviewer`; los permisos se asignan al grupo, no a la persona. El superusuario administra usuarios.
 Consecuencias: agregar un rol (por ejemplo, líder de equipo) es crear un grupo y ajustar las reglas de acceso.
 
@@ -86,7 +86,7 @@ Consecuencias: el arranque falla con `KeyError` si falta una variable obligatori
 
 ## ADR-13 Lectura directa de Smartsheet desde Django
 
-Fecha: 2026-12-02. Estado: aceptada, implementación pendiente. Reemplaza ADR-11.
+Fecha: 2026-12-02. Estado: lectura directa implementada y verificada en el piloto. Reemplaza ADR-11.
 Contexto: los proyectos, los responsables y su estado ya se gestionan en Smartsheet. El equipo necesita consultarlos desde el To-Do List y entrar al checklist del trabajo.
 Decisión: Django usa un token de acceso del backend para leer directamente la API oficial de Smartsheet. Se habilitan hojas y columnas específicas. La app expone su propio listado y detalle. El proyecto se agrupa usando su referencia de negocio y el QC se vincula por hoja y fila.
 Consecuencias: PostgreSQL guarda las cuentas, vínculos de responsables, checklists e historial de QC. La consulta necesita conexión a Smartsheet. `permisos_smartsheet` aporta una referencia de implementación, y el To-Do List funciona sin sus endpoints, sin `gis_permisos` y sin Railway.
