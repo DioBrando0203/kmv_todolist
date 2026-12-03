@@ -1,6 +1,6 @@
 # SPEC-08 Panel de hojas y responsables de Smartsheet
 
-Estado: borrador. Las hojas habilitadas ya se guardan en `jobs.SourceSheet` y se editan en el admin (ADR-15). Este pendiente añade su administración desde React.
+Estado: confirmación de responsables implementada. Para hojas existentes, el panel reutiliza el mapeo de responsables, detecta nombres pendientes y permite confirmar una cuenta local elegible con alcance por hoja (CA-07). Las hojas habilitadas ya se guardan en `jobs.SourceSheet` y se editan en el admin (ADR-15). La búsqueda y el alta de hojas y la edición de columnas desde React quedan pendientes.
 Relacionadas: RQ-16 a RQ-20, PEN-11, PEN-14, PEN-15, DA-08 a DA-10, MD-20, MD-21 y ADR-13.
 
 ## Alcance
@@ -38,6 +38,8 @@ Las cuentas superusuario pueden elegir qué hojas consulta KMV To-Do List, confi
 - CA-04 Un contacto con correo único se asocia automáticamente. Un nombre en texto sugerido requiere confirmación, y un nombre ambiguo no concede acceso mientras está pendiente.
 - CA-05 Un diseñador ve sus trabajos de distintas hojas activas. El superusuario puede filtrar por responsable y distinguir trabajos abiertos, cerrados y sin clasificar según el mapeo de estado.
 - CA-06 Un usuario sin privilegio de superusuario recibe 403 si intenta acceder a las operaciones de configuración. Las operaciones de Smartsheet son lecturas y las escrituras de configuración afectan únicamente a PostgreSQL.
+
+- CA-07 Para una hoja ya habilitada, el superusuario puede detectar y confirmar responsables desde React usando la configuración guardada. La confirmación guarda el vínculo con la cuenta activa y se aplica a la consulta de trabajos.
 
 ## Decisiones abiertas
 

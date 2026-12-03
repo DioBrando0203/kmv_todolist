@@ -36,3 +36,9 @@ export interface JobFilters {
   date_from: string
   date_to: string
 }
+
+export interface SourceSheetPanel {
+  sheets: { sheet_id: string; name: string; is_enabled: boolean }[]
+  users: { id: number; username: string; full_name: string }[]
+  links: { id: number; name: string; sheet_id: string; column_id: string; user_id: number | null; confirmed: boolean }[]
+}

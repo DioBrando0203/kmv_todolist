@@ -150,3 +150,10 @@ Notas: ambas hojas ofrecen 2. Design Process en Project Status.
 Estado: terminada
 Cambios: se corrigió la restricción de lista y detalle al valor 2. Design Process de Project Status (PEN-14, SPEC-06).
 Evidencia: check, makemigrations --check --dry-run y 69 pruebas en verde. La consulta real de una cuenta de diseño devolvió un trabajo en Crown Castle y ninguno en Blue Stream. Las dos hojas respondieron.
+
+## 2026-12-03 18:25 -05:00 Confirmación de responsables y alta de cuentas
+
+Estado: parcial
+Cambios: panel de superusuario para buscar nombres y confirmar cuentas usando las hojas guardadas (PEN-15, SPEC-08). Comando interactivo para dar de alta cuentas locales con los grupos de las migraciones (PEN-01).
+Evidencia: check, comprobación de migraciones y 71 pruebas de Django en verde; ESLint, TypeScript y build de Vite pasaron con los ejecutables locales. El comando creó y validó una cuenta sintética dentro de una transacción revertida.
+Notas: quedan el alta y el mapeo de hojas en React. Las contraseñas de cuentas se introducen en la terminal o en el admin y se guardan como hash.

@@ -112,3 +112,11 @@ progress { width: 100%; accent-color: var(--accent); margin-top: .65rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+.source-link { border-top: 1px solid var(--line); margin-top: .65rem; padding-top: .65rem; }
+.source-link form { display: flex; align-items: end; gap: .6rem; flex-wrap: wrap; margin-top: .45rem; }
+.source-link label { flex: 1 1 12rem; }
+.source-link select {
+  width: 100%; min-height: 42px; padding: .45rem; border: 1px solid var(--line);
+  border-radius: 8px; color: var(--ink); background: var(--surface); font: inherit;
+}

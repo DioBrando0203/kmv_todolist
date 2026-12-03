@@ -74,7 +74,7 @@ Prioridad: alta. Estado: backend terminado con la estructura del libro (capítul
 
 ### PEN-15 Panel de hojas y responsables
 
-Prioridad: alta. Estado: spec en borrador. Añadir el catálogo de hojas activas, la búsqueda de hojas accesibles, el mapeo por columna y la confirmación de responsables desde React. Conectar la carga por persona y hoja con la consulta de PEN-14. Depende de la sesión y la base de React de PEN-11. [SPEC-08](specs/SPEC-08-panel-hojas-smartsheet.md)
+Prioridad: alta. Estado: parcial. React muestra las hojas guardadas y permite detectar y confirmar responsables sin volver a cargar columnas. Quedan la búsqueda de hojas accesibles y el alta y mapeo desde React. Conectar la carga por persona y hoja con la consulta de PEN-14. Depende de la sesión y la base de React de PEN-11. [SPEC-08](specs/SPEC-08-panel-hojas-smartsheet.md)
 
 ### PEN-05 Plantillas versionadas
 

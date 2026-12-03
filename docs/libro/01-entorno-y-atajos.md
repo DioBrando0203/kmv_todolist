@@ -140,3 +140,14 @@ git log --oneline -5
 - [ ] `python manage.py check` responde `System check identified no issues`.
 - [ ] El usuario `kmv_todo` tiene `CREATEDB` y es dueño de la base.
 - [ ] Hay dos superusuarios y ambos entran a `/admin` (PEN-01).
+
+## Alta de cuentas de diseño y revisión
+
+Desde `backend`, con el entorno virtual activo:
+
+```cmd
+python manage.py create_staff_account persona1 --role Designer
+python manage.py create_staff_account revisor1 --role Reviewer
+```
+
+El comando solicita la contraseña en la terminal y la valida antes de guardar su hash. Repite `--role` para una cuenta que diseña y revisa. Los grupos se crean con las migraciones; las cuentas individuales se crean con el comando o desde el admin.

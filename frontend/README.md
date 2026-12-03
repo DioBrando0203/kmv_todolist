@@ -32,7 +32,7 @@ La configuración local de Smartsheet está en el backend. Reinicia Django si ca
 - `src/api/client.ts` concentra las peticiones a rutas relativas como `/api/jobs`, las cookies, el encabezado CSRF, la lectura de JSON y los errores. Guarda los tipos del contrato en `src/api/types.ts`. Los esquemas de Django Ninja y OpenAPI son la referencia.
 - `src/features/auth/` contiene el formulario de sesión y la lógica para consultar y cerrar la sesión.
 - `src/features/jobs/` contiene el listado, los filtros y el detalle. Reutiliza los tipos de la API y deja que Django aplique la visibilidad de los trabajos.
-- `src/features/source-sheets/` se reserva para el panel de superusuarios que seleccionará hojas, elegirá columnas y confirmará responsables. [SPEC-08](../docs/specs/SPEC-08-panel-hojas-smartsheet.md)
+- `src/features/source-sheets/` contiene el panel de superusuarios que muestra las hojas ya configuradas y permite confirmar responsables. [SPEC-08](../docs/specs/SPEC-08-panel-hojas-smartsheet.md)
 - `src/ui/` es para componentes reutilizables de presentación cuando los necesites. Crea primero los componentes que usen las pantallas del piloto. [Reglas de frontend](../docs/reglas/REGLAS.md#frontend-react--typescript)
 
 ## Recorrido de la primera entrega
@@ -41,6 +41,10 @@ La configuración local de Smartsheet está en el backend. Reinicia Django si ca
 2. **Lista.** Cuando haya sesión, usa `GET /api/jobs`. Empieza con proyecto y estado. Luego agrega responsable e intervalo de fechas. Conserva como cadenas los IDs de hoja y fila para evitar perder precisión.
 3. **Detalle.** Al seleccionar un trabajo, usa `GET /api/jobs/{sheet_id}/{row_id}` con los IDs que entregó Django. Muestra los datos de origen y el estado actual del QC según el contrato. `qc` llega como `null` mientras el trabajo no tenga checklist.
 4. **Cierre.** Llama a `POST /api/auth/logout` con CSRF. Al recibir 204, vuelve al formulario de inicio y limpia los datos de trabajos de la sesión anterior.
+
+## Vincular responsables
+
+Con una cuenta superusuario, abre **Hojas y responsables** y pulsa **Buscar responsables**. Por cada nombre pendiente, selecciona la cuenta local y pulsa **Confirmar**. Usa el admin de Django para configurar hojas nuevas.
 
 ## Verificación
 

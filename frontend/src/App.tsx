@@ -4,6 +4,7 @@ import type { Session } from './api/types'
 import { Login } from './features/auth/Login'
 import { JobDetail } from './features/jobs/JobDetail'
 import { JobList } from './features/jobs/JobList'
+import { SourceSheets } from './features/source-sheets/SourceSheets'
 
 const roleLabels: Record<string, string> = {
   designer: 'Diseñador', reviewer: 'Revisor de QC', superuser: 'Administrador',
@@ -66,12 +67,14 @@ export default function App() {
   </main>
   if (!session) return <Login expired={expired} onLogin={(user) => { setExpired(false); setSession(user) }} />
 
+  const isAdmin = session.roles.includes('superuser')
   const route = /^#trabajos\/(\d+)\/(\d+)$/.exec(hash)
   return <>
     <header className="topbar">
       <div className="topbar-inner">
         <a className="brand" href="#"><span className="brand-mark">K</span><span>KMV To-Do List</span></a>
         <div className="account">
+          {isAdmin && <a href="#hojas">Hojas y responsables</a>}
           <div><strong>{session.full_name || session.username}</strong><small>{session.roles.map((role) => roleLabels[role] ?? role).join(' · ')}</small></div>
           <button onClick={logout} disabled={loggingOut}>{loggingOut ? 'Saliendo…' : 'Cerrar sesión'}</button>
         </div>
@@ -79,8 +82,8 @@ export default function App() {
     </header>
     <main className="workspace">
       {sessionError && <p className="notice error" role="alert">{sessionError}</p>}
-      {route ? <JobDetail key={route[0]} path={'/jobs/' + route.slice(1).join('/')} onExpired={onExpired}
-        isAdmin={session.roles.includes('superuser')} /> : <JobList onExpired={onExpired} />}
+      {isAdmin && hash === '#hojas' ? <SourceSheets onExpired={onExpired} /> : route ? <JobDetail key={route[0]} path={'/jobs/' + route.slice(1).join('/')} onExpired={onExpired}
+        isAdmin={isAdmin} /> : <JobList onExpired={onExpired} />}
     </main>
   </>
 }

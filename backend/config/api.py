@@ -11,12 +11,14 @@ from checklists.review_api import router as review_router
 from common.errors import ApiError
 from qc_templates.api import router as templates_router
 from jobs.api import router as jobs_router
+from jobs.source_sheets_api import router as source_sheets_router
 
 api = NinjaAPI(title="KMV To-Do List", version="1", auth=app_auth)
 
 api.add_router("/auth", auth_router)
 api.add_router("/templates", templates_router)
 api.add_router("/jobs", jobs_router)
+api.add_router("/source-sheets", source_sheets_router)
 api.add_router("/checklists", checklists_router)
 api.add_router("/checklists", review_router)
 api.add_router("/checklists", history_router)
