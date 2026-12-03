@@ -6,7 +6,7 @@ Docs escritos para IA y personas: listas e IDs citables, sin tablas ni separador
 
 ## Orden de lectura para una IA o persona nueva
 
-1. `../AGENTS.md`: estado, requisitos permanentes y entorno.
+1. `../AGENTS.md`: estado, requisitos permanentes y entorno. Si vienes del piloto del 2026-12-03, lee también `AVISO_CAMBIO_ESTRUCTURA.md`.
 2. `GUIA_IA.md`: protocolo, definición de terminado y prohibiciones.
 3. `REQUERIMIENTOS.md`: qué debe hacer el sistema y pendientes.
 4. `ARQUITECTURA.md` y `MODELO_DATOS.md`: dónde va cada cosa y cómo se guardan los datos.
@@ -17,6 +17,7 @@ Docs escritos para IA y personas: listas e IDs citables, sin tablas ni separador
 ## Mapa
 
 - `GUIA_IA.md`: protocolo para agentes IA.
+- `AVISO_CAMBIO_ESTRUCTURA.md`: el backend pasó a la estructura del libro; qué cambió y qué hacer en la base (ADR-15).
 - `GUIA_DJANGO.md`: práctica guiada del admin y los roles de Django, con comandos, resultados y diagrama del To-Do List.
 - `REQUERIMIENTOS.md`: requisitos verificables (RQ-xx), límites honestos, decisiones abiertas y backlog priorizado (PEN-xx).
 - `ARQUITECTURA.md`: stack, carpetas, apps de Django, API, sesión y despliegue local (AR-xx).

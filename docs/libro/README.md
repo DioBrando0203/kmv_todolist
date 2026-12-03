@@ -4,7 +4,7 @@ Guía paso a paso para construir el backend que describen las specs mientras apr
 
 El código del libro se probó completo el 2026-12-03 en una copia aparte, sobre PostgreSQL 17: `check`, `makemigrations --check`, 74 pruebas en verde, `ruff check` y `ruff format --check` sin cambios, y `check --deploy` con sólo los cuatro avisos que explica el capítulo 13. Esa copia partió del backend inicial, con sólo `accounts`.
 
-Ojo: desde el 2026-12-03, `backend/` ya trae la API de sesión y el piloto de consulta de Smartsheet con otra estructura (`accounts/api.py`, `backend/smartsheet/`, `backend/checklists/jobs/`). El libro todavía no está alineado con ese código: antes de seguir los capítulos 04, 07 y 08, compáralos con lo que ya existe.
+Estado del repo: `backend/` ya tiene el código de los capítulos 00 a 08 (ADR-15). Léelos para entender lo que hay y sigue escribiendo desde el capítulo 09. Ojo: además de las migraciones del libro, `accounts` tiene la 0003 y la 0004 y `jobs` la 0003. Vienen del piloto anterior y no se borran (`docs/AVISO_CAMBIO_ESTRUCTURA.md`).
 
 ## Cómo usarlo
 

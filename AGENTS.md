@@ -2,7 +2,7 @@
 
 KMV To-Do List: checklist de control de calidad (QC) para el equipo de diseño. Una plantilla general para todos los diseñadores; cada uno marca lo que hizo, agrega lo que faltó y adjunta evidencia; el revisor de QC lo revisa y aprueba antes de dar el trabajo por terminado.
 
-Estado 2026-12-03: Django tiene usuario local, grupos, API de sesión y listado y detalle de trabajos de la hoja piloto de Smartsheet (SPEC-06). El frontend conserva la plantilla de Vite. Las pantallas, los checklists de QC y la selección de hojas de uso diario siguen pendientes. Detalle en `docs/bitacora/BITACORA.md`.
+Estado 2026-12-03: el backend sigue el libro (`docs/libro`, ADR-15) hasta el capítulo 08: usuario local, grupos, API de sesión, historial (`audit`), plantillas (`qc_templates`) y consulta de trabajos de Smartsheet (`jobs`). El frontend conserva la plantilla de Vite. Siguen pendientes los checklists de QC (capítulo 09 en adelante), las pantallas y la selección de hojas de uso diario. Si vienes del piloto anterior, lee `docs/AVISO_CAMBIO_ESTRUCTURA.md`. Detalle en `docs/bitacora/BITACORA.md`.
 
 ## ¿Qué podemos continuar?
 
@@ -52,3 +52,4 @@ Al terminar cada tarea: actualizar spec, pendiente y bitácora. Cuando exista gi
 
 - `README.md`: qué es y cómo arrancarlo.
 - `docs/README.md`: orden de lectura y mapa de la documentación.
+- `docs/AVISO_CAMBIO_ESTRUCTURA.md`: paso del piloto a la estructura del libro (ADR-15).

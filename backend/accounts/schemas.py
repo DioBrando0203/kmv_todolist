@@ -1,20 +1,17 @@
-from ninja import Field, Schema
-from pydantic import SecretStr
+from ninja import Schema
 
 
-class LoginRequest(Schema):
+class LoginIn(Schema):
     username: str
-    password: SecretStr
+    password: str
 
 
-class UserResponse(Schema):
+class MeOut(Schema):
     id: int
     username: str
     full_name: str
     roles: list[str]
 
 
-class ErrorResponse(Schema):
-    code: str
-    message: str
-    details: dict[str, object] = Field(default_factory=dict)
+class CsrfOut(Schema):
+    csrf_token: str

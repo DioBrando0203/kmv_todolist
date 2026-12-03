@@ -62,6 +62,8 @@ classDiagram
 
 `accounts.User` es la clase propia. `AbstractUser`, `Group` y `UserAdmin` vienen de Django. La relación con `Group` se hereda. Los grupos concretos `Designer` y `Reviewer` se crean mediante la migración de PEN-04. [Modelo](../backend/accounts/models.py) · [Registro en el admin](../backend/accounts/admin.py) · [SPEC-01](specs/SPEC-01-usuarios-roles.md)
 
+Desde ADR-15 también existen `audit.Event`, las clases de `qc_templates`, `jobs.SourceSheet`, `jobs.AssigneeLink` y `jobs.Job`, con la estructura de los capítulos 05 a 08 del libro. El diagrama siguiente las muestra junto con las que faltan.
+
 ## 3. Clases previstas para el QC
 
 Este diagrama muestra las relaciones del dominio y sus campos principales. Las clases, salvo `User`, pertenecen al diseño pendiente.
@@ -146,7 +148,7 @@ classDiagram
 
 ## 4. Qué pasa al abrir el detalle de un trabajo
 
-Este flujo corresponde al endpoint `GET /api/jobs/{id}`. El backend comprueba el acceso aunque la persona llegue por una URL directa. La búsqueda del checklist indicada en el diagrama se agrega con SPEC-03.
+Este flujo corresponde al endpoint `GET /api/jobs/{sheet_id}/{row_id}`. El backend comprueba el acceso aunque la persona llegue por una URL directa. La búsqueda del checklist indicada en el diagrama se agrega con SPEC-03.
 
 ```mermaid
 sequenceDiagram
@@ -158,7 +160,7 @@ sequenceDiagram
     participant DB as PostgreSQL
 
     Person->>React: Abre un trabajo desde el listado
-    React->>API: GET /api/jobs/{id} con cookie de sesión
+    React->>API: GET /api/jobs/{sheet_id}/{row_id} con cookie de sesión
     API->>API: Comprueba sesión y rol
     API->>Jobs: Pide el detalle del trabajo
     Jobs->>Smart: Lee la fila y las columnas configuradas
@@ -205,5 +207,5 @@ stateDiagram-v2
 - `config/` conecta las piezas. Carga la configuración, habilita el admin y monta los routers de sesión y trabajos en Django Ninja.
 - `accounts/` gestiona cuentas, grupos y sesión. [Guía de Django](GUIA_DJANGO.md)
 - `qc_templates/` gestionará borradores y publicación. `checklists/` gestionará el vínculo con el trabajo, las tareas y sus revisiones. `audit/` registrará los eventos que produce ese flujo. [Dependencias permitidas](ARQUITECTURA.md#carpetas)
-- `smartsheet/` lee y traduce la fuente. `checklists/jobs/` aplica el acceso, filtra el listado y expone las rutas de trabajos.
+- `jobs/smartsheet/` lee y traduce la fuente. `jobs/` guarda las hojas habilitadas y los vínculos de responsables, aplica el acceso, filtra el listado y expone las rutas de trabajos (ADR-15).
 - En cada app, `api.py` recibe la petición, `schemas.py` define sus datos y `services.py` aplica las reglas de negocio. `models.py` define lo que se guarda. La interpretación de celdas de Smartsheet queda en el cliente de integración, de modo que las reglas de permisos se pueden probar con filas sintéticas. [Reglas de código](reglas/REGLAS.md)

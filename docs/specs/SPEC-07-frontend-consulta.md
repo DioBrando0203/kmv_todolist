@@ -12,23 +12,23 @@ El panel de superusuarios para agregar hojas y vincular responsables amplía est
 ## Pantallas y estados
 
 - **Inicio de sesión.** Durante la comprobación inicial, muestra un estado de carga. Si `GET /api/auth/me` devuelve 401, solicita usuario y contraseña. Si el login devuelve `INVALID_CREDENTIALS`, conserva el formulario y muestra el error. Si caduca una sesión ya abierta, descarta los datos de la vista y pide volver a entrar.
-- **Lista de trabajos.** Muestra referencia de proyecto, título, hoja, responsables, fecha y estado de origen cuando estén disponibles. Usa los filtros y los límites del contrato. Al cambiar un filtro, vuelve a la primera página. Los filtros de fecha usan `AAAA-MM-DD`; muestran una fecha de calendario, sin convertirla a un instante.
-- **Detalle del trabajo.** Carga el registro por el ID recibido en el listado. Muestra los datos de Smartsheet y un estado vacío para QC cuando `checklist` sea `null`. El 404 se presenta como trabajo no disponible. Los superusuarios pueden reconocer responsables pendientes de vincular. Sus vínculos se gestionan en el admin de Django.
-- **Sin acceso.** Presenta un mensaje claro si Django devuelve 403 en la consulta de trabajos y conserva la sesión. En el piloto, el rol `Reviewer` por sí solo todavía carece de acceso al explorador de trabajos.
-- **Origen incompleto o caído.** Con `partial: true` muestra los resultados recibidos y avisa de que faltan datos de alguna hoja. Una respuesta 502 indica un fallo de la consulta y una 503 indica que falta configurar la integración. Distingue estos casos de una búsqueda válida sin coincidencias.
+- **Lista de trabajos.** Muestra referencia de proyecto, título, hoja, responsables, fecha y estado de origen cuando estén disponibles. Usa los filtros del contrato. La respuesta trae todos los trabajos visibles, sin paginación. Los filtros de fecha usan `AAAA-MM-DD`; muestran una fecha de calendario, sin convertirla a un instante.
+- **Detalle del trabajo.** Carga el registro con `sheet_id` y `row_id` del listado. Muestra los datos de Smartsheet y un estado vacío para QC cuando `qc` sea `null`. El 404 se presenta como trabajo no disponible. Los superusuarios pueden reconocer responsables pendientes de vincular. Sus vínculos se gestionan en el admin de Django.
+- **Sin acceso.** Presenta un mensaje claro si Django devuelve 403 en la consulta de trabajos y conserva la sesión. Una cuenta sin rol recibe 403 `NO_ROLE`. El revisor de QC ve todas las hojas habilitadas (DA-12, provisional).
+- **Origen incompleto o caído.** Si `unavailable_sheets` no está vacío, muestra los resultados recibidos y avisa qué hojas faltan. En el detalle, 503 `SOURCE_UNAVAILABLE` indica que Smartsheet no respondió. Distingue estos casos de una búsqueda válida sin coincidencias.
 
 ## Contrato que consume React
 
-- `GET /api/auth/csrf` y `POST /api/auth/logout` devuelven 204 con cuerpo vacío. El cliente evita intentar leer JSON en esas respuestas.
+- `GET /api/auth/csrf` devuelve 200 con `csrf_token` y deja la cookie. `POST /api/auth/logout` devuelve 204 con cuerpo vacío; el cliente evita leer JSON en esa respuesta.
 - `POST /api/auth/login` recibe `username` y `password`. Login y `GET /api/auth/me` devuelven `id`, `username`, `full_name` y `roles`. La cookie de sesión la administra el navegador. El cliente HTTP adjunta `X-CSRFToken` a las escrituras y lee el valor de la cookie en cada envío. [SPEC-01](SPEC-01-usuarios-roles.md)
-- `GET /api/jobs` recibe `project`, `sheet_id`, `assignee`, `date_from`, `date_to`, `status`, `limit` y `offset`. La respuesta contiene `items`, `total`, `limit`, `offset` y `partial`. En el piloto se muestra la hoja junto a cada fila. Un selector de varias hojas necesita una lista completa de opciones autorizadas, y una página del listado sólo contiene parte de los trabajos.
-- `GET /api/jobs/{id}` recibe un identificador opaco para React, con forma `sheet_id:row_id`. Usa el valor del listado y codifícalo para el segmento de URL. Conserva los tres identificadores como cadenas. `checklist` devuelve `null` en el piloto. [SPEC-06](SPEC-06-consulta-smartsheet.md)
+- `GET /api/jobs` recibe `project`, `sheet_id`, `assignee` (ID de la cuenta local), `date_from`, `date_to` y `status`. La respuesta contiene `jobs` y `unavailable_sheets`, sin paginación. Cada trabajo trae `sheet_id`, `sheet_name`, `row_id`, `project`, `title`, `status`, `job_date`, `assignees` (`name`, `email`, `user_id`) y `qc`.
+- `GET /api/jobs/{sheet_id}/{row_id}` usa los dos IDs del listado, conservados como cadenas y codificados para la URL. `qc` es `null` hasta que el trabajo tenga checklist; después trae `job_id`, `checklist_id`, `status` y `progress`. [SPEC-06](SPEC-06-consulta-smartsheet.md)
 - Los errores de la API tienen `code`, `message` y `details`. Usa el código junto con la operación para decidir qué mostrar. Por ejemplo, el 401 del login significa credenciales inválidas, mientras que el 401 de una ruta protegida indica que se perdió la sesión.
 
 ## Plan de implementación
 
 1. Montar el cliente HTTP y los tipos con rutas relativas. Conectar primero `/api/auth/me`, login y logout.
-2. Implementar el listado y los estados de carga, vacío, sin acceso, parcial y error. Conectar filtros al contrato y probar la paginación.
+2. Implementar el listado y los estados de carga, vacío, sin acceso, parcial y error. Conectar filtros al contrato.
 3. Implementar el detalle y comprobar que use el ID de la fila seleccionada. Al cambiar de trabajo o de filtro, sólo aplica los datos de la petición vigente.
 4. Revisar teclado y etiquetas de formularios. Ejecutar `pnpm lint`, `pnpm build` y el recorrido manual contra Django. [Guía de arranque del frontend](../../frontend/README.md)
 

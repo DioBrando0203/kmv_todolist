@@ -8,9 +8,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
-SMARTSHEET_ACCESS_TOKEN = os.environ.get("SMARTSHEET_ACCESS_TOKEN", "")
-SMARTSHEET_SHEETS = os.environ.get("SMARTSHEET_SHEETS", "[]")
-
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 
@@ -26,8 +23,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'ninja',
     'accounts',
+    'audit',
+    'qc_templates',
+    'jobs',
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -121,4 +120,33 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+}
+
+
+# Smartsheet (SPEC-06): read-only access with a backend token
+SMARTSHEET_ACCESS_TOKEN = os.environ.get("SMARTSHEET_ACCESS_TOKEN", "")
+SMARTSHEET_API_URL = "https://api.smartsheet.com/2.0"
+SMARTSHEET_CACHE_SECONDS = int(os.environ.get("SMARTSHEET_CACHE_SECONDS", "120"))
+
+
+# Logs: console and a rotating file in backend/logs. Never log secrets (CA-06)
+LOG_DIR = Path(os.environ.get("LOG_DIR", BASE_DIR / "logs"))
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+        "file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": LOG_DIR / "kmv.log",
+            "maxBytes": 5 * 1024 * 1024,
+            "backupCount": 5,
+            "encoding": "utf-8",
+            "formatter": "plain",
+        },
+    },
+    "root": {"handlers": ["console", "file"], "level": "INFO"},
+    "loggers": {"django": {"handlers": ["console", "file"], "level": "INFO", "propagate": False}},
 }

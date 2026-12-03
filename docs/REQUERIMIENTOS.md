@@ -66,11 +66,11 @@ Prioridad: alta. Estado: sin empezar. Reunir con el revisor de QC la lista actua
 
 ### PEN-04 Roles y sesión
 
-Prioridad: alta. Estado: terminado para usuarios, grupos y sesión. La API ofrece CSRF, inicio y cierre de sesión y consulta del usuario actual. Las pruebas de permisos sobre trabajos y checklists quedan en PEN-14, PEN-06 y PEN-07.
+Prioridad: alta. Estado: terminado para usuarios, grupos y sesión. La API ofrece CSRF, inicio y cierre de sesión y consulta del usuario actual. Desde ADR-15 sigue el capítulo 04 del libro. Las pruebas de permisos sobre trabajos y checklists quedan en PEN-14, PEN-06 y PEN-07.
 
 ### PEN-14 Consulta de trabajos de Smartsheet
 
-Prioridad: alta. Estado: piloto de backend terminado. Django consulta la maestra de prueba y expone listado y detalle con permisos y filtros. Las correspondencias de nombres se administran en Django. Quedan por confirmar las hojas, fechas y columnas de uso diario en DA-08. La pantalla se trabaja en PEN-11 y el checklist local en PEN-06 (SPEC-06).
+Prioridad: alta. Estado: backend terminado con la estructura del libro (capítulos 07 y 08, ADR-15): app `jobs`, hojas habilitadas en el admin y vínculos de nombres en `AssigneeLink`. En el equipo con la base, falta registrar en el admin la hoja piloto que antes estaba en `SMARTSHEET_SHEETS` (`AVISO_CAMBIO_ESTRUCTURA.md`). Quedan por confirmar las hojas, fechas y columnas de uso diario en DA-08. La pantalla se trabaja en PEN-11 y el checklist local en PEN-06 (SPEC-06).
 
 ### PEN-15 Panel de hojas y responsables
 
@@ -78,7 +78,7 @@ Prioridad: alta. Estado: spec en borrador. Añadir el catálogo de hojas activas
 
 ### PEN-05 Plantillas versionadas
 
-Prioridad: alta. Estado: spec en borrador. App `qc_templates`, modelos, admin para editarlas y publicar versiones (SPEC-02).
+Prioridad: alta. Estado: código del capítulo 06 del libro aplicado (modelos, admin con publicación, API e `import_template`, ADR-15). Falta confirmar SPEC-02 con lo implementado y cargar el contenido real (PEN-03).
 
 ### PEN-06 Checklist por trabajo
 
@@ -90,7 +90,7 @@ Prioridad: alta. Estado: spec en borrador. Envío, aprobación, devolución y pr
 
 ### PEN-08 Historial y alertas
 
-Prioridad: media. Estado: spec en borrador. Eventos inmutables, alerta de marcado rápido y muestreo (SPEC-05).
+Prioridad: media. Estado: parcial. App `audit` con eventos inmutables (capítulo 05 del libro, ADR-15). Faltan la alerta de marcado rápido y el muestreo (capítulo 11) (SPEC-05).
 
 ### PEN-09 Respaldos
 

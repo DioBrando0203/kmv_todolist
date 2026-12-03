@@ -1,0 +1,151 @@
+from dataclasses import dataclass, field
+from datetime import date
+
+from django.conf import settings
+from django.core.cache import cache
+
+from accounts.roles import is_reviewer
+from common.errors import ApiError
+
+from .assignees import AssigneeResolver, normalize_name
+from .models import AssigneeLink, SourceSheet
+from .qc import qc_summaries
+from .smartsheet import client
+from .smartsheet.cells import cell_date, cell_people, cell_text, cells_by_column
+
+
+@dataclass
+class JobRow:
+    """One Smartsheet row as the app shows it. Read on demand, never stored (ADR-13)."""
+
+    sheet_id: str
+    sheet_name: str
+    row_id: str
+    project: str
+    title: str
+    status: str
+    job_date: date | None
+    assignees: list[dict] = field(default_factory=list)
+    qc: dict | None = None
+
+    @property
+    def user_ids(self) -> set[int]:
+        return {person["user_id"] for person in self.assignees if person["user_id"]}
+
+
+def can_see_all_jobs(user) -> bool:
+    """DA-12 (provisional): superusers and QC reviewers see every enabled sheet."""
+    return user.is_superuser or is_reviewer(user)
+
+
+def sheet_rows(sheet: SourceSheet) -> list[dict]:
+    """Rows from Smartsheet, cached a short time so each click does not call the API."""
+    key = f"smartsheet:{sheet.sheet_id}:{sheet.updated_at.timestamp()}"
+    rows = cache.get(key)
+    if rows is None:
+        rows = client.get_rows(sheet.sheet_id, sheet.column_ids())
+        cache.set(key, rows, settings.SMARTSHEET_CACHE_SECONDS)
+    return rows
+
+
+def to_job_row(sheet: SourceSheet, row: dict, resolver: AssigneeResolver) -> JobRow:
+    cells = cells_by_column(row)
+    people: dict[str, dict] = {}
+    for column_id in map(str, sheet.assignee_column_ids):
+        for person in cell_people(cells.get(column_id)):
+            user_id = resolver.resolve(person, sheet.sheet_id, column_id)
+            key = f"user:{user_id}" if user_id else person["email"] or normalize_name(person["name"])
+            people.setdefault(key, {**person, "user_id": user_id})
+    return JobRow(
+        sheet_id=sheet.sheet_id,
+        sheet_name=sheet.name,
+        row_id=str(row["id"]),
+        project=cell_text(cells.get(sheet.project_column_id)),
+        title=cell_text(cells.get(sheet.title_column_id)),
+        status=cell_text(cells.get(sheet.status_column_id)),
+        job_date=cell_date(cells.get(sheet.date_column_id)),
+        assignees=list(people.values()),
+    )
+
+
+def _matches(job: JobRow, filters) -> bool:
+    if filters.project and filters.project.casefold() not in job.project.casefold():
+        return False
+    if filters.status and filters.status.casefold() != job.status.casefold():
+        return False
+    if filters.assignee and filters.assignee not in job.user_ids:
+        return False
+    if filters.date_from and (job.job_date is None or job.job_date < filters.date_from):
+        return False
+    if filters.date_to and (job.job_date is None or job.job_date > filters.date_to):
+        return False
+    return True
+
+
+def _attach_qc(jobs: list[JobRow]) -> None:
+    summaries = qc_summaries({job.sheet_id for job in jobs}, {job.row_id for job in jobs})
+    for job in jobs:
+        job.qc = summaries.get((job.sheet_id, job.row_id))
+
+
+def list_jobs(user, filters) -> dict:
+    sees_all = can_see_all_jobs(user)
+    resolver = AssigneeResolver()
+    sheets = SourceSheet.objects.filter(is_enabled=True)
+    if filters.sheet_id:
+        sheets = sheets.filter(sheet_id=filters.sheet_id)
+    jobs, unavailable = [], []
+    for sheet in sheets:
+        try:
+            rows = sheet_rows(sheet)
+        except client.SmartsheetError:
+            unavailable.append(sheet.name)
+            continue
+        for row in rows:
+            job = to_job_row(sheet, row, resolver)
+            if (sees_all or user.id in job.user_ids) and _matches(job, filters):
+                jobs.append(job)
+    _attach_qc(jobs)
+    return {"jobs": jobs, "unavailable_sheets": unavailable}
+
+
+def get_job(user, sheet_id: str, row_id: str) -> JobRow:
+    """Same 404 for "does not exist" and "not yours": we never reveal other jobs (CA-02)."""
+    sheet = SourceSheet.objects.filter(sheet_id=sheet_id, is_enabled=True).first()
+    if sheet is None:
+        raise ApiError(404, "JOB_NOT_FOUND", "Job not found.")
+    try:
+        rows = sheet_rows(sheet)
+    except client.SmartsheetError:
+        raise ApiError(503, "SOURCE_UNAVAILABLE", "Smartsheet is not available.", {"sheet": sheet.name}) from None
+    row = next((row for row in rows if str(row["id"]) == row_id), None)
+    if row is not None:
+        job = to_job_row(sheet, row, AssigneeResolver())
+        if can_see_all_jobs(user) or user.id in job.user_ids:
+            _attach_qc([job])
+            return job
+    raise ApiError(404, "JOB_NOT_FOUND", "Job not found.")
+
+
+def scan_unresolved() -> dict:
+    """Creates pending links for names nobody linked yet. Run by a superuser (CA-04)."""
+    resolver = AssigneeResolver()
+    report = {"created": 0, "unknown_emails": set(), "unavailable": []}
+    for sheet in SourceSheet.objects.filter(is_enabled=True):
+        try:
+            rows = sheet_rows(sheet)
+        except client.SmartsheetError:
+            report["unavailable"].append(sheet.name)
+            continue
+        for row in rows:
+            for person in to_job_row(sheet, row, resolver).assignees:
+                if person["user_id"]:
+                    continue
+                if person["email"]:
+                    report["unknown_emails"].add(person["email"])
+                    continue
+                _, created = AssigneeLink.objects.get_or_create(
+                    name=normalize_name(person["name"]), sheet_id=sheet.sheet_id, column_id=""
+                )
+                report["created"] += created
+    return report

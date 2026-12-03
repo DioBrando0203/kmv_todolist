@@ -72,15 +72,13 @@ Interfaz en `http://127.0.0.1:5173`. El proxy de `vite.config.ts` reenvía `/api
 
 ## Piloto de Smartsheet
 
-En `backend/.env`, `SMARTSHEET_ACCESS_TOKEN` contiene el token de la cuenta de lectura. `SMARTSHEET_SHEETS` contiene un arreglo JSON en una sola línea. Cada elemento habilita una hoja con sus IDs de columna. Ejemplo con IDs sintéticos:
+En `backend/.env`, `SMARTSHEET_ACCESS_TOKEN` contiene el token de la cuenta de lectura. Si cambias `.env`, reinicia Django.
 
-```text
-SMARTSHEET_SHEETS=[{"sheet_id":"101","project_column":"201","title_column":"202","date_column":"203","status_column":"204","assignee_columns":[{"id":"205","kind":"contact"},{"id":"206","kind":"text"}]}]
-```
+Las hojas se habilitan en el admin, en **Source sheets**: ID de la hoja y los IDs de las columnas de proyecto, título, estado, fecha y responsables. El capítulo 07 del libro muestra cómo listar las columnas de una hoja. El piloto usa la maestra de KMV 2.0 y `Drawing Due Date` (ADR-15).
 
-El piloto usa la maestra de KMV 2.0 y `Drawing Due Date`. Si cambias `.env`, reinicia Django. Inicia sesión como superusuario en el admin y abre `http://127.0.0.1:8000/api/jobs?limit=5` desde el mismo navegador. Usa cualquier `id` devuelto para abrir `/api/jobs/{id}`. En `/api/docs` puedes probar los filtros.
+Inicia sesión como superusuario en el admin y abre `http://127.0.0.1:8000/api/jobs` desde el mismo navegador. Usa `sheet_id` y `row_id` de un trabajo para abrir `/api/jobs/{sheet_id}/{row_id}`. En `/api/docs` puedes probar los filtros.
 
-Para resolver un nombre en texto, usa **Smartsheet assignee aliases** en el admin. Registra el nombre mostrado, `sheet_id`, el `alias_column_id` del responsable pendiente y su cuenta local. Si la asignación es por contacto, se resuelve con el correo de una cuenta activa cuando la coincidencia es única. [SPEC-06](specs/SPEC-06-consulta-smartsheet.md)
+Para resolver un nombre en texto, usa **Assignee links** en el admin: el nombre, la hoja y la columna (vacías valen para cualquiera) y la cuenta local. `python manage.py scan_assignees` lista los responsables sin cuenta. Si la asignación es por contacto, se resuelve con el correo de una cuenta activa cuando la coincidencia es única. [SPEC-06](specs/SPEC-06-consulta-smartsheet.md)
 
 ## Día a día
 

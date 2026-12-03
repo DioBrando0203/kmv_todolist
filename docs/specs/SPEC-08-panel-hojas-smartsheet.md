@@ -1,6 +1,6 @@
 # SPEC-08 Panel de hojas y responsables de Smartsheet
 
-Estado: borrador. El piloto de SPEC-06 lee las hojas indicadas en `SMARTSHEET_SHEETS`. Este pendiente añade su administración desde React.
+Estado: borrador. Las hojas habilitadas ya se guardan en `jobs.SourceSheet` y se editan en el admin (ADR-15). Este pendiente añade su administración desde React.
 Relacionadas: RQ-16 a RQ-20, PEN-11, PEN-14, PEN-15, DA-08 a DA-10, MD-20, MD-21 y ADR-13.
 
 ## Alcance
@@ -25,7 +25,7 @@ Las cuentas superusuario pueden elegir qué hojas consulta KMV To-Do List, confi
 
 ## Plan de implementación
 
-1. Añadir el catálogo local de hojas, sus mapeos y estados de activación (MD-21). Reutilizar el cliente de `smartsheet/` para descubrir hojas, consultar columnas y leer la vista previa.
+1. Ampliar `jobs.SourceSheet` como catálogo local de hojas, mapeos y estados de activación (MD-21). Reutilizar el cliente de `jobs/smartsheet/` para descubrir hojas, consultar columnas y leer la vista previa.
 2. Publicar desde Django las operaciones de descubrimiento, configuración y gestión de correspondencias. Proteger la configuración con el rol superusuario y reutilizar MD-20 para nombres en texto.
 3. Consumir en React el catálogo y la configuración desde `src/features/source-sheets/`. Mantener el listado, su filtro de hojas activas y la consulta de carga en `src/features/jobs/`. Ambas funciones usan el cliente HTTP compartido.
 4. Conectar las hojas activas con el listado de trabajos y verificar alta manual, descubrimiento, reactivación, permisos y carga con datos sintéticos.

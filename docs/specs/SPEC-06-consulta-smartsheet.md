@@ -1,9 +1,9 @@
 # SPEC-06 Consulta de trabajos en Smartsheet
 
-Estado: listado y detalle implementados en Django y verificados con la maestra del prototipo. Quedan pendientes las pantallas de React, la elección de hojas de uso diario y el enlace con los checklists locales.
+Estado: listado y detalle implementados en Django con la estructura del libro (capítulos 07 y 08, ADR-15). La lectura de la maestra del prototipo se verificó con el piloto anterior. Quedan pendientes las pantallas de React, la elección de hojas de uso diario y el enlace con los checklists locales.
 Relacionadas: RQ-08, RQ-12, RQ-13, RQ-16, RQ-17, ADR-13, MD-08, MD-20, SPEC-01, SPEC-03, PEN-14.
 
-El piloto toma las hojas habilitadas de la configuración del backend. El catálogo editable y la confirmación de responsables desde React se especifican en [SPEC-08](SPEC-08-panel-hojas-smartsheet.md).
+Las hojas habilitadas se registran en el admin (`jobs.SourceSheet`). El catálogo editable y la confirmación de responsables desde React se especifican en [SPEC-08](SPEC-08-panel-hojas-smartsheet.md).
 
 ## Alcance
 
@@ -17,13 +17,13 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 4. Las dos cuentas superusuario pueden consultar los trabajos de todas las hojas habilitadas. Cada diseñador ve los trabajos vinculados a su cuenta y el backend comprueba el acceso tanto en el listado como en el detalle. La revisión sigue los permisos de SPEC-01 y SPEC-04.
 5. El identificador visible del proyecto agrupa las filas relacionadas. El par `sheetId` y `rowId` identifica el trabajo al que se enlaza el checklist. El detalle distingue el estado de Smartsheet del estado del QC en PostgreSQL. Una lectura del listado o detalle no crea un checklist.
 6. Las consultas necesitan conexión a Smartsheet. Si falla una hoja o la API, se indica que los datos de origen no están disponibles. El historial y el checklist local existente se conservan.
-7. En el piloto, los superusuarios y diseñadores tienen acceso al explorador de trabajos según el punto 4. Un revisor que sólo tiene el rol `Reviewer` obtiene acceso a los trabajos que revisa con la bandeja de SPEC-04. Los usuarios sin rol reciben `NO_ROLE`.
+7. Los superusuarios y los revisores de QC ven todas las hojas habilitadas (DA-12, provisional). Los diseñadores ven los trabajos donde figuran como responsables, según el punto 4. Los usuarios sin rol reciben `NO_ROLE`.
 
 ## API propia
 
-- `GET /api/jobs` devuelve `items`, `total`, `limit`, `offset` y `partial`. Los filtros son `project`, `sheet_id`, `assignee`, `date_from`, `date_to` y `status`. El intervalo de fechas es inclusivo. `partial` indica que alguna hoja falló. Si todas las hojas consultadas fallan, responde 502.
-- `GET /api/jobs/{id}` devuelve los datos del trabajo y `checklist`. El ID se forma como `sheet_id:row_id`. En la primera entrega, `checklist` es `null` hasta implementar SPEC-03. Si el usuario carece de acceso o la fila ya no existe, responde 404.
-- Los responsables en texto pendientes muestran `alias_column_id` al superusuario para crear la correspondencia con el mismo ámbito en el admin. Las filas sin referencia de proyecto y sin título se omiten. La paginación de la respuesta se aplica después de la autorización y los filtros.
+- `GET /api/jobs` devuelve `jobs` y `unavailable_sheets`, sin paginación. Los filtros son `project`, `sheet_id`, `assignee` (ID de la cuenta local), `date_from`, `date_to` y `status`. El intervalo de fechas es inclusivo. `unavailable_sheets` nombra las hojas que fallaron; sus trabajos faltan en la respuesta.
+- `GET /api/jobs/{sheet_id}/{row_id}` devuelve los datos del trabajo y `qc`. `qc` es `null` hasta que el trabajo tenga vínculo local (SPEC-03). Si el usuario carece de acceso o la fila ya no existe, responde 404 `JOB_NOT_FOUND`. Si Smartsheet no responde, 503 `SOURCE_UNAVAILABLE`.
+- Cada responsable trae `name`, `email` y `user_id`; `user_id` es `null` mientras no haya cuenta vinculada. Los nombres en texto se vinculan en el admin con `AssigneeLink`, y `scan_assignees` lista los pendientes. Los filtros se aplican después de la autorización.
 - Ambos endpoints consultan Smartsheet desde Django. La sesión de la app y el token de la integración se gestionan en el backend (SPEC-01, ADR-13).
 
 ## Fuentes revisadas
@@ -47,6 +47,6 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 ## Plan de implementación
 
 1. Usar como piloto la maestra KMV 2.0 del espacio de pruebas con `Drawing Due Date` como fecha. Las hojas y campos de uso diario se confirman en DA-08.
-2. Dividir la integración en un paquete `smartsheet` para configuración, lectura y traducción de celdas, y el paquete `checklists/jobs` para filtrado, acceso y API. Registrar en `accounts` las correspondencias de nombres que aprueba un superusuario.
+2. Integración en la app `jobs` (ADR-15): cliente de sólo lectura en `jobs/smartsheet/`, hojas habilitadas en `SourceSheet`, nombres vinculados en `AssigneeLink` y filtrado, acceso y API en `jobs/services.py` y `jobs/api.py`. Reemplaza al piloto que registraba en `accounts` las correspondencias de nombres que aprueba un superusuario.
 3. Probar con datos sintéticos contactos simples, múltiples y nombres en texto, permisos, filtros y fallos de la API. Comprobar la lectura de la hoja piloto.
 4. Conectar el listado y el detalle en React y enlazar el checklist local cuando se implemente SPEC-03 (PEN-11 y PEN-06).

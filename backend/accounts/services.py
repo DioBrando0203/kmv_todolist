@@ -1,24 +1,27 @@
-from django.contrib.auth import authenticate, login
-from django.http import HttpRequest
+from django.contrib.auth import authenticate, login, logout
 
-from .models import User
+from common.errors import ApiError
 
-
-GROUP_ROLES = {"Designer": "designer", "Reviewer": "reviewer"}
+from .roles import role_names
 
 
-def start_session(request: HttpRequest, username: str, password: str) -> User | None:
+def log_in(request, username: str, password: str):
+    """Inactive users fail like a wrong password: we never say which part failed (CA-03)."""
     user = authenticate(request, username=username, password=password)
-    if user is not None:
-        login(request, user)
+    if user is None:
+        raise ApiError(401, "INVALID_CREDENTIALS", "Wrong username or password.")
+    login(request, user)
     return user
 
 
-def get_roles(user: User) -> list[str]:
-    group_names = set(
-        user.groups.filter(name__in=GROUP_ROLES).values_list("name", flat=True)
-    )
-    roles = [role for group, role in GROUP_ROLES.items() if group in group_names]
-    if user.is_superuser:
-        roles.append("superuser")
-    return roles
+def log_out(request) -> None:
+    logout(request)
+
+
+def me_payload(user) -> dict:
+    return {
+        "id": user.id,
+        "username": user.username,
+        "full_name": user.get_full_name() or user.username,
+        "roles": role_names(user),
+    }

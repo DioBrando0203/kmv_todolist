@@ -31,15 +31,15 @@ La configuración local de Smartsheet está en el backend. Reinicia Django si ca
 - `src/main.tsx` y `src/App.tsx` ya existen. Conserva el punto de entrada. Usa `App.tsx` para ensamblar la sesión y la vista actual.
 - `src/api/client.ts` concentrará las peticiones a rutas relativas como `/api/jobs`, las cookies, el encabezado CSRF, la lectura de JSON y los errores. Guarda los tipos del contrato en `src/api/types.ts`. Los esquemas de Django Ninja y OpenAPI son la referencia.
 - `src/features/auth/` contendrá el formulario de sesión y la lógica para consultar y cerrar la sesión.
-- `src/features/jobs/` contendrá el listado, los filtros, la paginación y el detalle. Reutiliza los tipos de la API y deja que Django aplique la visibilidad de los trabajos.
+- `src/features/jobs/` contendrá el listado, los filtros y el detalle. Reutiliza los tipos de la API y deja que Django aplique la visibilidad de los trabajos.
 - `src/features/source-sheets/` se reserva para el panel de superusuarios que seleccionará hojas, elegirá columnas y confirmará responsables. [SPEC-08](../docs/specs/SPEC-08-panel-hojas-smartsheet.md)
 - `src/ui/` es para componentes reutilizables de presentación cuando los necesites. Crea primero los componentes que usen las pantallas del piloto. [Reglas de frontend](../docs/reglas/REGLAS.md#frontend-react--typescript)
 
 ## Primer recorrido para implementar
 
 1. **Sesión.** Consulta `GET /api/auth/me` al montar la app. Si responde 401, muestra el formulario. Antes de enviar el login, llama a `GET /api/auth/csrf` y envía la cookie `csrftoken` en `X-CSRFToken`. Django la renueva al iniciar sesión. Lee la cookie actual antes de cada envío que la necesite. [SPEC-01](../docs/specs/SPEC-01-usuarios-roles.md) · [CSRF en Django](https://docs.djangoproject.com/en/6.1/howto/csrf/#using-csrf-protection-with-ajax)
-2. **Lista.** Cuando haya sesión, usa `GET /api/jobs`. Empieza con proyecto y estado. Luego agrega responsable, intervalo de fechas y paginación. Conserva como cadenas los IDs de hoja y fila para evitar perder precisión.
-3. **Detalle.** Al seleccionar un trabajo, usa `GET /api/jobs/{id}` con el ID que entregó Django. Muestra los datos de origen y el estado actual del QC según el contrato. En el piloto, `checklist` llega como `null`.
+2. **Lista.** Cuando haya sesión, usa `GET /api/jobs`. Empieza con proyecto y estado. Luego agrega responsable e intervalo de fechas. Conserva como cadenas los IDs de hoja y fila para evitar perder precisión.
+3. **Detalle.** Al seleccionar un trabajo, usa `GET /api/jobs/{sheet_id}/{row_id}` con los IDs que entregó Django. Muestra los datos de origen y el estado actual del QC según el contrato. `qc` llega como `null` mientras el trabajo no tenga checklist.
 4. **Cierre.** Llama a `POST /api/auth/logout` con CSRF. Al recibir 204, vuelve al formulario de inicio y limpia los datos de trabajos de la sesión anterior.
 
 ## Verificación

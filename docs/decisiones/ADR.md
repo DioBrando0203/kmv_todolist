@@ -97,3 +97,10 @@ Fecha: 2026-12-03. Estado: propuesta; confirmar con quien administre la red ante
 Contexto: la app se sirve con waitress desde un equipo de la oficina y sólo se usa dentro de la red interna (ADR-01, AR-07). Un certificado HTTPS exige un nombre de dominio y una autoridad de confianza que hoy no existen.
 Decisión: HTTP simple en el puerto 8000, sin salida a internet. `DJANGO_HTTPS=1` activa las cookies `Secure` cuando haya un certificado delante de waitress.
 Consecuencias: `check --deploy` deja cuatro avisos aceptados (`security.W004`, `W008`, `W012` y `W016`). Quien tenga acceso a la red podría leer el tráfico, incluida la cookie de sesión. Si la red no es de confianza o se pide HTTPS, esta decisión se reemplaza con otra que la cite.
+
+## ADR-15 Backend con la estructura del libro
+
+Fecha: 2026-12-03. Estado: vigente. Reemplaza la estructura del piloto de SPEC-06 (paquetes `smartsheet/` y `checklists/jobs/`, alias en `accounts`). ADR-13 sigue vigente.
+Contexto: el libro (`docs/libro`) y el piloto implementaron la sesión y la consulta de Smartsheet con estructuras distintas. Mantener las dos obligaba a elegir en cada cambio.
+Decisión: el backend sigue el libro. App `jobs` con el cliente en `jobs/smartsheet/`, hojas habilitadas en la base (`SourceSheet`, editable en el admin) y nombres vinculados en `AssigneeLink`. Paquete `common/` para errores y ayudas de prueba. El repo llega hasta el capítulo 08; lo demás se agrega siguiendo el libro.
+Consecuencias: las hojas ya no se configuran con `SMARTSHEET_SHEETS`. Las migraciones aplicadas del piloto se conservan (DJ-03): `jobs.0003` copia los alias y `accounts.0004` elimina su tabla. Cambia el contrato de la API (CSRF con cuerpo, listado sin paginación, detalle por `sheet_id` y `row_id`), reflejado en SPEC-01, SPEC-06 y SPEC-07. Detalle en `docs/AVISO_CAMBIO_ESTRUCTURA.md`.
