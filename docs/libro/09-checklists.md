@@ -166,6 +166,9 @@ class Evidence(models.Model):
     class Meta:
         ordering = ["uploaded_at", "id"]
 
+    def __str__(self):
+        return f"{self.kind} evidence for item {self.item_id}"
+
 
 class Review(models.Model):
     """The reviewer's decision for one round (MD-13)."""
@@ -185,6 +188,9 @@ class Review(models.Model):
         ordering = ["round"]
         constraints = [models.UniqueConstraint(fields=["checklist", "round"], name="one_review_per_round")]
 
+    def __str__(self):
+        return f"Round {self.round}: {self.decision}"
+
 
 class ItemProposal(models.Model):
     """An added item the designer suggests for the general template (MD-14)."""
@@ -203,6 +209,9 @@ class ItemProposal(models.Model):
     decided_by = models.ForeignKey(USER, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     decided_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Proposal {self.id} ({self.status})"
 ```
 
 Aprende:
@@ -291,8 +300,8 @@ Status = ChecklistItem.Status
 
 def load_checklist(checklist_id: int) -> Checklist:
     return (
-        Checklist.objects.select_related("job", "template_version")
-        .prefetch_related("items__evidence")
+        Checklist.objects.select_related("job", "template_version", "owner")
+        .prefetch_related("items__evidence", "items__verified_by")
         .get(pk=checklist_id)
     )
 
@@ -514,6 +523,11 @@ from ninja import Field, Schema
 from .services import progress
 
 
+def display_name(user) -> str | None:
+    """The name the screens show: full name, or the username if it has none."""
+    return (user.get_full_name() or user.username) if user else None
+
+
 class StartIn(Schema):
     sheet_id: str
     row_id: str
@@ -571,8 +585,13 @@ class ItemOut(Schema):
     done_at: datetime | None
     done_by_id: int | None
     verified_by_id: int | None
+    verified_by_name: str | None
     verified_at: datetime | None
     evidence: list[EvidenceOut]
+
+    @staticmethod
+    def resolve_verified_by_name(obj):
+        return display_name(obj.verified_by)
 
 
 class ChecklistOut(Schema):
@@ -580,6 +599,7 @@ class ChecklistOut(Schema):
     status: str
     review_round: int
     owner_id: int
+    owner_name: str
     reviewer_id: int | None
     submitted_at: datetime | None
     reviewed_at: datetime | None
@@ -589,6 +609,10 @@ class ChecklistOut(Schema):
     title: str
     progress: int
     items: list[ItemOut]
+
+    @staticmethod
+    def resolve_owner_name(obj):
+        return display_name(obj.owner)
 
     @staticmethod
     def resolve_template_version(obj):
@@ -612,6 +636,8 @@ class ChecklistOut(Schema):
 ```
 
 Aprende: `Literal[...]` limita los valores posibles; cualquier otro estado responde 422 antes de llegar al servicio. `Field(min_length=1)` impide textos vacíos.
+
+`owner_name` y `verified_by_name` existen para las pantallas: el revisor tiene que ver quién hizo el trabajo y quién verificó cada ítem (SPEC-04 punto 3, SPEC-05 CA-04), y el frontend no tiene una lista de usuarios para traducir IDs. Por eso `load_checklist` trae `owner` con `select_related` y `items__verified_by` con `prefetch_related`: sin eso, cada ítem haría una consulta más.
 
 Archivo completo: `backend/checklists/api.py`
 
@@ -898,6 +924,7 @@ class ChecklistApiTests(ChecklistTestMixin, TestCase):
         body = {"sheet_id": SHEET_ID, "row_id": "1", "template_id": self.template.id}
         created = self.client.post("/api/checklists", body, content_type="application/json")
         self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.json()["owner_name"], "persona1")
         checklist_id, item_id = created.json()["id"], created.json()["items"][0]["id"]
         upload = SimpleUploadedFile("capture.png", b"synthetic", content_type="image/png")
         url = f"/api/checklists/{checklist_id}/items/{item_id}/evidence"

@@ -552,6 +552,182 @@ class TemplateApiTests(TestCase):
 python manage.py test qc_templates
 ```
 
+## Paso 6: cargar la plantilla desde un CSV
+
+Aprende: la lista real de pruebas (PEN-03) la arma el revisor de QC, seguramente en Excel. Escribirla ítem por ítem en el admin es lento y fácil de equivocar. Un comando de `manage.py` la lee de un archivo y la agrega al borrador. Publicar sigue siendo un paso aparte en el admin: alguien revisa el borrador antes.
+
+El formato está en `docs/plantillas/plantilla-qc.csv`. Una fila por prueba:
+
+```text
+section;text;help_text;kind;required;evidence_required
+Sección 1;Prueba de ejemplo 1;Ayuda opcional para el diseñador;check;sí;no
+Sección 1;Prueba de ejemplo 2;;file;sí;sí
+Sección 2;Prueba de ejemplo 3;;link;no;no
+```
+
+- `kind`: `check`, `text`, `number`, `file` o `link`. Vacío es `check`.
+- `required` y `evidence_required`: `sí` o `no` (también valen `si`, `x`, `1`, `yes`, `true`; vacío es `no`).
+- Se acepta `;` o `,` como separador: Excel en español guarda con `;`.
+
+```cmd
+mkdir qc_templates\management\commands
+type nul > qc_templates\management\__init__.py
+type nul > qc_templates\management\commands\__init__.py
+```
+
+Archivo completo: `backend/qc_templates/management/commands/import_template.py`
+
+```python
+import csv
+import io
+from pathlib import Path
+
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+
+from qc_templates import services
+from qc_templates.models import Template, TemplateItem
+
+COLUMNS = {"section", "text", "help_text", "kind", "required", "evidence_required"}
+YES = {"sí", "si", "x", "1", "yes", "true"}
+NO = {"", "no", "0", "false"}
+
+
+def to_bool(value: str, line: int, column: str) -> bool:
+    value = (value or "").strip().lower()
+    if value in YES:
+        return True
+    if value in NO:
+        return False
+    raise CommandError(f"Line {line}: '{column}' must be sí or no, not '{value}'.")
+
+
+def read_rows(path: Path) -> list[dict]:
+    """Every check in the file, validated before touching the database."""
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        raise CommandError("Save the file as 'CSV UTF-8' in Excel and try again.") from None
+    header = text.split("\n", 1)[0]
+    delimiter = ";" if header.count(";") > header.count(",") else ","
+    reader = csv.DictReader(io.StringIO(text, newline=""), delimiter=delimiter)
+    missing = COLUMNS - set(reader.fieldnames or [])
+    if missing:
+        raise CommandError(f"Missing columns: {', '.join(sorted(missing))}.")
+    rows = []
+    for line, row in enumerate(reader, start=2):
+        section, check = (row["section"] or "").strip(), (row["text"] or "").strip()
+        kind = (row["kind"] or "").strip().lower() or TemplateItem.Kind.CHECK
+        if not section or not check:
+            raise CommandError(f"Line {line}: 'section' and 'text' are required.")
+        if len(section) > 200 or len(check) > 300:
+            raise CommandError(f"Line {line}: section up to 200 characters, text up to 300.")
+        if kind not in TemplateItem.Kind.values:
+            raise CommandError(f"Line {line}: kind '{kind}' must be one of {', '.join(TemplateItem.Kind.values)}.")
+        rows.append(
+            {
+                "section_title": section,
+                "text": check,
+                "help_text": (row["help_text"] or "").strip(),
+                "kind": kind,
+                "required": to_bool(row["required"], line, "required"),
+                "evidence_required": to_bool(row["evidence_required"], line, "evidence_required"),
+            }
+        )
+    return rows
+
+
+class Command(BaseCommand):
+    help = "Adds the checks of a CSV file to a template's draft. Publishing stays in the admin."
+
+    def add_arguments(self, parser):
+        parser.add_argument("template_name")
+        parser.add_argument("csv_path", type=Path)
+
+    def handle(self, template_name, csv_path, **options):
+        if not csv_path.exists():
+            raise CommandError(f"File not found: {csv_path}")
+        rows = read_rows(csv_path)
+        with transaction.atomic():
+            template, created = Template.objects.get_or_create(name=template_name)
+            draft = services.get_or_create_draft(template)
+            for row in rows:
+                services.add_item(draft, **row)
+        verb = "Created" if created else "Updated"
+        self.stdout.write(self.style.SUCCESS(f"{verb} {template} v{draft.number} (draft): {len(rows)} checks."))
+```
+
+Aprende:
+
+- Un archivo en `<app>/management/commands/` se vuelve un comando: `python manage.py import_template`. `add_arguments` declara lo que recibe y `handle` hace el trabajo.
+- `CommandError` termina el comando con el mensaje en rojo y sin traza.
+- Primero se valida todo el archivo y recién después se escribe, dentro de `transaction.atomic()`: si la fila 40 tiene un error, no queda una plantilla a medias.
+- `utf-8-sig` acepta el archivo con o sin la marca invisible (BOM) que Excel pone al inicio.
+- `services.add_item(draft, **row)` reutiliza la regla del capítulo: si la versión no fuera borrador, fallaría con `TEMPLATE_VERSION_LOCKED`.
+
+Archivo completo: `backend/qc_templates/tests/test_import.py`
+
+```python
+import io
+import shutil
+import tempfile
+from pathlib import Path
+
+from django.core.management import CommandError, call_command
+from django.test import TestCase
+
+from qc_templates.models import Template, TemplateItem
+
+GOOD = (
+    "section;text;help_text;kind;required;evidence_required\n"
+    "Section A;Synthetic check 1;;check;sí;no\n"
+    "Section A;Synthetic check 2;Synthetic help;file;si;x\n"
+    "Section B;Synthetic check 3;;link;no;\n"
+)
+
+
+class ImportTemplateTests(TestCase):
+    def csv_file(self, text: str) -> Path:
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        path = Path(folder) / "template.csv"
+        path.write_text(text, encoding="utf-8-sig")
+        return path
+
+    def test_imports_checks_into_a_draft(self):
+        call_command("import_template", "QC general", self.csv_file(GOOD), stdout=io.StringIO())
+        draft = Template.objects.get(name="QC general").versions.get()
+        self.assertEqual(draft.status, "draft")
+        items = TemplateItem.objects.filter(section__version=draft)
+        self.assertEqual(items.count(), 3)
+        self.assertEqual(draft.sections.count(), 2)
+        second = items.get(text="Synthetic check 2")
+        self.assertEqual((second.kind, second.required, second.evidence_required), ("file", True, True))
+
+    def test_commas_work_too(self):
+        text = "section,text,help_text,kind,required,evidence_required\nSection A,Synthetic check 1,,,no,no\n"
+        call_command("import_template", "QC general", self.csv_file(text), stdout=io.StringIO())
+        self.assertEqual(TemplateItem.objects.get().kind, "check")
+
+    def test_bad_row_imports_nothing(self):
+        text = GOOD + "Section B;Synthetic check 4;;video;sí;no\n"
+        with self.assertRaisesMessage(CommandError, "Line 5"):
+            call_command("import_template", "QC general", self.csv_file(text), stdout=io.StringIO())
+        self.assertFalse(Template.objects.exists())
+```
+
+```cmd
+python manage.py test qc_templates
+```
+
+Comprueba con la planilla de ejemplo:
+
+```cmd
+python manage.py import_template "QC práctica" ..\docs\plantillas\plantilla-qc.csv
+```
+
+En `/admin` → Template versions aparece `QC práctica v1 (draft)` con tres ítems en dos secciones. Bórrala cuando termines de mirarla: primero la versión borrador y después la plantilla, porque una plantilla con versiones no se puede borrar (`PROTECT`). Cuando el revisor de QC entregue la lista real, se importa igual, se revisa el borrador en el admin y se publica.
+
 ## Opcional: que el revisor edite plantillas
 
 RQ-01 dice que el revisor define la plantilla, y SPEC-01 se la asigna al superusuario. Mientras se decide, para darle acceso al revisor desde `/admin`:
@@ -566,5 +742,6 @@ Anota la decisión en SPEC-01 y SPEC-02.
 - [ ] Creaste en `/admin` una plantilla de práctica, la publicaste y viste que v1 queda en sólo lectura.
 - [ ] `GET /api/templates` y `/api/templates/{id}/current` responden en `/api/docs`.
 - [ ] Pruebas en verde.
+- [ ] `import_template` cargó la planilla de ejemplo como borrador.
 - [ ] SPEC-02 y PEN-05 actualizados, bitácora y commit.
-- [ ] PEN-03: el contenido real de la plantilla lo carga el revisor de QC en el admin, no en el código.
+- [ ] PEN-03: el contenido real de la plantilla lo entrega el revisor de QC en el formato de `docs/plantillas/plantilla-qc.csv` y se carga con `import_template` o en el admin, nunca en el código.

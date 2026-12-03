@@ -29,6 +29,17 @@ python manage.py runserver
 - `python manage.py createsuperuser`: cuenta de administración.
 - `python manage.py changepassword usuario`: cambiar una contraseña.
 - `python manage.py scan_assignees`: responsables de Smartsheet sin cuenta local (capítulo 08).
+- `python manage.py import_template "Nombre" ruta.csv`: agrega las pruebas de un CSV al borrador de la plantilla (capítulo 06).
+- `python manage.py backup`: respaldo de la base y de la evidencia en `BACKUP_DIR` (capítulo 13).
+- `python manage.py collectstatic --noinput`: copia el CSS y el JS del admin a `staticfiles` (capítulo 13).
+- `python manage.py check --deploy`: revisión de seguridad para producción (capítulo 13).
+
+## Calidad con Ruff
+
+- `ruff format .`: formato.
+- `ruff check .`: lint. Con `--fix` arregla lo marcado con `[*]`.
+- `ruff format --check .`: sólo dice si algo cambiaría.
+- `ruff rule F401`: explica un código.
 
 ## Pruebas
 
@@ -160,3 +171,7 @@ git log --oneline -10
 - 403 `NO_ROLE`: la cuenta no tiene grupo. Asígnale `Designer` o `Reviewer` en `/admin`.
 - 422 `VALIDATION_ERROR`: el JSON no tiene la forma del `Schema`. `details.errors` dice qué campo.
 - `SmartsheetError: ... HTTP 401`: token vencido o mal copiado en `.env`. Reinicia `runserver` después de cambiarlo.
+- ¿Qué falló y cuándo? `backend\logs\kmv.log` (capítulo 07).
+- `Bad Request (400)` con `DEBUG` apagado: el nombre o la IP con que entraste no está en `DJANGO_ALLOWED_HOSTS` (capítulo 13).
+- `/admin` sin estilos con `DEBUG` apagado: faltó `collectstatic` o WhiteNoise en `MIDDLEWARE` (capítulo 13).
+- El login deja de funcionar sobre HTTP: `DJANGO_HTTPS=1` sin certificado; vuelve a `0` (ADR-14).

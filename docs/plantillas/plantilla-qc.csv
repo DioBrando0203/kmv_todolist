@@ -1,0 +1,4 @@
+﻿section;text;help_text;kind;required;evidence_required
+Sección 1;Prueba de ejemplo 1;Ayuda opcional para el diseñador;check;sí;no
+Sección 1;Prueba de ejemplo 2;;file;sí;sí
+Sección 2;Prueba de ejemplo 3;;link;no;no

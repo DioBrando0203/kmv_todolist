@@ -57,7 +57,7 @@ Prioridad: alta. Estado: terminado. El repositorio ya tiene un commit en `main`.
 
 ### PEN-03 Contenido de la plantilla inicial
 
-Prioridad: alta. Estado: sin empezar. Reunir con el revisor de QC la lista actual de pruebas de calidad del equipo, agrupada en secciones, marcando cuáles son obligatorias y cuáles exigen evidencia. Sin esto la app no tiene qué mostrar.
+Prioridad: alta. Estado: sin empezar. Reunir con el revisor de QC la lista actual de pruebas de calidad del equipo, agrupada en secciones, marcando cuáles son obligatorias y cuáles exigen evidencia. Sin esto la app no tiene qué mostrar. Formato de entrega: `docs/plantillas/plantilla-qc.csv`, que se carga como borrador con `import_template` (capítulo 06 del libro).
 
 ### PEN-04 Roles y sesión
 
@@ -85,11 +85,11 @@ Prioridad: media. Estado: spec en borrador. Eventos inmutables, alerta de marcad
 
 ### PEN-09 Respaldos
 
-Prioridad: media; alta antes del uso real. Estado: sin empezar. `pg_dump` diario y copia de la carpeta de evidencia con el Programador de tareas de Windows a otro disco o a la nube; probar una restauración.
+Prioridad: media; alta antes del uso real. Estado: sin empezar. `pg_dump` diario y copia de la carpeta de evidencia con el Programador de tareas de Windows a otro disco o a la nube; probar una restauración. Guía: capítulo 13 del libro.
 
 ### PEN-10 Seguridad antes del uso real
 
-Prioridad: alta antes del uso real. Estado: sin empezar.
+Prioridad: alta antes del uso real. Estado: sin empezar. Guía: capítulos 01 (usuario propio) y 13 del libro; HTTP sin cifrar dentro de la red queda como propuesta en ADR-14.
 - Usuario de PostgreSQL propio para la app (hoy se usa `postgres`, superusuario del servidor).
 - Nueva `DJANGO_SECRET_KEY` y nueva contraseña de la base: las actuales se compartieron en una conversación.
 - `DJANGO_DEBUG` apagado y `ALLOWED_HOSTS` con el nombre o IP del equipo.
@@ -101,8 +101,8 @@ Prioridad: media. Estado: plantilla de Vite sin cambios. Cliente con cookie y CS
 
 ### PEN-12 Despliegue en la red de la oficina
 
-Prioridad: media. Estado: sin empezar. Equipo siempre encendido con IP fija o nombre; servidor de aplicación para Windows (propuesta: waitress, porque gunicorn no corre en Windows) o Docker; el build de React servido desde el mismo origen (AR-07).
+Prioridad: media. Estado: sin empezar. Equipo siempre encendido con IP fija o nombre; servidor de aplicación para Windows (propuesta: waitress, porque gunicorn no corre en Windows) o Docker; el build de React servido desde el mismo origen (AR-07). Guía: capítulo 13 del libro (waitress, WhiteNoise y Programador de tareas).
 
 ### PEN-13 Herramientas de calidad
 
-Prioridad: baja. Estado: sin empezar. Ruff (formato y lint) y pytest-django en el backend; Prettier en el frontend.
+Prioridad: baja. Estado: sin empezar. Ruff (formato y lint) y pytest-django en el backend; Prettier en el frontend. Provisional en `docs/libro` (capítulo 12): sólo Ruff; las pruebas siguen con `manage.py test`, sin pytest-django.

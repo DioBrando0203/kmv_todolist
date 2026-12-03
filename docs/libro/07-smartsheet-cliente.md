@@ -138,10 +138,13 @@ python manage.py migrate
 Archivo completo: `backend/jobs/smartsheet/client.py`
 
 ```python
+import logging
 import time
 
 import httpx
 from django.conf import settings
+
+logger = logging.getLogger(__name__)
 
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 MAX_ATTEMPTS = 3
@@ -156,6 +159,7 @@ def _get(path: str, params: dict | None = None) -> dict:
     """The only HTTP call to Smartsheet. Read-only by design: always GET (SPEC-06 CA-06)."""
     token = settings.SMARTSHEET_ACCESS_TOKEN
     if not token:
+        logger.error("SMARTSHEET_ACCESS_TOKEN is missing in backend/.env")
         raise SmartsheetError("SMARTSHEET_ACCESS_TOKEN is missing in backend/.env")
     url = f"{settings.SMARTSHEET_API_URL}{path}"
     headers = {"Authorization": f"Bearer {token}"}
@@ -173,6 +177,7 @@ def _get(path: str, params: dict | None = None) -> dict:
         problem = f"HTTP {response.status_code}"
         if response.status_code not in RETRY_STATUSES:
             break
+    logger.warning("Smartsheet GET %s failed after %d attempt(s): %s", path, attempt + 1, problem)
     raise SmartsheetError(f"GET {path} failed: {problem}")
 
 
@@ -208,6 +213,49 @@ Aprende:
 - Reintenta tres veces con espera creciente (2 y 4 segundos) cuando Smartsheet está saturado (429) o falla (5xx). Un 401 o un 404 no se reintenta: no se va a arreglar solo.
 - El mensaje de error nunca incluye el token (CA-06).
 - El guion bajo de `_get` indica "uso interno de este módulo".
+- `logging.getLogger(__name__)` crea un registrador con el nombre del módulo (`jobs.smartsheet.client`). `logger.warning("... %s", path)` deja una línea en el log con la ruta y el problema, nunca con los encabezados, que llevan el token.
+
+### Dónde quedan los fallos
+
+Aprende: si Smartsheet falla un martes a las 3 p. m., la pantalla avisa, pero al día siguiente nadie recuerda qué pasó. El log guarda cada fallo con fecha y hora. Django usa el módulo `logging` de Python; `LOGGING` en `settings.py` dice adónde va cada línea.
+
+Al final de `backend/config/settings.py`:
+
+```python
+# Logs: console and a rotating file in backend/logs. Never log secrets (CA-06)
+LOG_DIR = Path(os.environ.get("LOG_DIR", BASE_DIR / "logs"))
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+        "file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": LOG_DIR / "kmv.log",
+            "maxBytes": 5 * 1024 * 1024,
+            "backupCount": 5,
+            "encoding": "utf-8",
+            "formatter": "plain",
+        },
+    },
+    "root": {"handlers": ["console", "file"], "level": "INFO"},
+    "loggers": {"django": {"handlers": ["console", "file"], "level": "INFO", "propagate": False}},
+}
+```
+
+En `.gitignore` (raíz) agrega:
+
+```text
+backend/logs/
+```
+
+- `RotatingFileHandler` corta el archivo al llegar a 5 MB y guarda los cinco anteriores (`kmv.log.1` a `kmv.log.5`). El log nunca llena el disco.
+- `root` recibe lo que registran tus módulos; `django` recibe los errores 500 y avisos del propio Django.
+- Para leerlo: abre `backend\logs\kmv.log` en VS Code, o en cmd `powershell -c "Get-Content logs\kmv.log -Tail 30"`.
+
+Ojo: con `runserver` hay dos procesos (el que vigila los archivos y el que atiende). En Windows, si el log llega a 5 MB justo entonces, el corte puede fallar con `PermissionError`. No pasa nada grave: borra `kmv.log` con el servidor detenido. En producción (capítulo 13) corre un solo proceso.
 
 ## Paso 5: leer las celdas
 
@@ -328,13 +376,15 @@ class ClientTests(SimpleTestCase):
     @patch("jobs.smartsheet.client.httpx.get")
     def test_retries_server_errors_then_fails(self, http_get, sleep):
         http_get.return_value = fake_response({}, status=503)
-        with self.assertRaises(client.SmartsheetError):
+        with self.assertLogs("jobs.smartsheet.client", "WARNING") as logs, self.assertRaises(client.SmartsheetError):
             client.get_rows("1001", ["11"])
         self.assertEqual(http_get.call_count, 3)
+        self.assertIn("HTTP 503", logs.output[0])
+        self.assertNotIn("test-token", logs.output[0])  # CA-06: never in logs
 
     @override_settings(SMARTSHEET_ACCESS_TOKEN="")
     def test_missing_token(self):
-        with self.assertRaises(client.SmartsheetError):
+        with self.assertLogs("jobs.smartsheet.client", "ERROR"), self.assertRaises(client.SmartsheetError):
             client.get_columns("1001")
 
 
@@ -366,6 +416,7 @@ Aprende:
 - `return_value` es lo que devuelve siempre; `side_effect` con una lista devuelve uno distinto en cada llamada.
 - `@override_settings` cambia una configuración sólo durante la prueba.
 - `patch("...time.sleep")` evita esperar 6 segundos en la prueba de reintentos.
+- `assertLogs("modulo", "WARNING")` atrapa lo que se registra dentro del `with`: la prueba falla si no se registró nada, y lo atrapado no ensucia la salida de `test`. Con `logs.output` compruebas que el token no aparece (CA-06).
 
 ```cmd
 python manage.py test jobs
@@ -376,4 +427,5 @@ python manage.py test jobs
 - [ ] El token está sólo en `.env` y `git status` no muestra `.env`.
 - [ ] Listaste las columnas de una hoja en el shell y registraste una hoja habilitada en el admin.
 - [ ] Pruebas en verde.
+- [ ] `backend\logs\kmv.log` existe y `backend/logs/` está en `.gitignore`.
 - [ ] `ARQUITECTURA.md`, MD-08 y SPEC-06 actualizados, bitácora y commit (incluye `requirements.txt`).

@@ -90,3 +90,10 @@ Fecha: 2026-12-02. Estado: aceptada, implementación pendiente. Reemplaza ADR-11
 Contexto: los proyectos, los responsables y su estado ya se gestionan en Smartsheet. El equipo necesita consultarlos desde el To-Do List y entrar al checklist del trabajo.
 Decisión: Django usa un token de acceso del backend para leer directamente la API oficial de Smartsheet. Se habilitan hojas y columnas específicas. La app expone su propio listado y detalle. El proyecto se agrupa usando su referencia de negocio y el QC se vincula por hoja y fila.
 Consecuencias: PostgreSQL guarda las cuentas, vínculos de responsables, checklists e historial de QC. La consulta necesita conexión a Smartsheet. `permisos_smartsheet` aporta una referencia de implementación, y el To-Do List funciona sin sus endpoints, sin `gis_permisos` y sin Railway.
+
+## ADR-14 HTTP sin cifrar dentro de la red de la oficina
+
+Fecha: 2026-12-03. Estado: propuesta; confirmar con quien administre la red antes del uso real (PEN-10, PEN-12).
+Contexto: la app se sirve con waitress desde un equipo de la oficina y sólo se usa dentro de la red interna (ADR-01, AR-07). Un certificado HTTPS exige un nombre de dominio y una autoridad de confianza que hoy no existen.
+Decisión: HTTP simple en el puerto 8000, sin salida a internet. `DJANGO_HTTPS=1` activa las cookies `Secure` cuando haya un certificado delante de waitress.
+Consecuencias: `check --deploy` deja cuatro avisos aceptados (`security.W004`, `W008`, `W012` y `W016`). Quien tenga acceso a la red podría leer el tráfico, incluida la cookie de sesión. Si la red no es de confianza o se pide HTTPS, esta decisión se reemplaza con otra que la cite.

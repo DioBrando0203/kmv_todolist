@@ -315,7 +315,7 @@ def health(request):
 Archivo completo: `backend/checklists/tests/test_signals.py`
 
 ```python
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from django.test import SimpleTestCase, TestCase
 
@@ -325,7 +325,7 @@ from qc_templates.testing import published_template
 
 from .helpers import ChecklistTestMixin
 
-START = datetime(2026, 12, 2, 15, 0, tzinfo=timezone.utc)
+START = datetime(2026, 12, 2, 15, 0, tzinfo=UTC)
 
 
 class FindBurstsTests(SimpleTestCase):
@@ -364,6 +364,10 @@ class SignalsTests(ChecklistTestMixin, TestCase):
         self.assertEqual(item.verified_by, self.reviewer)
         self.assertIsNotNone(item.verified_at)
         self.assertEqual(review_aids.signals(self.reviewer, checklist.id)["verified_items"], 1)
+        self.client.force_login(self.reviewer)
+        items = self.client.get(f"/api/checklists/{checklist.id}").json()["items"]
+        shown = next(entry for entry in items if entry["id"] == item.id)
+        self.assertEqual(shown["verified_by_name"], "revisor1")
 
     def test_designer_cannot_see_signals(self):
         checklist = self.submitted(self.template)
@@ -377,7 +381,7 @@ class SignalsTests(ChecklistTestMixin, TestCase):
         self.assertTrue(events[0]["occurred_at"].endswith("-05:00"))
 ```
 
-Ojo: en este archivo `timezone` es el de Python (`datetime.timezone`), no el de Django. Por eso los imports son distintos a los de `schemas.py`.
+Ojo: aquí `UTC` viene de `datetime` (Python), no de `django.utils.timezone`. En las pruebas se arman fechas fijas en UTC; en `schemas.py` se usa el `timezone` de Django para convertirlas a hora de Lima.
 
 ```cmd
 python manage.py test
