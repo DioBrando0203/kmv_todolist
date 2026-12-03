@@ -25,6 +25,7 @@ Usa esta página para retomar el proyecto, ubicar un cambio y preparar mejoras. 
 - **PEN-01 y PEN-04 · Admin, roles y sesión.** PEN-04 deja disponibles los grupos y las rutas de sesión. Sus pruebas comprueban sesión ausente, usuario inactivo y escritura sin CSRF. Confirma el acceso de las dos cuentas superusuario en PEN-01. [Guía práctica](GUIA_DJANGO.md) · [SPEC-01](specs/SPEC-01-usuarios-roles.md)
 - **PEN-14 · Consulta directa de Smartsheet.** El piloto ya recorre un trabajo desde la fila de origen hasta el detalle. DA-08 queda para elegir las hojas, columnas y fechas de uso diario. Las pruebas cubren contactos múltiples, nombres ambiguos y el 404 cuando la cuenta carece de acceso. [SPEC-06](specs/SPEC-06-consulta-smartsheet.md)
 - **PEN-11 · Pantallas.** El inicio de sesión, el listado y el detalle dependen de PEN-04 y PEN-14. El idioma y la librería de componentes siguen en DA-01 y DA-02. Las acciones de edición y revisión llegan con PEN-06 y PEN-07. [Pendiente de frontend](REQUERIMIENTOS.md#pen-11-frontend)
+- **PEN-15 · Panel de hojas y carga.** Los superusuarios podrán decidir desde React qué hojas leer, confirmar correspondencias y consultar trabajos por persona y estado. Los contactos con correo único se relacionan automáticamente. [SPEC-08](specs/SPEC-08-panel-hojas-smartsheet.md)
 
 ### Flujo de calidad
 

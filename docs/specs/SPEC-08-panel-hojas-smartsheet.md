@@ -1,0 +1,46 @@
+# SPEC-08 Panel de hojas y responsables de Smartsheet
+
+Estado: borrador. El piloto de SPEC-06 lee las hojas indicadas en `SMARTSHEET_SHEETS`. Este pendiente añade su administración desde React.
+Relacionadas: RQ-16 a RQ-20, PEN-11, PEN-14, PEN-15, DA-08 a DA-10, MD-20, MD-21 y ADR-13.
+
+## Alcance
+
+Las cuentas superusuario pueden elegir qué hojas consulta KMV To-Do List, configurar qué columnas leer y relacionar responsables de Smartsheet con usuarios locales. La vista de trabajos permite ver por hoja y por persona qué tiene asignado, en qué estado está y qué trabajos siguen abiertos. La consulta a Smartsheet sigue siendo de sólo lectura.
+
+## Alta y activación de hojas
+
+1. **Agregar manualmente.** El superusuario puede introducir el ID de una hoja. Django comprueba que el token del backend tenga acceso y devuelve el nombre y las columnas disponibles para configurarla.
+2. **Buscar hojas disponibles.** El panel trae las hojas que el token puede leer mediante `GET /2.0/sheets`. Permite buscar por nombre y seleccionar una hoja para agregarla. El nombre sirve para buscar y el ID identifica la hoja, incluso cuando varias tienen el mismo nombre. Django pagina el catálogo. [API de listado de hojas](https://developers.smartsheet.com/api/smartsheet/openapi/sheets/list-sheets)
+3. **Configurar la lectura.** En cada hoja elegida se seleccionan, por ID de columna, el proyecto, título, fecha, estado y una o más columnas de responsables. Para cada columna de responsable se indica si contiene contactos o texto. El superusuario puede previsualizar las columnas seleccionadas antes de habilitar la hoja.
+4. **Guardar y administrar.** Una hoja queda habilitada cuando el superusuario confirma su mapeo. Se permite editar, desactivar y volver a activar la misma configuración. Agregar el mismo ID de nuevo abre la configuración existente. Una hoja descubierta aún requiere esa confirmación para entrar al listado diario.
+5. **Aplicar sin reiniciar.** PostgreSQL guarda las hojas y sus mapeos activos. `GET /api/jobs` consulta ese catálogo. La configuración del piloto se incorporará una sola vez al catálogo para conservar su mapeo. El token sigue en `backend/.env`. Desactivar una hoja la retira de la vista de trabajos activos y conserva sus vínculos, checklists e historial locales.
+
+## Vincular personas y consultar carga
+
+1. Si un responsable viene de una celda de contacto y su correo coincide con una sola cuenta local activa, la asociación se aplica automáticamente según SPEC-06.
+2. Si la celda trae un nombre en texto, el panel muestra ese nombre, la hoja y la columna. El superusuario busca la cuenta local por nombre de usuario o nombre visible y confirma la correspondencia. Una coincidencia única de nombre puede sugerir una cuenta. Las coincidencias ambiguas y los casos sin candidato quedan pendientes. El vínculo confirmado se guarda con el alcance de MD-20 y se aplica automáticamente a las filas que coincidan.
+3. Una cuenta puede tener correspondencias en varias hojas. La vista reúne los trabajos visibles por persona y hoja y deduplica las asignaciones repetidas en la misma fila. El diseñador ve sus trabajos vinculados. El superusuario puede consultar o filtrar la carga de cualquier responsable.
+4. En cada trabajo se muestra el estado operativo que trae Smartsheet y el estado del QC local cuando exista. La vista permite filtrar por responsable, proyecto, hoja, fecha y estado. El resumen por responsable y hoja cuenta trabajos abiertos, cerrados y sin clasificar a partir de los estados de cierre definidos para cada hoja. Los estados vacíos o que aún carecen de regla se muestran sin clasificar (DA-10). El total considera las filas visibles que cumplen los filtros, aunque estén en varias páginas.
+5. Los vínculos asocian trabajos con cuentas existentes. La administración de cuentas y roles sigue en Django. El backend verifica los permisos en el panel, el listado y el detalle.
+
+## Plan de implementación
+
+1. Añadir el catálogo local de hojas, sus mapeos y estados de activación (MD-21). Reutilizar el cliente de `smartsheet/` para descubrir hojas, consultar columnas y leer la vista previa.
+2. Publicar desde Django las operaciones de descubrimiento, configuración y gestión de correspondencias. Proteger la configuración con el rol superusuario y reutilizar MD-20 para nombres en texto.
+3. Consumir en React el catálogo y la configuración desde `src/features/source-sheets/`. Mantener el listado, su filtro de hojas activas y la consulta de carga en `src/features/jobs/`. Ambas funciones usan el cliente HTTP compartido.
+4. Conectar las hojas activas con el listado de trabajos y verificar alta manual, descubrimiento, reactivación, permisos y carga con datos sintéticos.
+
+## Criterios de aceptación
+
+- CA-01 Un superusuario puede agregar una hoja accesible por ID o seleccionarla en una búsqueda por nombre. Las hojas homónimas se distinguen por ID.
+- CA-02 Una hoja descubierta, inaccesible o con un mapeo incompleto no se habilita. Al confirmar un mapeo válido aparece en el filtro de hojas activas, sin reiniciar Django.
+- CA-03 Desactivar y reactivar una hoja conserva su configuración y sus vínculos de QC locales.
+- CA-04 Un contacto con correo único se asocia automáticamente. Un nombre en texto sugerido requiere confirmación, y un nombre ambiguo no concede acceso mientras está pendiente.
+- CA-05 Un diseñador ve sus trabajos de distintas hojas activas. El superusuario puede filtrar por responsable y distinguir trabajos abiertos, cerrados y sin clasificar según el mapeo de estado.
+- CA-06 Un usuario sin privilegio de superusuario recibe 403 si intenta acceder a las operaciones de configuración. Las operaciones de Smartsheet son lecturas y las escrituras de configuración afectan únicamente a PostgreSQL.
+
+## Decisiones abiertas
+
+- DA-08 recoge las hojas de uso diario y sus columnas iniciales.
+- DA-09 define si más adelante se permite habilitar hojas automáticamente mediante reglas aprobadas y de qué carpetas o espacios de trabajo pueden venir. El descubrimiento y las sugerencias del panel ya forman parte de esta spec.
+- DA-10 define qué estados operativos cuentan como cerrados en cada hoja para calcular la carga pendiente.

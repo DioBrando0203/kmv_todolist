@@ -7,6 +7,8 @@ Relacionadas: PEN-11, PEN-04, PEN-14, DA-01, DA-02, DA-08, SPEC-01, SPEC-06 y FE
 
 Una persona entra con su cuenta local, consulta los trabajos que su rol permite, aplica filtros, abre el detalle de una fila y cierra sesión. El listado y el detalle muestran datos de origen en modo de sólo lectura. El checklist editable y la bandeja de revisión corresponden a PEN-06 y PEN-07.
 
+El panel de superusuarios para agregar hojas y vincular responsables amplía este recorrido en [SPEC-08](SPEC-08-panel-hojas-smartsheet.md).
+
 ## Pantallas y estados
 
 - **Inicio de sesión.** Durante la comprobación inicial, muestra un estado de carga. Si `GET /api/auth/me` devuelve 401, solicita usuario y contraseña. Si el login devuelve `INVALID_CREDENTIALS`, conserva el formulario y muestra el error. Si caduca una sesión ya abierta, descarta los datos de la vista y pide volver a entrar.

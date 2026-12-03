@@ -3,6 +3,8 @@
 Estado: listado y detalle implementados en Django y verificados con la maestra del prototipo. Quedan pendientes las pantallas de React, la elección de hojas de uso diario y el enlace con los checklists locales.
 Relacionadas: RQ-08, RQ-12, RQ-13, RQ-16, RQ-17, ADR-13, MD-08, MD-20, SPEC-01, SPEC-03, PEN-14.
 
+El piloto toma las hojas habilitadas de la configuración del backend. El catálogo editable y la confirmación de responsables desde React se especifican en [SPEC-08](SPEC-08-panel-hojas-smartsheet.md).
+
 ## Alcance
 
 Consultar qué trabajos tiene asignados cada persona y en qué estado están. El listado se puede agrupar por proyecto y filtrar por hoja, responsable, rango de fechas y estado. Al abrir un trabajo se muestran sus datos de origen y su checklist de QC local, si existe.

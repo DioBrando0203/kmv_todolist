@@ -26,6 +26,7 @@ kmv_todolist/
     qc_templates/    plantillas, versiones, secciones e ítems
     checklists/
       jobs/         rutas, filtros y permisos para consultar trabajos
+      sources/      catálogo y configuración de hojas (previsto en SPEC-08)
       ...           modelos, ítems, evidencia, revisión y propuestas (previstos)
     audit/           eventos del historial y alertas
   frontend/
@@ -69,7 +70,7 @@ Variables en `backend/.env`, leídas en `config/settings.py` con python-dotenv (
 - `DJANGO_SECRET_KEY`: obligatoria.
 - `DJANGO_DEBUG`: `1` sólo en desarrollo.
 - `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` (por defecto `127.0.0.1`), `DB_PORT` (por defecto `5432`).
-- `SMARTSHEET_ACCESS_TOKEN` y `SMARTSHEET_SHEETS` habilitan la consulta de la API comercial de Smartsheet. El token sólo se usa en el backend. [Configuración de hojas](ARRANQUE_WINDOWS.md#piloto-de-smartsheet)
+- `SMARTSHEET_ACCESS_TOKEN` y `SMARTSHEET_SHEETS` habilitan la consulta de la API comercial de Smartsheet. SPEC-08 prevé mover el catálogo y los mapeos a PostgreSQL. El token sólo se usa en el backend. [Configuración actual](ARRANQUE_WINDOWS.md#piloto-de-smartsheet) · [Panel previsto](specs/SPEC-08-panel-hojas-smartsheet.md)
 - Futuras: `DJANGO_ALLOWED_HOSTS` y `MEDIA_ROOT` (PEN-10, DA-05).
 
 Zona horaria: `TIME_ZONE = 'America/Lima'` con `USE_TZ = True`: la base guarda UTC y el admin muestra hora de Lima (DJ-08).

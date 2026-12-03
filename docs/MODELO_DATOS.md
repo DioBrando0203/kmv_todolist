@@ -22,6 +22,7 @@ Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se di
 
 ## Trabajos y checklists (`checklists`)
 
+- MD-21 Catálogo local de hojas (previsto, SPEC-08): `SmartsheetSheet` guarda `sheet_id` único, nombre visible, `is_active`, mapeo por IDs de columna, tipo de cada columna de responsable y reglas de clasificación de estados. Al desactivar una hoja se conserva el registro y sus vínculos locales.
 - MD-08 `Job`: vínculo local del QC con un trabajo de Smartsheet. `source_sheet_id` y `source_row_id` se guardan como texto y su par es único. `project_reference` permite agrupar trabajos en la vista sin sustituir la identidad de la fila. El título, los responsables, la fecha y el estado operativo se leen de Smartsheet. El estado de QC se obtiene del checklist local. La consulta puede mostrar trabajos que aún no tienen vínculo local (ADR-13, SPEC-06).
 - MD-09 `Checklist`: job, template_version, owner (User, el diseñador), status, submitted_at, reviewed_at, reviewer (User), review_round (1, 2, 3... sube con cada devolución).
 - MD-10 Estados del checklist:

@@ -32,6 +32,7 @@ La configuración local de Smartsheet está en el backend. Reinicia Django si ca
 - `src/api/client.ts` concentrará las peticiones a rutas relativas como `/api/jobs`, las cookies, el encabezado CSRF, la lectura de JSON y los errores. Guarda los tipos del contrato en `src/api/types.ts`. Los esquemas de Django Ninja y OpenAPI son la referencia.
 - `src/features/auth/` contendrá el formulario de sesión y la lógica para consultar y cerrar la sesión.
 - `src/features/jobs/` contendrá el listado, los filtros, la paginación y el detalle. Reutiliza los tipos de la API y deja que Django aplique la visibilidad de los trabajos.
+- `src/features/source-sheets/` se reserva para el panel de superusuarios que seleccionará hojas, elegirá columnas y confirmará responsables. [SPEC-08](../docs/specs/SPEC-08-panel-hojas-smartsheet.md)
 - `src/ui/` es para componentes reutilizables de presentación cuando los necesites. Crea primero los componentes que usen las pantallas del piloto. [Reglas de frontend](../docs/reglas/REGLAS.md#frontend-react--typescript)
 
 ## Primer recorrido para implementar

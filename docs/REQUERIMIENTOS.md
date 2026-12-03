@@ -25,6 +25,9 @@ Que el revisor de QC pueda asegurarse de que cada diseñador hizo realmente las 
 - RQ-15 Respaldos: la base y los archivos de evidencia se respaldan automáticamente (PEN-09).
 - RQ-16 Consulta de trabajos: mostrar por proyecto, hoja, responsable, fecha y estado las columnas necesarias de las hojas habilitadas. El detalle enlaza el checklist local por hoja y fila (SPEC-06).
 - RQ-17 Asignaciones: admitir contactos simples o múltiples y nombres guardados como texto o como opciones de lista. Los superusuarios resuelven los vínculos ambiguos con cuentas locales (SPEC-06).
+- RQ-18 Panel de hojas: los superusuarios pueden registrar hojas por ID o buscarlas por nombre, seleccionar columnas y activar o desactivar su lectura desde React (SPEC-08).
+- RQ-19 Vínculos de responsables: el panel sugiere correspondencias entre nombres de Smartsheet y cuentas locales. Un superusuario confirma los nombres en texto. Los contactos con correo único se vinculan automáticamente (SPEC-08).
+- RQ-20 Carga por responsable: reunir trabajos de las hojas activas, filtrar por persona y mostrar el estado de origen y los trabajos abiertos según los estados de cada hoja (SPEC-08).
 
 ## Límites honestos
 
@@ -42,6 +45,8 @@ Que el revisor de QC pueda asegurarse de que cada diseñador hizo realmente las 
 - DA-06 Umbral de la alerta de marcado rápido (propuesta: 10 ítems en menos de 2 minutos).
 - DA-07 Si un revisor de QC puede ser también diseñador (afecta RQ-09 y la asignación de revisión).
 - DA-08 Qué hojas usar en la primera vista (producción actual o prototipo KMV 2.0), qué columna define la fecha de filtro en cada hoja y qué campos mostrar.
+- DA-09 Si se permite habilitar hojas automáticamente mediante reglas aprobadas, y de qué carpetas o espacios de trabajo.
+- DA-10 Qué estados operativos cuentan como cerrados por hoja para calcular qué queda pendiente.
 
 ## Pendientes (backlog priorizado)
 
@@ -64,6 +69,10 @@ Prioridad: alta. Estado: terminado para usuarios, grupos y sesión. La API ofrec
 ### PEN-14 Consulta de trabajos de Smartsheet
 
 Prioridad: alta. Estado: piloto de backend terminado. Django consulta la maestra de prueba y expone listado y detalle con permisos y filtros. Las correspondencias de nombres se administran en Django. Quedan por confirmar las hojas, fechas y columnas de uso diario en DA-08. La pantalla se trabaja en PEN-11 y el checklist local en PEN-06 (SPEC-06).
+
+### PEN-15 Panel de hojas y responsables
+
+Prioridad: alta. Estado: spec en borrador. Añadir el catálogo de hojas activas, la búsqueda de hojas accesibles, el mapeo por columna y la confirmación de responsables desde React. Conectar la carga por persona y hoja con la consulta de PEN-14. Depende de la sesión y la base de React de PEN-11. [SPEC-08](specs/SPEC-08-panel-hojas-smartsheet.md)
 
 ### PEN-05 Plantillas versionadas
 
@@ -95,7 +104,7 @@ Prioridad: alta antes del uso real. Estado: sin empezar.
 
 ### PEN-11 Frontend
 
-Prioridad: media. Estado: primera entrega especificada y pendiente de implementación. Vite conserva su plantilla. La API piloto de sesión y trabajos está disponible (PEN-04, PEN-14). DA-01 y DA-02 siguen abiertas. La edición del checklist y la bandeja corresponden a PEN-06 y PEN-07. [SPEC-07](specs/SPEC-07-frontend-consulta.md)
+Prioridad: media. Estado: primera entrega especificada y pendiente de implementación. Vite conserva su plantilla. La API piloto de sesión y trabajos está disponible (PEN-04, PEN-14). DA-01 y DA-02 siguen abiertas. El panel de hojas se trabaja en PEN-15. La edición del checklist y la bandeja corresponden a PEN-06 y PEN-07. [SPEC-07](specs/SPEC-07-frontend-consulta.md)
 
 ### PEN-12 Despliegue en la red de la oficina
 

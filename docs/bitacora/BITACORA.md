@@ -88,3 +88,10 @@ Estado: terminada (documentación). PEN-11 queda listo para implementar la prime
 Cambios: el README de `frontend/` explica el arranque, las responsabilidades por carpeta y el orden de implementación. SPEC-07 define sesión, filtros, detalle y manejo de errores. Se enlazaron la guía y la spec desde el índice y el backlog.
 Evidencia: se contrastaron las seis rutas, sus estados y los filtros con el OpenAPI generado por Django. Pasó la revisión de enlaces locales. Al consultar `pnpm --version`, NVM volvió a bloquear la ejecución con NVM4306. La tarea sólo modificó documentación.
 Notas: DA-01 y DA-02 siguen abiertas. La hoja piloto sirve para probar la consulta mientras se confirma DA-08.
+
+## 2026-12-03 12:39 -05:00 Panel de hojas activas y responsables
+
+Estado: terminada (documentación). La implementación queda en PEN-15.
+Cambios: SPEC-08 define el alta manual, el descubrimiento de hojas, el mapeo de columnas, las sugerencias de correspondencia y la carga por responsable. Se añadieron RQ-18 a RQ-20, DA-09 y DA-10, MD-21 y referencias desde las specs del piloto y el frontend.
+Evidencia: se contrastó el descubrimiento con la documentación de listado de hojas de Smartsheet y se verificaron los enlaces locales y sus anclas. La tarea sólo modificó documentación.
+Notas: el catálogo editable conservará el token en `backend/.env` y guardará las hojas y sus mapeos en PostgreSQL.
