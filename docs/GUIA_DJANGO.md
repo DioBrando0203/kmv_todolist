@@ -134,6 +134,8 @@ Si después de aplicar la migración necesitas corregir datos, hazlo con una nue
 
 ## 5. Cómo encajan las responsabilidades del To-Do List
 
+Para ver las clases, la secuencia de consulta y los estados de QC, abre el [mapa visual del proyecto](DIAGRAMAS.md).
+
 ```mermaid
 flowchart LR
     Admin["Admin de Django<br/>Gestiona cuentas y grupos"] --> ORM["ORM de Django"]

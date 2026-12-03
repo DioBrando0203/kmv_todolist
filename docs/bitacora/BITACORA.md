@@ -39,3 +39,10 @@ Estado: terminada (documentación). La comprobación manual del admin y la imple
 Cambios: `GUIA_DJANGO.md` con diagrama, comandos comentados, ejercicio de grupos, consulta de DBeaver y referencias desde el índice, los pendientes y SPEC-01.
 Evidencia: `manage.py check` y `makemigrations --check --dry-run` pasaron. `manage.py test` encontró 0 pruebas. Se probó el ejemplo del documento en una base SQLite en memoria. Creó el grupo faltante, conservó el existente y mantuvo ambos al repetir y revertir la operación.
 Notas: la prueba aislada deja pendiente aplicar la práctica en PostgreSQL.
+
+## 2026-12-03 09:56 -05:00 Mapa visual del proyecto
+
+Estado: terminada (documentación).
+Cambios: `DIAGRAMAS.md` con cinco diagramas de arquitectura, clases actuales y previstas, secuencia de consulta y estados del checklist. Se enlazó desde el índice, la arquitectura y la guía de Django.
+Evidencia: los cinco bloques se renderizaron con Mermaid 11.12.0 en Chrome y se comprobaron los enlaces a archivos del repositorio.
+Notas: el mapa refleja la implementación actual y el diseño de SPEC-01 a SPEC-06.

@@ -2,6 +2,8 @@
 
 Estado 2026-12-01: implementado sólo `config/` y la app `accounts`; lo demás es la estructura acordada para lo que se construya (AR-xx).
 
+El [mapa visual](DIAGRAMAS.md) conecta la arquitectura con las clases, el detalle de un trabajo y los estados del checklist.
+
 ## Vista general
 
 - AR-01 Un solo backend Django sirve tres cosas: la API (`/api/`, Django Ninja), el admin (`/admin/`) y, en el despliegue, el build de React. Todo en el mismo origen (ADR-06).
