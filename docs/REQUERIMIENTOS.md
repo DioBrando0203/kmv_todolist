@@ -70,7 +70,7 @@ Prioridad: alta. Estado: terminado para usuarios, grupos y sesión. La API ofrec
 
 ### PEN-14 Consulta de trabajos de Smartsheet
 
-Prioridad: alta. Estado: backend terminado con la estructura del libro (capítulos 07 y 08, ADR-15): app `jobs`, hojas habilitadas en el admin y vínculos de nombres en `AssigneeLink`. En el equipo con la base, falta registrar en el admin la hoja piloto que antes estaba en `SMARTSHEET_SHEETS` (`AVISO_CAMBIO_ESTRUCTURA.md`). Quedan por confirmar las hojas, fechas y columnas de uso diario en DA-08. La pantalla se trabaja en PEN-11 y el checklist local en PEN-06 (SPEC-06).
+Prioridad: alta. Estado: backend terminado con la estructura del libro (capítulos 07 y 08, ADR-15): app `jobs`, hojas habilitadas en el admin y vínculos de nombres en `AssigneeLink`. En la base local se habilitaron las hojas de producción Crown Castle 2026 y Blue Stream 2026. La consulta con una cuenta de diseño devolvió trabajos de ambas hojas. Queda la validación visual en React (PEN-11). La pantalla se trabaja en PEN-11 y el checklist local en PEN-06 (SPEC-06).
 
 ### PEN-15 Panel de hojas y responsables
 

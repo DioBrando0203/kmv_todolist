@@ -130,3 +130,10 @@ Estado: parcial
 Cambios: primera entrega de PEN-11 (SPEC-07). React incorpora sesión, listado filtrable con paginación local y detalle con estado de QC. Django confía en los orígenes locales de Vite cuando DEBUG está activo.
 Evidencia: ESLint, TypeScript y Vite pasaron usando los ejecutables locales con Node porque NVM bloqueó pnpm (NVM4306). Edge renderizó el formulario a tamaño móvil. El proxy devolvió 401 sin sesión y el login inválido pasó la comprobación de CSRF. Django pasó check, makemigrations --check --dry-run y 68 pruebas.
 Notas: interfaz inicial en español con CSS propio mientras se confirman DA-01 y DA-02. Falta el recorrido autenticado con una cuenta y una hoja del equipo.
+
+## 2026-12-03 17:20 -05:00 Consulta de hojas de producción
+
+Estado: terminada
+Cambios: se confirmó el vínculo de una cuenta de diseño en las dos hojas habilitadas.
+Evidencia: a través del proxy de Vite, login 200, 90 trabajos visibles en la API, cero hojas no disponibles y logout 204.
+Notas: PEN-14 validado por API. Pendiente el recorrido visual de PEN-11.

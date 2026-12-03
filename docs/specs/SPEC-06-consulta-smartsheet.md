@@ -50,3 +50,7 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 2. Integración en la app `jobs` (ADR-15): cliente de sólo lectura en `jobs/smartsheet/`, hojas habilitadas en `SourceSheet`, nombres vinculados en `AssigneeLink` y filtrado, acceso y API en `jobs/services.py` y `jobs/api.py`. Reemplaza al piloto que registraba en `accounts` las correspondencias de nombres que aprueba un superusuario.
 3. Probar con datos sintéticos contactos simples, múltiples y nombres en texto, permisos, filtros y fallos de la API. Comprobar la lectura de la hoja piloto.
 4. Conectar el listado y el detalle en React y enlazar el checklist local cuando se implemente SPEC-03 (PEN-11 y PEN-06).
+
+## Hojas de producción habilitadas
+
+- Crown Castle 2026 y Blue Stream 2026 usan `Tracking Project`, `Project Name`, `Project Status` y `Drawing Due Date`. Los responsables de `Designer1` y `Designer2` se vinculan por nombre mediante `AssigneeLink`, con alcance por hoja.
