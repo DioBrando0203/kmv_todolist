@@ -31,3 +31,4 @@ Docs escritos para IA y personas: listas e IDs citables, sin tablas ni separador
 - `specs/SPEC-06-consulta-smartsheet.md`: lectura de hojas y asignaciones, lista por proyecto y detalle con checklist local.
 - `bloqueos/BLOQUEOS.md`: errores conocidos, causa y solución (B-xx).
 - `bitacora/BITACORA.md`: registro de tareas con fecha, estado y evidencia.
+- `libro/README.md`: libro didáctico para construir el backend paso a paso aprendiendo Django y Smartsheet (capítulos 00 a 11 y chuleta).

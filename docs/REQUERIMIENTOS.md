@@ -42,6 +42,8 @@ Que el revisor de QC pueda asegurarse de que cada diseñador hizo realmente las 
 - DA-06 Umbral de la alerta de marcado rápido (propuesta: 10 ítems en menos de 2 minutos).
 - DA-07 Si un revisor de QC puede ser también diseñador (afecta RQ-09 y la asignación de revisión).
 - DA-08 Qué hojas usar en la primera vista (producción actual o prototipo KMV 2.0), qué columna define la fecha de filtro en cada hoja y qué campos mostrar.
+- DA-09 De quién es el checklist cuando una fila tiene varios diseñadores: uno por fila que edita quien lo inicia, o uno por diseñador. También, si otro diseñador de la misma fila puede aprobarlo (RQ-09). Provisional en `docs/libro`: uno por fila.
+- DA-10 Qué trabajos ve el revisor de QC en la consulta: todas las hojas habilitadas o sólo los suyos más la bandeja de revisión. Provisional en `docs/libro`: todas.
 
 ## Pendientes (backlog priorizado)
 
