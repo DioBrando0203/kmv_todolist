@@ -2,7 +2,7 @@
 
 KMV To-Do List: checklist de control de calidad (QC) para el equipo de diseño. Una plantilla general para todos los diseñadores; cada uno marca lo que hizo, agrega lo que faltó y adjunta evidencia; el revisor de QC lo revisa y aprueba antes de dar el trabajo por terminado.
 
-Estado 2026-12-03: Django con usuario propio (`accounts.User`), grupos `Designer` y `Reviewer` y API de sesión en `/api/auth/`. Frontend Vite + React + TypeScript sin pantallas propias. Lectura del prototipo Smartsheet verificada por API, con integración en la app pendiente (SPEC-06). Detalle en `docs/bitacora/BITACORA.md`.
+Estado 2026-12-03: Django tiene usuario local, grupos, API de sesión y listado y detalle de trabajos de la hoja piloto de Smartsheet (SPEC-06). El frontend conserva la plantilla de Vite. Las pantallas, los checklists de QC y la selección de hojas de uso diario siguen pendientes. Detalle en `docs/bitacora/BITACORA.md`.
 
 ## ¿Qué podemos continuar?
 

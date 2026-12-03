@@ -8,6 +8,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
+SMARTSHEET_ACCESS_TOKEN = os.environ.get("SMARTSHEET_ACCESS_TOKEN", "")
+SMARTSHEET_SHEETS = os.environ.get("SMARTSHEET_SHEETS", "[]")
+
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 

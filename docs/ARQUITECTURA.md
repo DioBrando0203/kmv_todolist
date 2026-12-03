@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado 2026-12-03: `config/` monta el admin y Django Ninja. `accounts` implementa el usuario local, los grupos y la API de sesión. Las rutas de trabajos y QC siguen en diseño (AR-xx).
+Estado 2026-12-03: Django monta el admin, la API de sesión y la consulta de trabajos de Smartsheet. Las pantallas y las rutas del checklist de QC siguen pendientes (AR-xx).
 
 El [mapa visual](DIAGRAMAS.md) conecta la arquitectura con las clases, el detalle de un trabajo y los estados del checklist.
 
@@ -20,9 +20,12 @@ kmv_todolist/
   backend/
     manage.py, requirements.txt, .env (no se versiona), venv/ (no se versiona)
     config/          settings, urls, api.py (NinjaAPI que reúne los routers)
-    accounts/        usuario propio, roles, sesión
+    accounts/        usuario propio, roles, sesión, correspondencias de responsables
+    smartsheet/      configuración de hojas, cliente HTTP y traducción de filas
     qc_templates/    plantillas, versiones, secciones e ítems
-    checklists/      trabajos, checklists, ítems, evidencia, revisión, propuestas
+    checklists/
+      jobs/         rutas, filtros y permisos para consultar trabajos
+      ...           modelos, ítems, evidencia, revisión y propuestas (previstos)
     audit/           eventos del historial y alertas
   frontend/
     src/
@@ -32,7 +35,7 @@ kmv_todolist/
 ```
 
 - AR-04 Cada app de Django tiene la misma forma: `models.py`, `admin.py`, `schemas.py` (entrada y salida de la API), `services.py` (reglas de negocio), `api.py` (router Ninja delgado), `tests/`.
-- AR-05 Dependencias permitidas: `checklists` usa `qc_templates` y `audit`; `audit` no depende de nadie salvo `accounts`; ninguna app importa de `config` salvo settings.
+- AR-05 `checklists/jobs` usa el paquete `smartsheet` para leer la fuente y `accounts` para resolver el acceso. El paquete `smartsheet` sólo conoce el contrato externo. Para el flujo de QC, `checklists` usará `qc_templates` y `audit`. `audit` no depende de nadie salvo `accounts`. Las apps acceden a la configuración mediante `django.conf.settings`.
 
 ## API
 
@@ -40,7 +43,7 @@ Prefijo `/api/`. Contrato propuesto; cada spec define el suyo y lo confirma al i
 
 - Implementadas `GET /api/auth/csrf`, `POST /api/auth/login`, `POST /api/auth/logout` y `GET /api/auth/me`. El contrato se publica en `/api/docs` y `/api/openapi.json` (SPEC-01).
 - `GET /api/templates`, `GET /api/templates/{id}/current` (SPEC-02). Al inicio las plantillas se editan desde el admin.
-- `GET /api/jobs` lista los trabajos de Smartsheet con filtros. `GET /api/jobs/{id}` muestra sus datos de origen y el checklist de QC local cuando exista (SPEC-06, SPEC-03).
+- Implementadas `GET /api/jobs` para el listado con filtros y `GET /api/jobs/{id}` para el detalle de una fila de Smartsheet. El enlace al checklist local se agrega en SPEC-03.
 - `GET /api/checklists/{id}`, `PATCH /api/checklists/{id}/items/{item_id}`, `POST /api/checklists/{id}/items`, `POST /api/checklists/{id}/items/{item_id}/evidence` (SPEC-03).
 - `POST /api/checklists/{id}/submit`, `POST /api/checklists/{id}/review`, `GET /api/review/inbox`, `POST /api/proposals/{id}/promote` (SPEC-04).
 - `GET /api/checklists/{id}/history` (SPEC-05).
@@ -65,6 +68,7 @@ Variables en `backend/.env`, leídas en `config/settings.py` con python-dotenv (
 - `DJANGO_SECRET_KEY`: obligatoria.
 - `DJANGO_DEBUG`: `1` sólo en desarrollo.
 - `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` (por defecto `127.0.0.1`), `DB_PORT` (por defecto `5432`).
-- Futuras: `DJANGO_ALLOWED_HOSTS`, `MEDIA_ROOT` (PEN-10, DA-05) y `SMARTSHEET_ACCESS_TOKEN` (SPEC-06). El token sólo se usa en el backend.
+- `SMARTSHEET_ACCESS_TOKEN` y `SMARTSHEET_SHEETS` habilitan la consulta de la API comercial de Smartsheet. El token sólo se usa en el backend. [Configuración de hojas](ARRANQUE_WINDOWS.md#piloto-de-smartsheet)
+- Futuras: `DJANGO_ALLOWED_HOSTS` y `MEDIA_ROOT` (PEN-10, DA-05).
 
 Zona horaria: `TIME_ZONE = 'America/Lima'` con `USE_TZ = True`: la base guarda UTC y el admin muestra hora de Lima (DJ-08).

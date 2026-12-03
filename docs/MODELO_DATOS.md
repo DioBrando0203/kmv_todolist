@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Estado 2026-12-01: implementado sólo `accounts.User`. El resto es diseño acordado (MD-xx); al implementarse, cada entidad confirma aquí sus campos reales.
+Estado 2026-12-03: están implementados `accounts.User` y `SmartsheetAssigneeAlias`. El resto es diseño acordado (MD-xx); al implementarse, cada entidad confirma aquí sus campos reales.
 
 Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se diga otra cosa, `created_at` y `updated_at`.
 
@@ -9,7 +9,7 @@ Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se di
 - MD-01 `User` (implementado): hereda de `AbstractUser` (username, password, email, first_name, last_name, is_active, is_staff, is_superuser, groups). Sin campos propios por ahora.
 - MD-02 Roles con grupos de Django: `Designer` y `Reviewer` (ADR-08). Las dos cuentas con `is_superuser` administran usuarios. La combinación de los dos grupos está pendiente de DA-07.
 - MD-03 Las bajas se hacen con `is_active = False`, nunca borrando: el historial conserva a quién se refiere.
-- MD-20 Vinculación de cuentas con asignaciones de Smartsheet (SPEC-06): los contactos se resuelven por correo y los nombres en texto mediante una correspondencia local confirmada por un superusuario. Se conserva el alcance de hoja y columna cuando haga falta distinguir nombres iguales.
+- MD-20 `SmartsheetAssigneeAlias` (implementado, SPEC-06) guarda `sheet_id`, `column_id`, `source_name` y `user` sin marcas de tiempo en esta versión. La combinación de hoja, columna y nombre, sin distinción de mayúsculas ni espacios exteriores, es única. Los contactos se resuelven por correo cuando coincide con una sola cuenta activa. Los nombres en texto requieren un vínculo de la misma hoja y columna confirmado en el admin.
 
 ## Plantillas (`qc_templates`)
 

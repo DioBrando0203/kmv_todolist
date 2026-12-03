@@ -63,7 +63,7 @@ Prioridad: alta. Estado: terminado para usuarios, grupos y sesión. La API ofrec
 
 ### PEN-14 Consulta de trabajos de Smartsheet
 
-Prioridad: alta. Estado: acceso de prueba confirmado, implementación pendiente. Crear el cliente de lectura de Django, resolver asignaciones y exponer listado y detalle (SPEC-06). Falta confirmar las primeras hojas, la fecha y las columnas visibles (DA-08).
+Prioridad: alta. Estado: piloto de backend terminado. Django consulta la maestra de prueba y expone listado y detalle con permisos y filtros. Las correspondencias de nombres se administran en Django. Quedan por confirmar las hojas, fechas y columnas de uso diario en DA-08. La pantalla se trabaja en PEN-11 y el checklist local en PEN-06 (SPEC-06).
 
 ### PEN-05 Plantillas versionadas
 

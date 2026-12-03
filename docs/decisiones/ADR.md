@@ -86,7 +86,7 @@ Consecuencias: el arranque falla con `KeyError` si falta una variable obligatori
 
 ## ADR-13 Lectura directa de Smartsheet desde Django
 
-Fecha: 2026-12-02. Estado: aceptada, implementación pendiente. Reemplaza ADR-11.
+Fecha: 2026-12-02. Estado: lectura directa implementada y verificada en el piloto. Reemplaza ADR-11.
 Contexto: los proyectos, los responsables y su estado ya se gestionan en Smartsheet. El equipo necesita consultarlos desde el To-Do List y entrar al checklist del trabajo.
 Decisión: Django usa un token de acceso del backend para leer directamente la API oficial de Smartsheet. Se habilitan hojas y columnas específicas. La app expone su propio listado y detalle. El proyecto se agrupa usando su referencia de negocio y el QC se vincula por hoja y fila.
 Consecuencias: PostgreSQL guarda las cuentas, vínculos de responsables, checklists e historial de QC. La consulta necesita conexión a Smartsheet. `permisos_smartsheet` aporta una referencia de implementación, y el To-Do List funciona sin sus endpoints, sin `gis_permisos` y sin Railway.

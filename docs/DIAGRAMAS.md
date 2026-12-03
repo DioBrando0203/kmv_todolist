@@ -16,7 +16,7 @@ flowchart LR
     subgraph office["Equipo Windows de la oficina"]
         react["React + Vite · puerto 5173<br/>Plantilla disponible, pantallas pendientes"]
         admin["Admin de Django · /admin/<br/>Usuarios y grupos"]
-        api["Django Ninja · /api/<br/>Sesión disponible, consulta y QC pendientes"]
+        api["Django Ninja · /api/<br/>Sesión y consulta disponibles, QC pendiente"]
         services["Servicios de Django<br/>Permisos y reglas de negocio"]
         client["Cliente de Smartsheet"]
         db[("PostgreSQL<br/>Hoy: usuarios y datos de Django<br/>Previsto: plantillas, checklists e historial")]
@@ -27,15 +27,15 @@ flowchart LR
     people -.->|"Uso diario"| react
     react -->|"Proxy de Vite → Django en 8000"| api
     admin --> db
-    api -.-> services
-    services -.->|"ORM de Django"| db
+    api --> services
+    services -->|"ORM de Django"| db
     services -.->|"Archivos de evidencia"| media
-    services -.-> client
-    client -.->|"GET a la API oficial"| smart
+    services --> client
+    client -->|"GET a la API oficial"| smart
 ```
 
-- El proxy de Vite reenvía `/api` a Django. Las rutas de sesión ya están montadas. La pantalla de inicio de sesión de React está pendiente. [Configuración de Vite](../frontend/vite.config.ts) · [Rutas de Django](../backend/config/urls.py)
-- La API autentica al navegador con la sesión de Django. El token de acceso a Smartsheet se usará en el backend para consultar la API oficial directamente. [Arquitectura](ARQUITECTURA.md) · [ADR-13](decisiones/ADR.md#adr-13-lectura-directa-de-smartsheet-desde-django)
+- El proxy de Vite reenvía `/api` a Django. Las rutas de sesión y consulta están montadas. Las pantallas de React siguen pendientes. [Configuración de Vite](../frontend/vite.config.ts) · [Rutas de Django](../backend/config/urls.py)
+- La API autentica al navegador con la sesión de Django y usa el token en el backend para consultar directamente la hoja piloto. [Arquitectura](ARQUITECTURA.md) · [ADR-13](decisiones/ADR.md#adr-13-lectura-directa-de-smartsheet-desde-django)
 
 ## 2. Clases que ya existen
 
@@ -146,7 +146,7 @@ classDiagram
 
 ## 4. Qué pasa al abrir el detalle de un trabajo
 
-Este flujo corresponde al endpoint previsto `GET /api/jobs/{id}`. El backend comprueba el acceso en el detalle incluso si la persona llega por una URL directa.
+Este flujo corresponde al endpoint `GET /api/jobs/{id}`. El backend comprueba el acceso aunque la persona llegue por una URL directa. La búsqueda del checklist indicada en el diagrama se agrega con SPEC-03.
 
 ```mermaid
 sequenceDiagram
@@ -202,7 +202,8 @@ stateDiagram-v2
 
 ## 6. Dónde mirar al implementar
 
-- `config/` conecta las piezas. Carga la configuración, habilita el admin y monta el router de sesión en Django Ninja.
+- `config/` conecta las piezas. Carga la configuración, habilita el admin y monta los routers de sesión y trabajos en Django Ninja.
 - `accounts/` gestiona cuentas, grupos y sesión. [Guía de Django](GUIA_DJANGO.md)
 - `qc_templates/` gestionará borradores y publicación. `checklists/` gestionará el vínculo con el trabajo, las tareas y sus revisiones. `audit/` registrará los eventos que produce ese flujo. [Dependencias permitidas](ARQUITECTURA.md#carpetas)
+- `smartsheet/` lee y traduce la fuente. `checklists/jobs/` aplica el acceso, filtra el listado y expone las rutas de trabajos.
 - En cada app, `api.py` recibe la petición, `schemas.py` define sus datos y `services.py` aplica las reglas de negocio. `models.py` define lo que se guarda. La interpretación de celdas de Smartsheet queda en el cliente de integración, de modo que las reglas de permisos se pueden probar con filas sintéticas. [Reglas de código](reglas/REGLAS.md)
