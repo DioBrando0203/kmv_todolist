@@ -4,6 +4,8 @@ Estado: parcial. Implementado `accounts.User` y su registro en el admin; roles y
 Código: `backend/accounts/`
 Relacionadas: ADR-06, ADR-07, ADR-08, MD-01 a MD-03, MD-20, PEN-04, SPEC-06
 
+Práctica para preparar el admin y crear los grupos en una migración de datos en [GUIA_DJANGO.md](../GUIA_DJANGO.md).
+
 ## Objetivo
 
 Que cada persona entre con su usuario y vea sólo lo que su rol permite, y que el administrador dé de alta y de baja usuarios sin tocar código.

@@ -47,7 +47,7 @@ Que el revisor de QC pueda asegurarse de que cada diseñador hizo realmente las 
 
 ### PEN-01 Confirmar la base y el admin
 
-Prioridad: alta. Estado: parcial. `showmigrations --plan` confirmó que las migraciones iniciales están aplicadas. Falta verificar las dos cuentas superusuario y el acceso a Users y Groups en `/admin`.
+Prioridad: alta. Estado: parcial. Las migraciones iniciales están aplicadas y hay un superusuario activo con acceso al admin según sus permisos. Falta confirmar la segunda cuenta y probar el ingreso a Users y Groups con ambas. Ver [guía práctica](GUIA_DJANGO.md#3-verifica-las-dos-cuentas-en-el-admin-pen-01).
 
 ### PEN-02 Git
 
@@ -59,7 +59,7 @@ Prioridad: alta. Estado: sin empezar. Reunir con el revisor de QC la lista actua
 
 ### PEN-04 Roles y sesión
 
-Prioridad: alta. Estado: parcial (usuario propio creado). Grupos `Designer` y `Reviewer`, API de inicio y cierre de sesión con cookie y CSRF (SPEC-01).
+Prioridad: alta. Estado: parcial (usuario propio creado). Falta crear los grupos `Designer` y `Reviewer` mediante una migración de datos e implementar la API de sesión con cookie y CSRF (SPEC-01). Ver [ejercicio de migración](GUIA_DJANGO.md#4-genera-el-archivo-y-escribe-la-migración-de-roles-pen-04).
 
 ### PEN-14 Consulta de trabajos de Smartsheet
 

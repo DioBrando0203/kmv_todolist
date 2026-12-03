@@ -17,6 +17,7 @@ Docs escritos para IA y personas: listas e IDs citables, sin tablas ni separador
 ## Mapa
 
 - `GUIA_IA.md`: protocolo para agentes IA.
+- `GUIA_DJANGO.md`: práctica guiada del admin y los roles de Django, con comandos, resultados y diagrama del To-Do List.
 - `REQUERIMIENTOS.md`: requisitos verificables (RQ-xx), límites honestos, decisiones abiertas y backlog priorizado (PEN-xx).
 - `ARQUITECTURA.md`: stack, carpetas, apps de Django, API, sesión y despliegue local (AR-xx).
 - `MODELO_DATOS.md`: entidades, campos, estados y reglas de integridad (MD-xx).
