@@ -1,6 +1,6 @@
 # SPEC-03 Checklist de cada trabajo
 
-Estado: backend implementado según el capítulo 09.
+Estado: backend y pantalla del diseñador implementados. Falta validar con la plantilla operativa (PEN-03).
 Código: `backend/checklists/`
 Relacionadas: ADR-09, ADR-13, MD-08 a MD-12, MD-16, PEN-06, SPEC-06
 
@@ -18,6 +18,10 @@ Que el diseñador registre qué pruebas hizo en un trabajo, agregue lo que falta
 6. Un ítem con `evidence_required` no puede quedar `done` sin al menos una evidencia vigente.
 7. Mientras el checklist está `submitted` o `approved`, nada de lo anterior se permite.
 8. El detalle del trabajo muestra el estado del checklist local y su avance (`done` + `not_applicable` sobre total), junto con los datos de origen de SPEC-06.
+
+## Pantalla de proyectos
+
+Desde un trabajo asignado, el diseñador puede elegir una plantilla publicada, abrir el checklist, cambiar el estado de cada tarea, adjuntar evidencia y enviar a QC. El detalle muestra el estado y avance actual. La pantalla de revisión reutiliza el mismo checklist con permisos de revisor.
 
 ## Criterios de aceptación
 

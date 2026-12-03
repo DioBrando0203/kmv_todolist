@@ -127,3 +127,23 @@ progress { width: 100%; accent-color: var(--accent); margin-top: .65rem; }
 .user-roles label, label.user-checkbox { display: flex; align-items: center; gap: .45rem; }
 .user-roles input, .user-checkbox input { width: 1rem; min-height: 1rem; accent-color: var(--accent); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.qc-stack { display: grid; gap: 1rem; margin-top: 1rem; }
+.qc-stack .back-link { justify-self: start; margin-bottom: 0; }
+.qc-heading { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: .5rem; }
+.qc-heading h3 { margin: 0; font-size: 1rem; }
+.qc-task { border-top: 1px solid var(--line); padding-block: .9rem; display: grid; gap: .5rem; }
+.qc-task > button, .qc-form > button { justify-self: start; }
+.qc-form { display: grid; gap: .65rem; margin-top: .65rem; align-items: end; }
+.qc-form select, .qc-form textarea {
+  width: 100%; min-height: 42px; padding: .45rem .65rem; border: 1px solid var(--line);
+  border-radius: 8px; color: var(--ink); background: var(--surface); font: inherit;
+}
+.qc-form textarea { resize: vertical; }
+.qc-evidence { padding-block: .4rem; }
+.qc-entry { display: grid; justify-items: start; gap: .25rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.qc-history { padding-left: 1.3rem; }
+.qc-history li + li { margin-top: .65rem; }
+summary { cursor: pointer; font-weight: 650; }
+
+.qc-template-name { margin-top: 1rem; }

@@ -50,6 +50,12 @@ Desde **Usuarios**, un superusuario puede dar de alta cuentas, ajustar los roles
 
 Con una cuenta superusuario, abre **Hojas y responsables** y pulsa **Buscar responsables**. Por cada nombre pendiente, selecciona la cuenta local y pulsa **Confirmar**. Usa el admin de Django para configurar hojas nuevas.
 
+## Flujo de control de calidad
+
+- **Diseñador:** abre un proyecto asignado, selecciona una plantilla publicada e inicia el checklist. Registra tareas y evidencia, y pulsa **Enviar a revisión**.
+- **Revisor:** en **Plantillas**, crea la plantilla, agrega tareas al borrador y publica la versión. En **Revisión QC**, abre un checklist enviado, revisa las evidencias y registra la decisión. Las propuestas aprobadas se agregan al borrador de la plantilla.
+- El historial queda disponible en el detalle del checklist. Las señales y sugerencias de muestreo aparecen durante la revisión.
+
 ## Verificación
 
 ```cmd

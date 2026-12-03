@@ -78,19 +78,19 @@ Prioridad: alta. Estado: parcial. React muestra las hojas guardadas y permite de
 
 ### PEN-05 Plantillas versionadas
 
-Prioridad: alta. Estado: código del capítulo 06 del libro aplicado (modelos, admin con publicación, API e `import_template`, ADR-15). Falta confirmar SPEC-02 con lo implementado y cargar el contenido real (PEN-03).
+Prioridad: alta. Estado: código del capítulo 06 del libro aplicado (modelos, admin con publicación, API e `import_template`, ADR-15). El revisor puede crear y editar borradores, resolver propuestas y publicar desde React (SPEC-02). Falta cargar el contenido real (PEN-03).
 
 ### PEN-06 Checklist por trabajo
 
-Prioridad: alta. Estado: backend implementado. La API inicia un checklist por fila, registra ítems y evidencia y devuelve el avance con los trabajos. Falta la pantalla del diseñador y validar con la plantilla real (PEN-03, PEN-11).
+Prioridad: alta. Estado: backend implementado. La API inicia un checklist por fila, registra ítems y evidencia y devuelve el avance con los trabajos. React permite iniciar, editar, adjuntar evidencia y enviar el checklist. Falta validar con la plantilla real (PEN-03).
 
 ### PEN-07 Revisión de QC
 
-Prioridad: alta. Estado: backend implementado. La API cubre envío, bandeja, aprobación, devolución y propuestas. Falta la pantalla del revisor.
+Prioridad: alta. Estado: backend implementado. La API cubre envío, bandeja, aprobación, devolución y propuestas. React ofrece la bandeja, aprobación y devolución. Falta la validación operativa.
 
 ### PEN-08 Historial y alertas
 
-Prioridad: media. Estado: backend implementado. La API ofrece historial, alertas y muestreo. Falta integrarlos en la pantalla del revisor y confirmar los umbrales (DA-06).
+Prioridad: media. Estado: backend implementado. La API ofrece historial, alertas y muestreo. React muestra historial, alertas y muestreo. Falta confirmar los umbrales (DA-06).
 
 ### PEN-09 Respaldos
 

@@ -1,6 +1,6 @@
 # SPEC-04 Revisión de QC
 
-Estado: backend implementado según el capítulo 10.
+Estado: backend y bandeja de revisión en React implementados. Falta validar con las cuentas operativas.
 Código: `backend/checklists/`
 Relacionadas: RQ-07, RQ-09, MD-09, MD-10, MD-13, MD-14, MD-16 a MD-18, PEN-07
 
@@ -17,6 +17,8 @@ Que el revisor de QC confirme que las pruebas se hicieron antes de que el trabaj
 5. Devolver: `decision = returned` con comentarios obligatorios. El checklist pasa a `returned`, sube `review_round` y el diseñador vuelve a editar y reenvía.
 6. Cada decisión crea un `Review` (una por ronda) y un `audit.Event`.
 7. Propuestas: los ítems agregados que el diseñador propuso aparecen al revisor. Aceptar copia el ítem a un borrador de la plantilla (sin publicarlo); rechazar lo deja como estaba. Publicar sigue el flujo de SPEC-02.
+
+El revisor abre la bandeja desde **Revisión QC** en React. El detalle muestra tareas, evidencias e historial y permite aprobar o devolver con comentarios. Las propuestas se resuelven desde **Plantillas**.
 
 ## Criterios de aceptación
 - CA-01 Enviar con un obligatorio `pending` falla con `CHECKLIST_NOT_SUBMITTABLE` y lista los ítems que faltan.

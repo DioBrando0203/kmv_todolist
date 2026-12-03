@@ -1,7 +1,7 @@
 # SPEC-02 Plantilla general versionada
 
-Estado: borrador.
-Código: `backend/qc_templates/` (por crear)
+Estado: creación, edición de borrador y publicación implementadas desde React. Falta cargar la plantilla operativa de QC (PEN-03).
+Código: `backend/qc_templates/`
 Relacionadas: ADR-04, ADR-09, MD-04 a MD-07, PEN-03, PEN-05
 
 ## Objetivo
@@ -15,7 +15,7 @@ Una lista común de pruebas de calidad que el revisor mantiene y mejora, sin alt
 3. Editar: sólo se edita una versión `draft`. Para cambiar la plantilla publicada se crea un borrador copiando la versión vigente.
 4. Publicar: el borrador pasa a `published` con `published_at` y `published_by`; la versión anterior pasa a `retired`. Siempre hay como máximo una publicada por plantilla.
 5. Una versión publicada o retirada no se edita ni se borra.
-6. Al inicio la edición se hace en el admin de Django (secciones e ítems en línea) con una acción "Publish version". Una pantalla propia en React queda para después.
+6. El revisor de QC puede crear plantillas, agregar o editar tareas de un borrador y publicar desde React. La administración de Django sigue disponible.
 7. `GET /api/templates` lista las plantillas activas con su versión publicada; `GET /api/templates/{id}/current` devuelve la versión publicada completa.
 
 ## Criterios de aceptación
@@ -25,6 +25,8 @@ Una lista común de pruebas de calidad que el revisor mantiene y mejora, sin alt
 - CA-03 Publicar la versión 3 no cambia ningún checklist creado con la versión 2.
 - CA-04 No se puede publicar una versión sin ítems.
 - CA-05 Publicar crea un `audit.Event` `published`.
+
+- CA-06 Una cuenta sin rol Reviewer recibe 403 al intentar crear, editar o publicar una plantilla desde React.
 
 ## Preguntas abiertas
 

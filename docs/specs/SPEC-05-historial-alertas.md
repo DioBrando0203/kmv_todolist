@@ -1,6 +1,6 @@
 # SPEC-05 Historial y alertas para el revisor
 
-Estado: backend implementado según el capítulo 11.
+Estado: backend y vistas de historial y señales de revisión implementados. Los umbrales definitivos siguen abiertos (DA-06).
 Código: `backend/audit/`, `backend/checklists/`
 Relacionadas: RQ-10, RQ-11, ADR-10, MD-15, MD-19, PEN-08
 

@@ -11,7 +11,7 @@ export class ApiError extends Error {
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers)
-  if (options.body) headers.set('Content-Type', 'application/json')
+  if (typeof options.body === 'string') headers.set('Content-Type', 'application/json')
   if (options.method && options.method !== 'GET') {
     const token = document.cookie.split('; ').find((cookie) => cookie.startsWith('csrftoken='))
     if (token) headers.set('X-CSRFToken', decodeURIComponent(token.slice('csrftoken='.length)))

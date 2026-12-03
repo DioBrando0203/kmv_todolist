@@ -1,17 +1,21 @@
-import type { Job } from '../../api/types'
+import type { Job, Session } from '../../api/types'
 import { QueryState } from '../../ui/QueryState'
-import { jobDate, qcLabels } from './format'
+import { jobDate } from './format'
 import { useQuery } from './useQuery'
+import { ChecklistView } from '../checklists/ChecklistView'
+import { StartChecklist } from '../checklists/StartChecklist'
 
 interface Props {
   path: string
-  isAdmin: boolean
+  session: Session
   onExpired: () => void
 }
 
-export function JobDetail({ path, isAdmin, onExpired }: Props) {
+export function JobDetail({ path, session, onExpired }: Props) {
   const { result, retry } = useQuery<Job>(path, onExpired)
   const job = result?.data
+  const isAdmin = session.roles.includes('superuser')
+  const canStart = session.roles.includes('designer') && job?.assignees.some((person) => person.user_id === session.id)
   return (
     <section>
       <a className="back-link" href="#">← Volver a trabajos</a>
@@ -33,14 +37,13 @@ export function JobDetail({ path, isAdmin, onExpired }: Props) {
               ))}</ul> : '—'}</dd>
             </dl>
           </section>
-          <section className="surface detail-card">
+          {!job.qc?.checklist_id && <section className="surface detail-card">
             <h2>Checklist de calidad</h2>
-            {job.qc?.checklist_id ? <>
-              <p>{qcLabels[job.qc.status ?? ''] ?? 'Checklist iniciado'} · {job.qc.progress}%</p>
-              <progress aria-label="Avance del checklist" max={100} value={job.qc.progress} />
-            </> : <p className="muted">Este trabajo todavía no tiene checklist.</p>}
-          </section>
+            {canStart ? <StartChecklist job={job} onExpired={onExpired} onStarted={retry} /> :
+              <p className="muted">Este proyecto todavía no tiene checklist.</p>}
+          </section>}
         </div>
+        {job.qc?.checklist_id && <ChecklistView id={job.qc.checklist_id} session={session} onExpired={onExpired} />}
       </> : <QueryState error={result?.error} retry={retry} />}
     </section>
   )

@@ -1,11 +1,21 @@
-from ninja import Router
+from ninja import Field, Router, Schema
 
 from common.errors import ApiError
 
-from . import services
+from . import services, template_management
 from .schemas import TemplateOut, TemplateVersionOut
 
 router = Router(tags=["templates"])
+
+
+class TemplateIn(Schema):
+    name: str = Field(min_length=1, max_length=120)
+    description: str = ""
+
+
+@router.post("", response={201: TemplateOut})
+def create_template(request, payload: TemplateIn):
+    return 201, template_management.create_template(request.user, payload.name, payload.description)
 
 
 @router.get("", response=list[TemplateOut])

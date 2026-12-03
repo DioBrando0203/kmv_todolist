@@ -45,6 +45,7 @@ Prefijo `/api/`. Contrato propuesto; cada spec define el suyo y lo confirma al i
 - Implementadas `GET /api/auth/csrf`, `POST /api/auth/login`, `POST /api/auth/logout` y `GET /api/auth/me`. El contrato se publica en `/api/docs` y `/api/openapi.json` (SPEC-01).
 - Implementadas `GET /api/templates` y `GET /api/templates/{id}/current` (SPEC-02). Las plantillas se editan desde el admin o se importan con `import_template`.
 - Implementadas `GET /api/jobs` para el listado con filtros y `GET /api/jobs/{sheet_id}/{row_id}` para el detalle de una fila de Smartsheet. El enlace al checklist local se agrega en SPEC-03.
+- `POST /api/templates`, `POST /api/templates/{id}/draft` y operaciones de edición y publicación bajo `/api/templates/drafts/{version_id}` (SPEC-02).
 - `POST /api/checklists`, `GET /api/checklists/{id}`, `PATCH /api/checklists/{id}/items/{item_id}`, `POST /api/checklists/{id}/items`, `POST /api/checklists/{id}/items/{item_id}/evidence` (SPEC-03).
 - `POST /api/checklists/{id}/submit`, `POST /api/checklists/{id}/review`, `GET /api/review/inbox`, `POST /api/proposals/{id}/promote` (SPEC-04).
 - `GET /api/checklists/{id}/history`, `GET /api/checklists/{id}/signals` y `POST /api/checklists/{id}/items/{item_id}/verify` (SPEC-05).

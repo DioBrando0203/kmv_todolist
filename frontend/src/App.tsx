@@ -5,6 +5,9 @@ import { Login } from './features/auth/Login'
 import { JobDetail } from './features/jobs/JobDetail'
 import { JobList } from './features/jobs/JobList'
 import { SourceSheets } from './features/source-sheets/SourceSheets'
+import { ChecklistView } from './features/checklists/ChecklistView'
+import { ReviewInbox } from './features/checklists/ReviewInbox'
+import { TemplatePanel } from './features/templates/TemplatePanel'
 import { UserPanel } from './features/users/UserPanel'
 
 const roleLabels: Record<string, string> = {
@@ -69,12 +72,15 @@ export default function App() {
   if (!session) return <Login expired={expired} onLogin={(user) => { setExpired(false); setSession(user) }} />
 
   const isAdmin = session.roles.includes('superuser')
+  const isReviewer = session.roles.includes('reviewer')
+  const reviewRoute = /^#revision\/(\d+)$/.exec(hash)
   const route = /^#trabajos\/(\d+)\/(\d+)$/.exec(hash)
   return <>
     <header className="topbar">
       <div className="topbar-inner">
         <a className="brand" href="#"><span className="brand-mark">K</span><span>KMV To-Do List</span></a>
         <div className="account">
+          {isReviewer && <nav className="account" aria-label="Calidad"><a href="#revision">Revisión QC</a><a href="#plantillas">Plantillas</a></nav>}
           {isAdmin && <nav className="account" aria-label="Administración">
             <a href="#usuarios">Usuarios</a><a href="#hojas">Hojas y responsables</a>
           </nav>}
@@ -85,9 +91,12 @@ export default function App() {
     </header>
     <main className="workspace">
       {sessionError && <p className="notice error" role="alert">{sessionError}</p>}
-      {isAdmin && hash === '#usuarios' ? <UserPanel onExpired={onExpired} /> :
+      {isReviewer && reviewRoute ? <ChecklistView key={reviewRoute[1]} id={Number(reviewRoute[1])} review session={session} onExpired={onExpired} /> :
+        isReviewer && hash === '#revision' ? <ReviewInbox onExpired={onExpired} /> :
+        isReviewer && hash === '#plantillas' ? <TemplatePanel onExpired={onExpired} /> :
+        isAdmin && hash === '#usuarios' ? <UserPanel onExpired={onExpired} /> :
         isAdmin && hash === '#hojas' ? <SourceSheets onExpired={onExpired} /> : route ? <JobDetail key={route[0]} path={'/jobs/' + route.slice(1).join('/')} onExpired={onExpired}
-        isAdmin={isAdmin} /> : <JobList onExpired={onExpired} />}
+        session={session} /> : <JobList onExpired={onExpired} />}
     </main>
   </>
 }

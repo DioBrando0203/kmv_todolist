@@ -164,3 +164,10 @@ Estado: terminada
 Cambios: panel React para que un superusuario administre cuentas de diseño y revisión. Migración de datos para tres cuentas iniciales, conservando las existentes y dejando las nuevas con contraseña pendiente (PEN-01, SPEC-01).
 Evidencia: migración aplicada en PostgreSQL, check y comprobación de migraciones en verde, 74 pruebas de Django aprobadas. Pasaron ESLint, TypeScript y la compilación de Vite. Se confirmó que las tres cuentas tienen el rol de diseño.
 Notas: los privilegios administrativos se gestionan en Django Admin. La prueba visual con las cuentas administrativas queda pendiente.
+
+## 2026-12-03 18:51 -05:00 Flujo de checklists y revisión en React
+
+Estado: terminada
+Cambios: pantalla de checklist dentro del proyecto con tareas y evidencia, bandeja de revisión con decisión e historial, y gestión de plantillas y propuestas para revisores (PEN-05 a PEN-08).
+Evidencia: 76 pruebas de Django aprobadas, check y comprobación de migraciones sin cambios. ESLint, TypeScript y build de Vite pasaron.
+Notas: la validación operativa necesita al menos una cuenta con rol Reviewer y una plantilla publicada. La base local no tenía ninguna de las dos al comprobarla.
