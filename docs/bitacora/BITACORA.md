@@ -137,3 +137,10 @@ Estado: terminada
 Cambios: se confirmó el vínculo de una cuenta de diseño en las dos hojas habilitadas.
 Evidencia: a través del proxy de Vite, login 200, 90 trabajos visibles en la API, cero hojas no disponibles y logout 204.
 Notas: PEN-14 validado por API. Pendiente el recorrido visual de PEN-11.
+
+## 2026-12-03 17:27 -05:00 Restricción por estado de diseño
+
+Estado: terminada
+Cambios: lista y detalle de trabajos requieren el estado de Smartsheet DESIGN IN PROGRESS (PEN-14, SPEC-06).
+Evidencia: check, makemigrations --check --dry-run y 69 pruebas en verde. En las dos hojas de producción la consulta de una cuenta de diseño devolvió cero trabajos con ese estado literal.
+Notas: ambas hojas ofrecen 2. Design Process en Project Status.

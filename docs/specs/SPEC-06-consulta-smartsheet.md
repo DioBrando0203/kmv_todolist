@@ -34,6 +34,8 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 - En las hojas anteriores, la documentación del proyecto de permisos describe `Designer1` y `Designer2` como listas de nombres en texto. La prueba de esta variante queda pendiente hasta elegir la hoja productiva (DA-08).
 - El cliente de `permisos_smartsheet` sirve de referencia para pedir sólo las columnas necesarias, extraer correos y reintentar errores transitorios. [Lectura de filas](https://github.com/DioBrando0203/permisos_smartsheet/blob/49dbd86ca8134b440bad3d6c75d6a9aaec29a0fb/backend/app/services/smartsheet/rows.py) · [Lectura de contactos](https://github.com/DioBrando0203/permisos_smartsheet/blob/49dbd86ca8134b440bad3d6c75d6a9aaec29a0fb/backend/app/services/smartsheet/mappers.py#L155) · [Transporte HTTP](https://github.com/DioBrando0203/permisos_smartsheet/blob/49dbd86ca8134b440bad3d6c75d6a9aaec29a0fb/backend/app/services/smartsheet/transport.py)
 
+La lista y el detalle sólo exponen filas cuyo estado de origen es `DESIGN IN PROGRESS`, independientemente del rol. La comparación ignora mayúsculas y espacios exteriores. Esta regla se combina con los filtros de la consulta y con los permisos existentes.
+
 ## Criterios de aceptación
 
 - CA-01 Las dos cuentas superusuario pueden filtrar los trabajos por hoja, proyecto, responsable, intervalo de fechas y estado. El detalle muestra la hoja de origen.
@@ -43,6 +45,7 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 - CA-05 Dos filas del mismo proyecto con distintos IDs pueden tener checklists distintos. Abrir una fila entrega sólo su checklist local y conserva ambos estados.
 - CA-06 El backend solicita únicamente las columnas configuradas, usa `GET` para cada llamada a Smartsheet y mantiene el token fuera del navegador, logs y respuestas.
 - CA-07 Si Smartsheet falla, la interfaz indica la falta de datos de origen y los registros locales de QC se conservan.
+- CA-08 Una fila asignada con otro estado se excluye del listado y devuelve 404 en el detalle. Un filtro de estado distinto devuelve una lista vacía.
 
 ## Plan de implementación
 
@@ -52,5 +55,7 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 4. Conectar el listado y el detalle en React y enlazar el checklist local cuando se implemente SPEC-03 (PEN-11 y PEN-06).
 
 ## Hojas de producción habilitadas
+
+- En ambas hojas, las opciones de `Project Status` incluyen `2. Design Process`. La restricción de la API compara el valor literal `DESIGN IN PROGRESS`.
 
 - Crown Castle 2026 y Blue Stream 2026 usan `Tracking Project`, `Project Name`, `Project Status` y `Drawing Due Date`. Los responsables de `Designer1` y `Designer2` se vinculan por nombre mediante `AssigneeLink`, con alcance por hoja.

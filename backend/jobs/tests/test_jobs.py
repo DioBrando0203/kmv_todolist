@@ -76,6 +76,16 @@ class JobApiTests(TestCase):
         self.assertEqual(data["jobs"], [])
         self.assertEqual(data["unavailable_sheets"], ["Synthetic sheet"])
 
+    def test_only_design_in_progress_jobs_are_visible(self):
+        self.get_rows.return_value = [
+            make_row(1, contacts=["persona1"], status=" design in progress "),
+            make_row(2, contacts=["persona1"], status="DESIGN COMPLETED"),
+            make_row(3, contacts=["persona1"], status=""),
+        ]
+        self.assertEqual(self.row_ids(self.designer), ["1"])
+        self.assertEqual(self.row_ids(self.admin, "?status=DESIGN%20COMPLETED"), [])
+        self.assertEqual(self.client.get(f"/api/jobs/{SHEET_ID}/2").status_code, 404)
+
     def test_rows_are_cached(self):
         self.jobs(self.designer)
         self.jobs(self.other)
