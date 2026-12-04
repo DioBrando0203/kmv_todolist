@@ -68,7 +68,7 @@ class ChecklistServiceTests(ChecklistTestMixin, TestCase):
         checklist = self.start()
         item = services.add_item(self.designer, checklist.id, "Extra", "Synthetic extra check")
         self.assertEqual((item.origin, item.added_by), ("added", self.designer))
-        self.assertEqual(TemplateItem.objects.count(), 3)
+        self.assertEqual(TemplateItem.objects.filter(section__version__template=self.template).count(), 3)
 
     def test_every_change_creates_an_event(self):  # CA-05
         checklist = self.start()

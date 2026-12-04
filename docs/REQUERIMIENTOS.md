@@ -62,7 +62,7 @@ Prioridad: alta. Estado: terminado. El repositorio ya tiene un commit en `main`.
 
 ### PEN-03 Contenido de la plantilla inicial
 
-Prioridad: alta. Estado: plantilla de prueba publicada; contenido operativo pendiente. Reunir con el revisor de QC la lista actual de pruebas de calidad del equipo, agrupada en secciones, marcando cuáles son obligatorias y cuáles exigen evidencia. Sin esto la app no tiene qué mostrar. Formato de entrega: `docs/plantillas/plantilla-qc.csv`, que se carga como borrador con `import_template` (capítulo 06 del libro).
+Prioridad: alta. Estado: plantilla de prueba publicada e incluida en la migración de datos; contenido operativo pendiente. Reunir con el revisor de QC la lista actual de pruebas de calidad del equipo, agrupada en secciones, marcando cuáles son obligatorias y cuáles exigen evidencia. Sin esto la app no tiene qué mostrar. Formato de entrega: `docs/plantillas/plantilla-qc.csv`, que se carga como borrador con `import_template` (capítulo 06 del libro).
 
 ### PEN-04 Roles y sesión
 

@@ -45,6 +45,17 @@ class TemplateServiceTests(TestCase):
 
 
 class TemplateApiTests(TestCase):
+    def test_trial_template_is_available_on_a_fresh_database(self):
+        template = services.active_templates().get(name="Prueba QC - Cotas y captura")
+        version = services.published_version(template.id)
+        self.assertIsNotNone(version)
+        self.assertEqual(version.number, 1)
+        items = version.sections.get().items
+        self.assertEqual(
+            list(items.values_list("text", "required", "evidence_required")),
+            [("Verificar cotas", True, False), ("Adjuntar captura del plano", True, True)],
+        )
+
     def test_current_version_has_sections_and_items(self):
         template = published_template(make_user("revisor1", REVIEWER), items=2)
         self.client.force_login(make_user("persona1", DESIGNER))
@@ -52,4 +63,4 @@ class TemplateApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.json()["sections"][0]["items"]), 2)
         listing = self.client.get("/api/templates").json()
-        self.assertEqual(listing[0]["current_version"], 1)
+        self.assertEqual(next(row for row in listing if row["id"] == template.id)["current_version"], 1)

@@ -37,10 +37,10 @@ class ImportTemplateTests(TestCase):
     def test_commas_work_too(self):
         text = "section,text,help_text,kind,required,evidence_required\nSection A,Synthetic check 1,,,no,no\n"
         call_command("import_template", "QC general", self.csv_file(text), stdout=io.StringIO())
-        self.assertEqual(TemplateItem.objects.get().kind, "check")
+        self.assertEqual(TemplateItem.objects.get(section__version__template__name="QC general").kind, "check")
 
     def test_bad_row_imports_nothing(self):
         text = GOOD + "Section B;Synthetic check 4;;video;sí;no\n"
         with self.assertRaisesMessage(CommandError, "Line 5"):
             call_command("import_template", "QC general", self.csv_file(text), stdout=io.StringIO())
-        self.assertFalse(Template.objects.exists())
+        self.assertFalse(Template.objects.filter(name="QC general").exists())

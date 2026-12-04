@@ -197,3 +197,9 @@ Estado: parcial
 Cambios: plantilla local de prueba con verificación de cotas y captura del plano (PEN-03, SPEC-02).
 Evidencia: versión 1 publicada; dos tareas obligatorias y evidencia exigida en la segunda.
 Notas: queda la plantilla operativa del equipo.
+
+## 2026-12-04 11:06 -05:00 Plantilla de prueba en migración
+
+Estado: terminada
+Cambios: migración de datos para publicar la plantilla de prueba en instalaciones nuevas y conservar la ya existente (PEN-03, SPEC-02). Las pruebas de importación y copia limitan sus comprobaciones a la plantilla que crean.
+Evidencia: migración aplicada en PostgreSQL, versión preexistente conservada, check y comprobación de migraciones sin cambios. Pasaron 79 pruebas, incluida la verificación de la plantilla en la base de pruebas recién migrada.

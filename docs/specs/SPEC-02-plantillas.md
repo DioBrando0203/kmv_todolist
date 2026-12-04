@@ -18,6 +18,8 @@ Una lista común de pruebas de calidad que el revisor mantiene y mejora, sin alt
 6. El revisor de QC puede crear plantillas, agregar o editar tareas de un borrador y publicar desde React. La administración de Django sigue disponible.
 7. `GET /api/templates` lista las plantillas activas con su versión publicada; `GET /api/templates/{id}/current` devuelve la versión publicada completa.
 
+La migración de datos incluye una plantilla publicada de prueba con dos tareas obligatorias. Si ya existe una plantilla de prueba con el mismo nombre, conserva sus versiones y tareas.
+
 ## Criterios de aceptación
 
 - CA-01 Publicar un borrador deja exactamente una versión `published` en la plantilla.
