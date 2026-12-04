@@ -184,3 +184,9 @@ Estado: parcial
 Cambios: alta local de la segunda cuenta superusuario con el grupo Reviewer (PEN-01).
 Evidencia: sesión de prueba en una transacción revertida. Usuarios, bandeja de revisión y listado de plantillas respondieron 200.
 Notas: queda establecer una contraseña en Django Admin y verificar el inicio de sesión interactivo.
+
+## 2026-12-04 10:46 -05:00 Activación de la segunda cuenta de QC
+
+Estado: terminada
+Cambios: se estableció la contraseña local de la segunda cuenta y Django guardó su hash en PostgreSQL (PEN-01).
+Evidencia: login por API con CSRF devolvió 200 y los roles Reviewer y superusuario.
