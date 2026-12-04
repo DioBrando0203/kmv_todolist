@@ -48,7 +48,7 @@ Que el revisor de QC pueda asegurarse de que cada diseñador hizo realmente las 
 - DA-09 Si se permite habilitar hojas automáticamente mediante reglas aprobadas, y de qué carpetas o espacios de trabajo.
 - DA-10 Qué estados operativos cuentan como cerrados por hoja para calcular qué queda pendiente.
 - DA-11 De quién es el checklist cuando una fila tiene varios diseñadores: uno por fila que edita quien lo inicia, o uno por diseñador. También, si otro diseñador de la misma fila puede aprobarlo (RQ-09). Provisional en `docs/libro`: uno por fila.
-- DA-12 Qué trabajos ve el revisor de QC en la consulta: todas las hojas habilitadas o sólo los suyos más la bandeja de revisión. Provisional en `docs/libro`: todas.
+- DA-12 Los administradores de Django (staff y superusuarios) ven los trabajos de las hojas habilitadas y los filtros de React. Los demás ven sus trabajos asignados. El revisor conserva la bandeja de QC.
 
 ## Pendientes (backlog priorizado)
 
@@ -106,7 +106,7 @@ Prioridad: alta antes del uso real. Estado: sin empezar. Guía: capítulos 01 (u
 
 ### PEN-11 Frontend
 
-Prioridad: media. Estado: primera entrega implementada. React ofrece sesión, lista con filtros y detalle (PEN-04, PEN-14). Falta validar el recorrido con una cuenta y una hoja del equipo. DA-01 y DA-02 siguen abiertas. El panel de hojas se trabaja en PEN-15. La edición del checklist y la bandeja corresponden a PEN-06 y PEN-07. [SPEC-07](specs/SPEC-07-frontend-consulta.md)
+Prioridad: media. Estado: primera entrega implementada. React ofrece sesión, lista de pendientes propios y detalle. Los filtros se muestran a administradores y superusuarios (PEN-04, PEN-14). Falta validar el recorrido con una cuenta y una hoja del equipo. DA-01 y DA-02 siguen abiertas. El panel de hojas se trabaja en PEN-15. La edición del checklist y la bandeja corresponden a PEN-06 y PEN-07. [SPEC-07](specs/SPEC-07-frontend-consulta.md)
 
 ### PEN-12 Despliegue en la red de la oficina
 

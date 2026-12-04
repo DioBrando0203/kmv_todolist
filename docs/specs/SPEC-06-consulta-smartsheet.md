@@ -17,7 +17,7 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 4. Las dos cuentas superusuario pueden consultar los trabajos de todas las hojas habilitadas. Cada diseñador ve los trabajos vinculados a su cuenta y el backend comprueba el acceso tanto en el listado como en el detalle. La revisión sigue los permisos de SPEC-01 y SPEC-04.
 5. El identificador visible del proyecto agrupa las filas relacionadas. El par `sheetId` y `rowId` identifica el trabajo al que se enlaza el checklist. El detalle distingue el estado de Smartsheet del estado del QC en PostgreSQL. Una lectura del listado o detalle no crea un checklist.
 6. Las consultas necesitan conexión a Smartsheet. Si falla una hoja o la API, se indica que los datos de origen no están disponibles. El historial y el checklist local existente se conservan.
-7. Los superusuarios y los revisores de QC ven todas las hojas habilitadas (DA-12, provisional). Los diseñadores ven los trabajos donde figuran como responsables, según el punto 4. Los usuarios sin rol reciben `NO_ROLE`.
+7. El personal administrativo de Django y los superusuarios ven los pendientes de las hojas habilitadas (DA-12). Las demás cuentas ven los trabajos donde figuran como responsables, según el punto 4. Los usuarios sin rol reciben `NO_ROLE`.
 
 ## API propia
 
@@ -34,7 +34,7 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 - En las hojas anteriores, la documentación del proyecto de permisos describe `Designer1` y `Designer2` como listas de nombres en texto. La prueba de esta variante queda pendiente hasta elegir la hoja productiva (DA-08).
 - El cliente de `permisos_smartsheet` sirve de referencia para pedir sólo las columnas necesarias, extraer correos y reintentar errores transitorios. [Lectura de filas](https://github.com/DioBrando0203/permisos_smartsheet/blob/49dbd86ca8134b440bad3d6c75d6a9aaec29a0fb/backend/app/services/smartsheet/rows.py) · [Lectura de contactos](https://github.com/DioBrando0203/permisos_smartsheet/blob/49dbd86ca8134b440bad3d6c75d6a9aaec29a0fb/backend/app/services/smartsheet/mappers.py#L155) · [Transporte HTTP](https://github.com/DioBrando0203/permisos_smartsheet/blob/49dbd86ca8134b440bad3d6c75d6a9aaec29a0fb/backend/app/services/smartsheet/transport.py)
 
-La lista y el detalle sólo exponen filas cuyo estado de origen es `2. Design Process`, independientemente del rol. La comparación ignora mayúsculas y espacios exteriores. Esta regla se combina con los filtros de la consulta y con los permisos existentes.
+La lista y el detalle sólo exponen filas cuyo estado de origen es `2. Design Process`, independientemente del rol. La comparación ignora mayúsculas y espacios exteriores. Los administradores (staff y superusuarios de Django) pueden consultar todas las filas habilitadas en ese estado. Las demás cuentas sólo pueden consultar sus propias asignaciones.
 
 ## Criterios de aceptación
 

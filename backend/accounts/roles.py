@@ -4,11 +4,13 @@ ROLE_GROUPS = (DESIGNER, REVIEWER)
 
 
 def role_names(user) -> list[str]:
-    """Roles for the API: "designer", "reviewer" and "superuser" (SPEC-01 point 6)."""
+    """Role labels for the API session (SPEC-01)."""
     groups = set(user.groups.values_list("name", flat=True))
     roles = [name.lower() for name in ROLE_GROUPS if name in groups]
     if user.is_superuser:
         roles.append("superuser")
+    elif user.is_staff:
+        roles.append("admin")
     return roles
 
 
@@ -21,4 +23,8 @@ def is_reviewer(user) -> bool:
 
 
 def has_app_access(user) -> bool:
-    return user.is_superuser or user.groups.filter(name__in=ROLE_GROUPS).exists()
+    return can_manage_project_view(user) or user.groups.filter(name__in=ROLE_GROUPS).exists()
+
+
+def can_manage_project_view(user) -> bool:
+    return user.is_staff or user.is_superuser

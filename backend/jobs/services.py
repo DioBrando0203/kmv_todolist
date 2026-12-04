@@ -4,7 +4,7 @@ from datetime import date
 from django.conf import settings
 from django.core.cache import cache
 
-from accounts.roles import is_reviewer
+from accounts.roles import can_manage_project_view
 from common.errors import ApiError
 
 from .assignees import AssigneeResolver, normalize_name
@@ -38,8 +38,8 @@ class JobRow:
 
 
 def can_see_all_jobs(user) -> bool:
-    """DA-12 (provisional): superusers and QC reviewers see every enabled sheet."""
-    return user.is_superuser or is_reviewer(user)
+    """DA-12: Django staff and superusers see pending jobs across enabled sheets."""
+    return can_manage_project_view(user)
 
 
 def sheet_rows(sheet: SourceSheet) -> list[dict]:

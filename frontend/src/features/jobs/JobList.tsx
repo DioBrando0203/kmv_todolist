@@ -14,12 +14,12 @@ const fields: { key: keyof JobFilters; label: string; type: string }[] = [
 ]
 const pageSize = 20
 
-export function JobList({ onExpired }: { onExpired: () => void }) {
+export function JobList({ canFilter, onExpired }: { canFilter: boolean; onExpired: () => void }) {
   const [filters, setFilters] = useState('')
   const [page, setPage] = useState(0)
   const [formVersion, setFormVersion] = useState(0)
   const [dateError, setDateError] = useState(false)
-  const { result, retry } = useQuery<JobListResponse>('/jobs' + (filters ? '?' + filters : ''), onExpired)
+  const { result, retry } = useQuery<JobListResponse>('/jobs' + (canFilter && filters ? '?' + filters : ''), onExpired)
   const jobs = result?.data?.jobs
   const pageCount = Math.max(1, Math.ceil((jobs?.length ?? 0) / pageSize))
   const currentPage = Math.min(page, pageCount - 1)
@@ -53,9 +53,9 @@ export function JobList({ onExpired }: { onExpired: () => void }) {
       <div className="page-heading">
         <p className="eyebrow">QC</p>
         <h1>Proyectos</h1>
-        <p className="muted">Consulta de Proyectos.</p>
+        {!canFilter && <p className="muted">Tus proyectos pendientes</p>}
       </div>
-      <form key={formVersion} className="surface filters" onSubmit={apply}>
+      {canFilter && <form key={formVersion} className="surface filters" onSubmit={apply}>
         <div className="filter-grid">
           {fields.map(({ key, label, type }) => (
             <label key={key}>{label}
@@ -65,7 +65,7 @@ export function JobList({ onExpired }: { onExpired: () => void }) {
         </div>
         {dateError && <p className="notice error" role="alert">La fecha inicial debe ser anterior o igual a la final.</p>}
         <div className="actions"><button className="primary">Aplicar filtros</button><button type="button" onClick={clear}>Limpiar</button></div>
-      </form>
+      </form>}
       {unavailable.length > 0 && (
         <div className="notice" role="status">
           Smartsheet no respondió para {unavailable.join(', ')}. <button onClick={retry}>Actualizar</button>
@@ -95,7 +95,7 @@ export function JobList({ onExpired }: { onExpired: () => void }) {
               <span>Página {currentPage + 1} de {pageCount}</span>
               <button disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>Siguiente</button>
             </nav>}
-          </> : <p className="empty">{unavailable.length ? 'Las hojas consultadas no devolvieron trabajos.' : 'No hay trabajos que coincidan con la consulta.'}</p>}
+          </> : <p className="empty">{unavailable.length ? 'Las hojas consultadas no devolvieron trabajos.' : canFilter ? 'No hay trabajos que coincidan con la consulta.' : 'No tienes proyectos pendientes.'}</p>}
         </section>
       )}
     </section>

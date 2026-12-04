@@ -171,3 +171,9 @@ Estado: terminada
 Cambios: pantalla de checklist dentro del proyecto con tareas y evidencia, bandeja de revisión con decisión e historial, y gestión de plantillas y propuestas para revisores (PEN-05 a PEN-08).
 Evidencia: 76 pruebas de Django aprobadas, check y comprobación de migraciones sin cambios. ESLint, TypeScript y build de Vite pasaron.
 Notas: la validación operativa necesita al menos una cuenta con rol Reviewer y una plantilla publicada. La base local no tenía ninguna de las dos al comprobarla.
+
+## 2026-12-04 10:32 -05:00 Consulta de proyectos por rol
+
+Estado: terminada
+Cambios: React reserva los filtros de Proyectos a administradores y superusuarios. Django limita la consulta de las demás cuentas a sus asignaciones pendientes. La bandeja de QC conserva sus permisos (PEN-11, PEN-14, DA-12).
+Evidencia: 78 pruebas de Django aprobadas, check y comprobación de migraciones en verde. ESLint, TypeScript y Vite pasaron mediante sus ejecutables locales.

@@ -11,7 +11,7 @@ import { TemplatePanel } from './features/templates/TemplatePanel'
 import { UserPanel } from './features/users/UserPanel'
 
 const roleLabels: Record<string, string> = {
-  designer: 'Diseñador', reviewer: 'Revisor de QC', superuser: 'Administrador',
+  designer: 'Diseñador', reviewer: 'Revisor de QC', admin: 'Administrador', superuser: 'Superadministrador',
 }
 
 export default function App() {
@@ -96,7 +96,7 @@ export default function App() {
         isReviewer && hash === '#plantillas' ? <TemplatePanel onExpired={onExpired} /> :
         isAdmin && hash === '#usuarios' ? <UserPanel onExpired={onExpired} /> :
         isAdmin && hash === '#hojas' ? <SourceSheets onExpired={onExpired} /> : route ? <JobDetail key={route[0]} path={'/jobs/' + route.slice(1).join('/')} onExpired={onExpired}
-        session={session} /> : <JobList onExpired={onExpired} />}
+        session={session} /> : <JobList canFilter={isAdmin || session.roles.includes('admin')} onExpired={onExpired} />}
     </main>
   </>
 }

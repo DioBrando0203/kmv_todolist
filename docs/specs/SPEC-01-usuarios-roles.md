@@ -17,7 +17,7 @@ Que cada persona entre con su usuario y vea sólo lo que su rol permite, y que e
 3. `GET /api/auth/csrf` devuelve 200 con `csrf_token` y deja la cookie CSRF; se puede llamar antes de iniciar sesión (ADR-15).
 4. `POST /api/auth/login` exige `X-CSRFToken` incluso antes de iniciar sesión. Recibe `username` y `password`, abre sesión y responde 200 con el usuario actual. Las credenciales inválidas responden 401 `INVALID_CREDENTIALS` sin decir cuál falló. Django renueva el token CSRF al iniciar sesión. El cliente debe leer la cookie actualizada antes de la siguiente escritura.
 5. `POST /api/auth/logout` exige sesión y CSRF. Cierra la sesión y responde 204. Sin sesión válida y con CSRF válido, responde 401 `NOT_AUTHENTICATED`.
-6. `GET /api/auth/me` responde `id`, `username`, `full_name`, `roles` (`designer`, `reviewer`, `superuser`); sin sesión, 401 `NOT_AUTHENTICATED`.
+6. `GET /api/auth/me` responde `id`, `username`, `full_name`, `roles` (`designer`, `reviewer`, `admin`, `superuser`); sin sesión, 401 `NOT_AUTHENTICATED`.
 7. Un usuario con `is_active = False` no puede entrar; su historial se conserva (MD-03).
 8. Acceso por rol:
    - Diseñador: consulta sus trabajos asignados, ve y edita sus checklists y propone ítems.
@@ -25,6 +25,8 @@ Que cada persona entre con su usuario y vea sólo lo que su rol permite, y que e
    - Superusuario: administra usuarios y plantillas en el admin. Consulta todos los trabajos de las hojas habilitadas y resuelve vínculos de asignación (SPEC-06).
 
 El contrato de la API se puede consultar en `/api/docs` y `/api/openapi.json` mientras Django está corriendo.
+
+La sesión identifica como `admin` al personal de Django que no es superusuario. Ese rol habilita la consulta general de proyectos; la administración de usuarios sigue reservada a superusuarios.
 
 ## Panel de usuarios
 

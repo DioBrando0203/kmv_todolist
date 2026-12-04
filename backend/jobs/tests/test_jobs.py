@@ -1,10 +1,11 @@
 from unittest.mock import patch
 
+from django.contrib.auth.models import Group
 from django.core.cache import cache
 from django.test import TestCase
 from django.utils import timezone
 
-from accounts.roles import DESIGNER
+from accounts.roles import DESIGNER, REVIEWER
 from common.testing import make_user
 from jobs.models import AssigneeLink
 from jobs.smartsheet.client import SmartsheetError
@@ -58,6 +59,19 @@ class JobApiTests(TestCase):
         self.assertEqual(self.row_ids(self.admin, "?project=0002"), ["2"])
         query = f"?assignee={self.other.id}&date_from=2026-12-01&date_to=2026-12-31"
         self.assertEqual(self.row_ids(self.admin, query), ["2"])
+
+    def test_staff_can_filter_all_pending_jobs(self):
+        staff = make_user("staff1")
+        staff.is_staff = True
+        staff.save(update_fields=["is_staff"])
+        self.assertEqual(self.row_ids(staff, "?project=0002"), ["2"])
+        self.assertEqual(self.client.get("/api/auth/me").json()["roles"], ["admin"])
+
+    def test_reviewer_can_only_see_assigned_projects(self):
+        self.designer.groups.add(Group.objects.get(name=REVIEWER))
+        self.assertEqual(self.row_ids(self.designer), ["1", "2"])
+        self.assertEqual(self.client.get(f"/api/jobs/{SHEET_ID}/3").status_code, 404)
+        self.assertEqual(self.client.get("/api/review/inbox").status_code, 200)
 
     def test_detail_of_another_designer_job_is_404(self):  # CA-02
         self.client.force_login(self.designer)
