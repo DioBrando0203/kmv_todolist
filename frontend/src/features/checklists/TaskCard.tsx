@@ -70,13 +70,16 @@ export function TaskCard({ item, path, editable, canVerify, onExpired, onSaved }
           <button type="button" onClick={() => setForm(null)} disabled={action.pending}>Cancelar</button>
         </div>
       </form>}
-      <EvidenceList entries={item.evidence} path={path} itemPath={itemPath} editable={editable} onExpired={onExpired} onSaved={onSaved} />
-      {editable && !form && <div className="checklist-task-actions">
-        {done && hasValue && <button type="button" disabled={action.pending} onClick={() => setForm('value')}>Editar valor</button>}
-        {item.status === 'not_applicable' ?
-          <button type="button" disabled={action.pending} onClick={() => mark('pending')}>Volver a pendiente</button> :
-          <button type="button" disabled={action.pending} onClick={() => setForm('reason')}>No aplica</button>}
-      </div>}
+      <EvidenceList entries={item.evidence} path={path} itemPath={itemPath} editable={editable} quickFile={item.kind === 'file'} onExpired={onExpired} onSaved={onSaved} />
+      {editable && !form && <details className="checklist-options">
+        <summary>Opciones</summary>
+        <div className="checklist-task-actions">
+          {done && hasValue && <button type="button" disabled={action.pending} onClick={() => setForm('value')}>Editar valor</button>}
+          {item.status === 'not_applicable' ?
+            <button type="button" disabled={action.pending} onClick={() => mark('pending')}>Volver a pendiente</button> :
+            <button type="button" disabled={action.pending} onClick={() => setForm('reason')}>No aplica</button>}
+        </div>
+      </details>}
       {canVerify && !item.verified_by_name && <button disabled={action.pending}
         onClick={() => void action.run(itemPath + '/verify', 'POST')}>Marcar verificada</button>}
       {action.error && <p role="alert" className="notice error">{action.error}</p>}

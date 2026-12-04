@@ -221,3 +221,9 @@ Evidencia: lint, TypeScript y compilación de Vite aprobados. La API devolvió l
 Estado: terminada
 Cambios: tareas agrupadas por sección con casillas, conteo de tareas resueltas y acciones en la fila para evidencia, valores y motivo de no aplicación (PEN-06, SPEC-03).
 Evidencia: ESLint, TypeScript y compilación de Vite aprobados. Pendiente validación visual con un checklist real.
+
+## 2026-12-04 16:28 -05:00 Acciones rápidas del diseñador
+
+Estado: terminada
+Cambios: carga directa de archivos desde las tareas de archivo y acciones ocasionales bajo Opciones (PEN-06, SPEC-03).
+Evidencia: ESLint, TypeScript y compilación de Vite aprobados. Queda la verificación visual con un checklist real.

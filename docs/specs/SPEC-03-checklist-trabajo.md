@@ -23,7 +23,7 @@ Que el diseñador registre qué pruebas hizo en un trabajo, agregue lo que falta
 
 Desde un trabajo asignado, el diseñador ve las tareas de la plantilla publicada, agrupadas por sección, con sus requisitos. Si hay una sola plantilla disponible, la pantalla la selecciona automáticamente; si hay varias, el diseñador elige una. Luego puede iniciar el checklist, cambiar el estado de cada tarea, adjuntar evidencia y enviar a QC. El detalle muestra el estado y avance actual. La pantalla de revisión reutiliza el mismo checklist con permisos de revisor.
 
-- Las tareas se presentan como casillas por sección. Una tarea simple se marca directamente. Cuando exige un valor, la pantalla pide el dato antes de completarla. El motivo de «No aplica» y la evidencia se registran desde la misma fila. Las tareas agregadas se distinguen de las de plantilla.
+- Las tareas se presentan como casillas por sección. Una tarea simple se marca directamente. Cuando exige un valor, la pantalla pide el dato antes de completarla. El motivo de «No aplica» y la evidencia se registran desde la misma fila. Las tareas agregadas se distinguen de las de plantilla. En tareas de archivo, el diseñador puede adjuntar un archivo directamente desde la fila. Las acciones ocasionales se agrupan bajo «Opciones».
 
 ## Criterios de aceptación
 

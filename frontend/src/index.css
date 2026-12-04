@@ -164,3 +164,13 @@ summary { cursor: pointer; font-weight: 650; }
 .checklist-task-actions button { min-height: 36px; padding: .3rem .6rem; font-size: .85rem; }
 .checklist-task-content > button { justify-self: start; }
 .checklist-task-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.checklist-evidence { display: grid; justify-items: start; }
+.checklist-upload {
+  display: inline-flex; align-items: center; min-height: 36px; padding: .3rem .65rem;
+  border: 1px solid var(--line); border-radius: 8px; color: var(--accent); cursor: pointer;
+}
+.checklist-upload:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.checklist-upload:has(input:disabled) { opacity: .65; cursor: default; }
+.checklist-options summary { font-size: .85rem; color: var(--muted); }
+.checklist-options .checklist-task-actions { margin-top: .35rem; }
