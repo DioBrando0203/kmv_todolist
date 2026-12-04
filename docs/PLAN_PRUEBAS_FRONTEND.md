@@ -22,5 +22,5 @@ Aplica a PEN-06, PEN-07, PEN-08 y PEN-11. La [arquitectura](ARQUITECTURA.md#orde
 
 - **Compilación:** ESLint, TypeScript y Vite pasaron en la entrega del diseño del checklist.
 - **Integración API:** la prueba automatizada confirma inicio, captura requerida, tareas completas y aparición del envío en la bandeja con datos sintéticos.
-- **Navegador con API simulada:** Edge comprobó la distribución y el marcado de una tarea a 1200 y 500 píxeles.
+- **Navegador con API simulada:** Edge verificó a 1200 y 500 píxeles la vista previa, el inicio del checklist, el aviso por envío incompleto, el marcado, la carga multipart de la captura, el progreso al 100 % y el bloqueo de edición tras enviar. Esta comprobación usa datos sintéticos y respuestas simuladas.
 - **E2E con entorno real:** pendiente el recorrido completo con las cuentas y la plantilla operativa del equipo. Los casos anteriores sirven como guion de verificación.

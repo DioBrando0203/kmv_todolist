@@ -246,3 +246,10 @@ Evidencia: ESLint, TypeScript y Vite en verde. Edge verificó el marcado y la di
 Estado: terminada
 Cambios: plan de implementación y casos de navegador, arquitectura por features y diagrama Mermaid del flujo de React (PEN-11).
 Evidencia: se contrastó el mapa con las carpetas y rutas actuales. El plan registra por separado las pruebas previas de API, navegador simulado y la validación real pendiente.
+
+## 2026-12-04 17:03 -05:00 Flujo del diseñador probado en Edge
+
+Estado: terminada
+Cambios: evidencia de navegador registrada en el plan de pruebas y los pendientes (PEN-06, PEN-11).
+Evidencia: Edge a 1200 y 500 píxeles completó inicio, validación de envío incompleto, marcado, carga de captura, progreso al 100 % y bloqueo tras enviar con API simulada.
+Notas: queda verificar el recorrido con cuentas y plantilla del equipo.

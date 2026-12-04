@@ -1,6 +1,6 @@
 # SPEC-03 Checklist de cada trabajo
 
-Estado: backend y pantalla del diseñador implementados. Falta validar con la plantilla operativa (PEN-03).
+Estado: backend y pantalla del diseñador implementados. El recorrido del diseñador pasó en Edge con API simulada. Falta validarlo con la plantilla operativa (PEN-03).
 Código: `backend/checklists/`
 Relacionadas: ADR-09, ADR-13, MD-08 a MD-12, MD-16, PEN-06, SPEC-06
 
