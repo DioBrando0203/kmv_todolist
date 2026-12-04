@@ -65,6 +65,7 @@ export interface ChecklistItem {
   help_text: string
   status: 'pending' | 'done' | 'not_applicable'
   kind: 'check' | 'text' | 'number' | 'file' | 'link'
+  origin: 'template' | 'added'
   required: boolean
   evidence_required: boolean
   value: unknown

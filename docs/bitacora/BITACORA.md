@@ -215,3 +215,9 @@ Evidencia: ESLint, TypeScript y Vite pasaron. Se comprobó visualmente el inicio
 Estado: terminada
 Cambios: el diseñador ve las tareas y sus requisitos antes de iniciar el checklist. Una sola plantilla publicada se selecciona automáticamente (PEN-06, SPEC-03).
 Evidencia: lint, TypeScript y compilación de Vite aprobados. La API devolvió la plantilla publicada y sus dos tareas para una cuenta de diseño. Se confirmaron proyectos elegibles para otra cuenta sin iniciar checklists.
+
+## 2026-12-04 16:24 -05:00 Interacción del checklist por casillas
+
+Estado: terminada
+Cambios: tareas agrupadas por sección con casillas, conteo de tareas resueltas y acciones en la fila para evidencia, valores y motivo de no aplicación (PEN-06, SPEC-03).
+Evidencia: ESLint, TypeScript y compilación de Vite aprobados. Pendiente validación visual con un checklist real.

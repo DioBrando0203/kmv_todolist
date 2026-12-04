@@ -20,6 +20,7 @@ export function ChecklistView({ id, session, onExpired, review = false }: {
   const isOwner = session.id === checklist.owner_id
   const editable = !review && isOwner && ['in_progress', 'returned'].includes(checklist.status)
   const canReview = review && !isOwner && session.roles.includes('reviewer') && checklist.status === 'submitted'
+  const resolved = checklist.items.filter((item) => item.status !== 'pending').length
   const sections = [...new Set(checklist.items.map((item) => item.section_title))]
   const props = { path, onExpired, onSaved: retry }
 
@@ -30,14 +31,14 @@ export function ChecklistView({ id, session, onExpired, review = false }: {
         <h2>{review ? checklist.title || 'Checklist de calidad' : 'Checklist de calidad'}</h2>
         <span className="status">{qcLabels[checklist.status] ?? checklist.status}</span>
       </div>
-      <p>{checklist.owner_name} · {checklist.progress}% completado</p>
+      <p>{checklist.owner_name} · {resolved} de {checklist.items.length} tareas resueltas</p>
       <progress max={100} value={checklist.progress} aria-label="Avance del checklist" />
     </section>
     {canReview && <ReviewSignals key={checklist.items.map((item) => item.verified_by_name ?? '').join('|')} path={path} items={checklist.items} onExpired={onExpired} />}
     {sections.map((section) => <section className="surface detail-card" key={section}>
       <h2>{section}</h2>
-      {checklist.items.filter((item) => item.section_title === section).map((item) =>
-        <TaskCard key={item.id} item={item} editable={editable} canVerify={canReview} {...props} />)}
+      <ul className="checklist-tasks">{checklist.items.filter((item) => item.section_title === section).map((item) =>
+        <TaskCard key={item.id} item={item} editable={editable} canVerify={canReview} {...props} />)}</ul>
     </section>)}
     {editable && <DesignerActions {...props} />}
     {canReview && <ReviewerActions {...props} />}

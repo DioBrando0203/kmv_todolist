@@ -154,3 +154,13 @@ summary { cursor: pointer; font-weight: 650; }
 .qc-form h3 { margin: 0; font-size: 1rem; }
 .checklist-preview { margin: 0; padding-inline-start: 1.25rem; }
 .checklist-preview li + li { margin-top: .5rem; }
+
+.checklist-tasks { list-style: none; margin: 0; padding: 0; }
+.checklist-task { gap: .3rem; }
+.checklist-row { display: flex; align-items: flex-start; gap: .65rem; font-size: 1rem; }
+.checklist-row input { width: 1.2rem; min-height: 1.2rem; flex: none; margin: .15rem 0 0; accent-color: var(--accent); }
+.checklist-task-content { padding-inline-start: 1.85rem; display: grid; gap: .3rem; }
+.checklist-task-meta { font-size: .85rem; }
+.checklist-task-actions button { min-height: 36px; padding: .3rem .6rem; font-size: .85rem; }
+.checklist-task-content > button { justify-self: start; }
+.checklist-task-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
