@@ -103,7 +103,7 @@ export interface TemplateTask {
   evidence_required: boolean
 }
 
-export interface TemplateDraft {
+export interface TemplateVersion {
   id: number
   number: number
   sections: { id: number; title: string; items: TemplateTask[] }[]

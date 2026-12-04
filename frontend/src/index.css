@@ -150,3 +150,7 @@ progress { width: 100%; accent-color: var(--accent); margin-top: .65rem; }
 summary { cursor: pointer; font-weight: 650; }
 
 .qc-template-name { margin-top: 1rem; }
+
+.qc-form h3 { margin: 0; font-size: 1rem; }
+.checklist-preview { margin: 0; padding-inline-start: 1.25rem; }
+.checklist-preview li + li { margin-top: .5rem; }

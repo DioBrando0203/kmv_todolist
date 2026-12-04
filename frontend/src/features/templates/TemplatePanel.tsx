@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError, request } from '../../api/client'
-import type { TemplateDraft, TemplateSummary } from '../../api/types'
+import type { TemplateVersion, TemplateSummary } from '../../api/types'
 import { QueryState } from '../../ui/QueryState'
 import { useChecklistAction } from '../checklists/useChecklistAction'
 import { useQuery } from '../jobs/useQuery'
@@ -9,7 +9,7 @@ import { TemplateTaskForm } from './TemplateTaskForm'
 
 function Draft({ id, onExpired, onPublished }: { id: number; onExpired: () => void; onPublished: () => void }) {
   const path = '/templates/drafts/' + id
-  const { result, retry } = useQuery<TemplateDraft>(path, onExpired, true)
+  const { result, retry } = useQuery<TemplateVersion>(path, onExpired, true)
   const action = useChecklistAction(onExpired, onPublished)
   const draft = result?.data
   if (!draft) return <QueryState error={result?.error} retry={retry} />
@@ -53,7 +53,7 @@ export function TemplatePanel({ onExpired }: { onExpired: () => void }) {
     setError('')
     setPublished(false)
     try {
-      const version = await request<TemplateDraft>('/templates/' + template.id + '/draft', { method: 'POST' })
+      const version = await request<TemplateVersion>('/templates/' + template.id + '/draft', { method: 'POST' })
       setDraft({ id: version.id, name: template.name })
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) onExpired()

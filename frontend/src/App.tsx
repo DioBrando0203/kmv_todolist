@@ -79,7 +79,7 @@ export default function App() {
   return <>
     <header className="topbar">
       <div className="topbar-inner">
-        <a className="brand" href="#"><BrandLogo decorative /><span>KMV To-Do List</span></a>
+        <a className="brand" href="#"><BrandLogo decorative /><span>To-Do List</span></a>
         <div className="account">
           {isReviewer && <nav className="account" aria-label="Calidad"><a href="#revision">Revisión QC</a><a href="#plantillas">Plantillas</a></nav>}
           {isAdmin && <nav className="account" aria-label="Administración">

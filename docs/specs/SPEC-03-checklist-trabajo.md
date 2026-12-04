@@ -21,7 +21,7 @@ Que el diseñador registre qué pruebas hizo en un trabajo, agregue lo que falta
 
 ## Pantalla de proyectos
 
-Desde un trabajo asignado, el diseñador puede elegir una plantilla publicada, abrir el checklist, cambiar el estado de cada tarea, adjuntar evidencia y enviar a QC. El detalle muestra el estado y avance actual. La pantalla de revisión reutiliza el mismo checklist con permisos de revisor.
+Desde un trabajo asignado, el diseñador ve las tareas de la plantilla publicada, agrupadas por sección, con sus requisitos. Si hay una sola plantilla disponible, la pantalla la selecciona automáticamente; si hay varias, el diseñador elige una. Luego puede iniciar el checklist, cambiar el estado de cada tarea, adjuntar evidencia y enviar a QC. El detalle muestra el estado y avance actual. La pantalla de revisión reutiliza el mismo checklist con permisos de revisor.
 
 ## Criterios de aceptación
 
