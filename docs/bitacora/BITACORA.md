@@ -253,3 +253,10 @@ Estado: terminada
 Cambios: evidencia de navegador registrada en el plan de pruebas y los pendientes (PEN-06, PEN-11).
 Evidencia: Edge a 1200 y 500 píxeles completó inicio, validación de envío incompleto, marcado, carga de captura, progreso al 100 % y bloqueo tras enviar con API simulada.
 Notas: queda verificar el recorrido con cuentas y plantilla del equipo.
+
+## 2026-12-04 18:37 -05:00 Paginación, índices y carga de React
+
+Estado: terminada
+Cambios: páginas acotadas de proyectos, bandeja, historial y vínculos. Índices compuestos de PostgreSQL. Catálogo y configuración de hojas, y carga de pendientes por responsable. React carga pantallas y detalles a demanda (PEN-11, PEN-14, PEN-15).
+Evidencia: SQL de las tres migraciones revisado y aplicado. Check, comprobación de migraciones, ESLint, TypeScript y build en verde. Se comprobaron páginas y límite, catálogo real, mapeo con transacción revertida, vínculos, carga y permisos.
+Notas: las plantillas y archivos de pruebas se conservaron. No se ejecutó la suite completa en esta tarea. La clasificación de cerrados y sin clasificar queda en DA-10.

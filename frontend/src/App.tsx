@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { ApiError, request } from './api/client'
 import type { Session } from './api/types'
 import { Login } from './features/auth/Login'
-import { JobDetail } from './features/jobs/JobDetail'
-import { JobList } from './features/jobs/JobList'
-import { SourceSheets } from './features/source-sheets/SourceSheets'
-import { ChecklistView } from './features/checklists/ChecklistView'
-import { ReviewInbox } from './features/checklists/ReviewInbox'
-import { TemplatePanel } from './features/templates/TemplatePanel'
 import { BrandLogo } from './ui/BrandLogo'
-import { UserPanel } from './features/users/UserPanel'
+
+const JobList = lazy(() => import('./features/jobs/JobList').then(({ JobList }) => ({ default: JobList })))
+const JobDetail = lazy(() => import('./features/jobs/JobDetail').then(({ JobDetail }) => ({ default: JobDetail })))
+const SourceSheets = lazy(() => import('./features/source-sheets/SourceSheets').then(({ SourceSheets }) => ({ default: SourceSheets })))
+const ChecklistView = lazy(() => import('./features/checklists/ChecklistView').then(({ ChecklistView }) => ({ default: ChecklistView })))
+const ReviewInbox = lazy(() => import('./features/checklists/ReviewInbox').then(({ ReviewInbox }) => ({ default: ReviewInbox })))
+const TemplatePanel = lazy(() => import('./features/templates/TemplatePanel').then(({ TemplatePanel }) => ({ default: TemplatePanel })))
+const UserPanel = lazy(() => import('./features/users/UserPanel').then(({ UserPanel }) => ({ default: UserPanel })))
 
 const roleLabels: Record<string, string> = {
   designer: 'Diseñador', reviewer: 'Revisor de QC', admin: 'Administrador', superuser: 'Superadministrador',
@@ -92,12 +93,14 @@ export default function App() {
     </header>
     <main className="workspace">
       {sessionError && <p className="notice error" role="alert">{sessionError}</p>}
+      <Suspense fallback={<p role="status" className="empty">Cargando pantalla…</p>}>
       {isReviewer && reviewRoute ? <ChecklistView key={reviewRoute[1]} id={Number(reviewRoute[1])} review session={session} onExpired={onExpired} /> :
         isReviewer && hash === '#revision' ? <ReviewInbox onExpired={onExpired} /> :
         isReviewer && hash === '#plantillas' ? <TemplatePanel onExpired={onExpired} /> :
         isAdmin && hash === '#usuarios' ? <UserPanel onExpired={onExpired} /> :
         isAdmin && hash === '#hojas' ? <SourceSheets onExpired={onExpired} /> : route ? <JobDetail key={route[0]} path={'/jobs/' + route.slice(1).join('/')} onExpired={onExpired}
         session={session} /> : <JobList canFilter={isAdmin || session.roles.includes('admin')} onExpired={onExpired} />}
+      </Suspense>
     </main>
   </>
 }

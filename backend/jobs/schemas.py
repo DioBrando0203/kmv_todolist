@@ -2,6 +2,8 @@ from datetime import date
 
 from ninja import Schema
 
+from common.pagination import PageMetadata, PageQuery
+
 
 class JobFilters(Schema):
     sheet_id: str | None = None
@@ -40,3 +42,11 @@ class JobOut(Schema):
 class JobListOut(Schema):
     jobs: list[JobOut]
     unavailable_sheets: list[str]
+
+
+class JobPageQuery(JobFilters, PageQuery):
+    pass
+
+
+class JobPageOut(JobListOut, PageMetadata):
+    pass

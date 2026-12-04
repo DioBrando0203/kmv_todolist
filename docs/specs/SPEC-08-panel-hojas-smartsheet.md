@@ -1,6 +1,6 @@
 # SPEC-08 Panel de hojas y responsables de Smartsheet
 
-Estado: confirmación de responsables implementada. Para hojas existentes, el panel reutiliza el mapeo de responsables, detecta nombres pendientes y permite confirmar una cuenta local elegible con alcance por hoja (CA-07). Las hojas habilitadas ya se guardan en `jobs.SourceSheet` y se editan en el admin (ADR-15). La búsqueda y el alta de hojas y la edición de columnas desde React quedan pendientes.
+Estado: confirmación de responsables implementada. Para hojas existentes, el panel reutiliza el mapeo de responsables, detecta nombres pendientes y permite confirmar una cuenta local elegible con alcance por hoja (CA-07). Las hojas habilitadas ya se guardan en `jobs.SourceSheet` y se editan en el admin (ADR-15). Descubrimiento, alta, mapeo, confirmación de responsables y carga de pendientes implementados en React. La clasificación de estados cerrados y sin clasificar depende de DA-10.
 Relacionadas: RQ-16 a RQ-20, PEN-11, PEN-14, PEN-15, DA-08 a DA-10, MD-20, MD-21 y ADR-13.
 
 ## Alcance
@@ -29,6 +29,14 @@ Las cuentas superusuario pueden elegir qué hojas consulta KMV To-Do List, confi
 2. Publicar desde Django las operaciones de descubrimiento, configuración y gestión de correspondencias. Proteger la configuración con el rol superusuario y reutilizar MD-20 para nombres en texto.
 3. Consumir en React el catálogo y la configuración desde `src/features/source-sheets/`. Mantener el listado, su filtro de hojas activas y la consulta de carga en `src/features/jobs/`. Ambas funciones usan el cliente HTTP compartido.
 4. Conectar las hojas activas con el listado de trabajos y verificar alta manual, descubrimiento, reactivación, permisos y carga con datos sintéticos.
+
+## Rutas de configuración
+
+- `GET /api/source-sheets/catalog` busca por nombre en las hojas accesibles y pagina el resultado.
+- `GET /api/source-sheets/catalog/{sheet_id}` devuelve las columnas disponibles y el mapeo almacenado, si existe.
+- `GET /api/source-sheets/overview` devuelve hojas y usuarios. Los vínculos se piden por hoja a `GET /api/source-sheets/{sheet_id}/links/page`.
+- `GET /api/source-sheets/workload` pagina las asignaciones pendientes por persona y hoja y reporta hojas inaccesibles.
+- `PUT /api/source-sheets/catalog/{sheet_id}` valida los IDs contra Smartsheet y guarda la configuración en PostgreSQL. Las tres rutas se reservan a superusuarios.
 
 ## Criterios de aceptación
 

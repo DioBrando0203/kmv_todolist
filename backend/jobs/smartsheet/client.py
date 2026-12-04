@@ -41,6 +41,10 @@ def _get(path: str, params: dict | None = None) -> dict:
     raise SmartsheetError(f"GET {path} failed: {problem}")
 
 
+def list_sheets() -> list[dict]:
+    return _get("/sheets", {"includeAll": "true"})["data"]
+
+
 def get_columns(sheet_id: str) -> list[dict]:
     return _get(f"/sheets/{sheet_id}/columns", {"includeAll": "true"})["data"]
 

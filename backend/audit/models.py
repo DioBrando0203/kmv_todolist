@@ -36,6 +36,7 @@ class Event(models.Model):
 
     class Meta:
         ordering = ["occurred_at", "id"]
+        indexes = [models.Index(fields=["checklist_id", "occurred_at", "id"], name="audit_checklist_time_idx")]
 
     def __str__(self):
         return f"{self.occurred_at:%Y-%m-%d %H:%M} {self.action} {self.entity}#{self.entity_id}"

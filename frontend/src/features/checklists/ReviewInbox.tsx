@@ -1,15 +1,19 @@
-import type { InboxItem } from '../../api/types'
+import { useState } from 'react'
+import type { InboxItem, Page } from '../../api/types'
+import { Pagination } from '../../ui/Pagination'
 import { QueryState } from '../../ui/QueryState'
 import { useQuery } from '../jobs/useQuery'
 
 export function ReviewInbox({ onExpired }: { onExpired: () => void }) {
-  const { result, retry } = useQuery<InboxItem[]>('/review/inbox', onExpired)
-  const rows = result?.data
+  const [page, setPage] = useState(1)
+  const { result, retry } = useQuery<Page<InboxItem>>('/review/inbox/page?page=' + page, onExpired)
+  const data = result?.data
+  const rows = data?.items
   return <section>
     <div className="page-heading"><h1>Revisión de calidad</h1></div>
-    {!rows ? <QueryState error={result?.error} retry={retry} /> :
+    {!rows || !data ? <QueryState error={result?.error} retry={retry} /> :
       <section className="surface results">
-        <div className="results-heading"><h2>Checklists pendientes</h2><span>{rows.length}</span></div>
+        <div className="results-heading"><h2>Checklists pendientes</h2><span>{data.total}</span></div>
         {!rows.length ? <p className="empty">No hay checklists pendientes de revisión.</p> :
           <div className="table-wrap" tabIndex={0} role="region" aria-label="Checklists pendientes">
             <table>
@@ -21,6 +25,7 @@ export function ReviewInbox({ onExpired }: { onExpired: () => void }) {
               </tr>)}</tbody>
             </table>
           </div>}
+        <Pagination data={data} onPage={setPage} />
       </section>}
   </section>
 }

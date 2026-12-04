@@ -38,7 +38,7 @@ La configuración local de Smartsheet está en el backend. Reinicia Django si ca
 ## Recorrido de la primera entrega
 
 1. **Sesión.** Consulta `GET /api/auth/me` al montar la app. Si responde 401, muestra el formulario. Antes de enviar el login, llama a `GET /api/auth/csrf` y envía la cookie `csrftoken` en `X-CSRFToken`. Django la renueva al iniciar sesión. Lee la cookie actual antes de cada envío que la necesite. [SPEC-01](../docs/specs/SPEC-01-usuarios-roles.md) · [CSRF en Django](https://docs.djangoproject.com/en/6.1/howto/csrf/#using-csrf-protection-with-ajax)
-2. **Lista.** Cuando haya sesión, usa `GET /api/jobs`. El personal administrativo y los superusuarios pueden filtrar por proyecto, estado, responsable, hoja e intervalo de fechas. Las demás cuentas ven sus pendientes asignados. Conserva como cadenas los IDs de hoja y fila para evitar perder precisión.
+2. **Lista.** Cuando haya sesión, usa `GET /api/jobs/page`. El personal administrativo y los superusuarios pueden filtrar por proyecto, estado, responsable, hoja e intervalo de fechas. Las demás cuentas ven sus pendientes asignados. Conserva como cadenas los IDs de hoja y fila para evitar perder precisión.
 3. **Detalle.** Al seleccionar un trabajo, usa `GET /api/jobs/{sheet_id}/{row_id}` con los IDs que entregó Django. Muestra los datos de origen y el estado actual del QC según el contrato. `qc` llega como `null` mientras el trabajo no tenga checklist.
 4. **Cierre.** Llama a `POST /api/auth/logout` con CSRF. Al recibir 204, vuelve al formulario de inicio y limpia los datos de trabajos de la sesión anterior.
 
@@ -48,7 +48,7 @@ Desde **Usuarios**, un superusuario puede dar de alta cuentas, ajustar los roles
 
 ## Vincular responsables
 
-Con una cuenta superusuario, abre **Hojas y responsables** y pulsa **Buscar responsables**. Por cada nombre pendiente, selecciona la cuenta local y pulsa **Confirmar**. Usa el admin de Django para configurar hojas nuevas.
+Con una cuenta superusuario, abre **Hojas y responsables** y pulsa **Buscar responsables**. Por cada nombre pendiente, selecciona la cuenta local y pulsa **Confirmar**. Para habilitar una hoja nueva, abre **Buscar y configurar hojas**, selecciónala y guarda el mapeo de columnas. **Carga de proyectos pendientes** resume las asignaciones por hoja y persona.
 
 La [guía de interfaz](../docs/GUIA_FRONTEND.md) define la jerarquía, los estados y la verificación visual de React.
 

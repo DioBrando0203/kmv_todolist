@@ -16,7 +16,7 @@ El panel de superusuarios para agregar hojas y vincular responsables amplía est
 ## Pantallas y estados
 
 - **Inicio de sesión.** Durante la comprobación inicial, muestra un estado de carga. Si `GET /api/auth/me` devuelve 401, solicita usuario y contraseña. Si el login devuelve `INVALID_CREDENTIALS`, conserva el formulario y muestra el error. Si caduca una sesión ya abierta, descarta los datos de la vista y pide volver a entrar.
-- **Lista de trabajos.** Muestra referencia de proyecto, título, hoja, responsables, fecha y estado de origen cuando estén disponibles. Muestra los filtros del contrato sólo a administradores y superusuarios. Las demás cuentas ven sus pendientes asignados. La respuesta trae todos los trabajos visibles, sin paginación. Los filtros de fecha usan `AAAA-MM-DD`; muestran una fecha de calendario, sin convertirla a un instante.
+- **Lista de trabajos.** Muestra referencia de proyecto, título, hoja, responsables, fecha y estado de origen cuando estén disponibles. Muestra los filtros del contrato sólo a administradores y superusuarios. Las demás cuentas ven sus pendientes asignados. React pide una página de trabajos visibles a Django. Los filtros de fecha usan `AAAA-MM-DD`; muestran una fecha de calendario, sin convertirla a un instante.
 - **Detalle del trabajo.** Carga el registro con `sheet_id` y `row_id` del listado. Muestra los datos de Smartsheet y un estado vacío para QC cuando `qc` sea `null`. El 404 se presenta como trabajo no disponible. Los superusuarios pueden reconocer responsables pendientes de vincular. Sus vínculos se gestionan en el admin de Django.
 - **Sin acceso.** Presenta un mensaje claro si Django devuelve 403 en la consulta de trabajos y conserva la sesión. Una cuenta sin rol recibe 403 `NO_ROLE`. El revisor conserva la bandeja de QC y en Proyectos ve sus propias asignaciones, salvo si también es administrador (DA-12).
 - **Origen incompleto o caído.** Si `unavailable_sheets` no está vacío, muestra los resultados recibidos y avisa qué hojas faltan. En el detalle, 503 `SOURCE_UNAVAILABLE` indica que Smartsheet no respondió. Distingue estos casos de una búsqueda válida sin coincidencias.
@@ -25,7 +25,7 @@ El panel de superusuarios para agregar hojas y vincular responsables amplía est
 
 - `GET /api/auth/csrf` devuelve 200 con `csrf_token` y deja la cookie. `POST /api/auth/logout` devuelve 204 con cuerpo vacío; el cliente evita leer JSON en esa respuesta.
 - `POST /api/auth/login` recibe `username` y `password`. Login y `GET /api/auth/me` devuelven `id`, `username`, `full_name` y `roles`. La cookie de sesión la administra el navegador. El cliente HTTP adjunta `X-CSRFToken` a las escrituras y lee el valor de la cookie en cada envío. [SPEC-01](SPEC-01-usuarios-roles.md)
-- `GET /api/jobs` recibe `project`, `sheet_id`, `assignee` (ID de la cuenta local), `date_from`, `date_to` y `status`. La respuesta contiene `jobs` y `unavailable_sheets`, sin paginación. Cada trabajo trae `sheet_id`, `sheet_name`, `row_id`, `project`, `title`, `status`, `job_date`, `assignees` (`name`, `email`, `user_id`) y `qc`.
+- `GET /api/jobs/page` recibe `project`, `sheet_id`, `assignee` (ID de la cuenta local), `date_from`, `date_to` y `status`. La respuesta contiene `jobs`, `unavailable_sheets` y los metadatos de página. Cada trabajo trae `sheet_id`, `sheet_name`, `row_id`, `project`, `title`, `status`, `job_date`, `assignees` (`name`, `email`, `user_id`) y `qc`.
 - `GET /api/jobs/{sheet_id}/{row_id}` usa los dos IDs del listado, conservados como cadenas y codificados para la URL. `qc` es `null` hasta que el trabajo tenga checklist; después trae `job_id`, `checklist_id`, `status` y `progress`. [SPEC-06](SPEC-06-consulta-smartsheet.md)
 - Los errores de la API tienen `code`, `message` y `details`. Usa el código junto con la operación para decidir qué mostrar. Por ejemplo, el 401 del login significa credenciales inválidas, mientras que el 401 de una ruta protegida indica que se perdió la sesión.
 
@@ -41,7 +41,7 @@ El panel de superusuarios para agregar hojas y vincular responsables amplía est
 - CA-01 Una persona sin sesión puede iniciar con una cuenta válida, recargar la página y conservar la sesión. Después de cerrar sesión vuelve al formulario y el listado anterior se descarta.
 - CA-02 El login funciona antes de tener sesión y el logout usa el CSRF renovado después del login. Una respuesta 204 se procesa con éxito.
 - CA-03 Un diseñador ve sólo los trabajos que devuelve Django para su cuenta. Abrir directamente un ID ajeno muestra trabajo no disponible y un usuario con 403 ve un mensaje de acceso.
-- CA-04 Filtrar consulta Django y paginar localmente actualiza el listado autorizado y conserva los valores de filtro al avanzar de página. Cambiar un filtro reinicia el desplazamiento.
+- CA-04 Filtrar y paginar consulta Django y actualiza el listado autorizado y conserva los valores de filtro al avanzar de página. Cambiar un filtro reinicia el desplazamiento.
 - CA-05 Se distinguen una lista vacía, una respuesta parcial y una fuente no disponible. Una respuesta anterior que llega tarde no sustituye los filtros o el detalle actuales.
 - CA-06 Abrir un trabajo muestra su fila y el estado vacío del QC si llega `qc: null`. El formulario y la navegación principal funcionan con teclado. Lint y build pasan.
 

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import type { JobFilters, JobList as JobListResponse } from '../../api/types'
+import type { JobFilters, JobList as JobListResponse, PageMetadata } from '../../api/types'
+import { Pagination } from '../../ui/Pagination'
 import { QueryState } from '../../ui/QueryState'
 import { jobDate } from './format'
 import { useQuery } from './useQuery'
@@ -16,13 +17,15 @@ const pageSize = 20
 
 export function JobList({ canFilter, onExpired }: { canFilter: boolean; onExpired: () => void }) {
   const [filters, setFilters] = useState('')
-  const [page, setPage] = useState(0)
+  const [page, setPage] = useState(1)
   const [formVersion, setFormVersion] = useState(0)
   const [dateError, setDateError] = useState(false)
-  const { result, retry } = useQuery<JobListResponse>('/jobs' + (canFilter && filters ? '?' + filters : ''), onExpired)
-  const jobs = result?.data?.jobs
-  const pageCount = Math.max(1, Math.ceil((jobs?.length ?? 0) / pageSize))
-  const currentPage = Math.min(page, pageCount - 1)
+  const params = new URLSearchParams(canFilter ? filters : '')
+  params.set('page', String(page))
+  params.set('page_size', String(pageSize))
+  const { result, retry } = useQuery<JobListResponse & PageMetadata>('/jobs/page?' + params, onExpired)
+  const data = result?.data
+  const jobs = data?.jobs
   const unavailable = result?.data?.unavailable_sheets ?? []
 
   function apply(event: FormEvent<HTMLFormElement>) {
@@ -38,12 +41,12 @@ export function JobList({ canFilter, onExpired }: { canFilter: boolean; onExpire
     setDateError(Boolean(from && to && from > to))
     if (from && to && from > to) return
     setFilters(params.toString())
-    setPage(0)
+    setPage(1)
   }
 
   function clear() {
     setFilters('')
-    setPage(0)
+    setPage(1)
     setDateError(false)
     setFormVersion((value) => value + 1)
   }
@@ -71,14 +74,14 @@ export function JobList({ canFilter, onExpired }: { canFilter: boolean; onExpire
           Smartsheet no respondió para {unavailable.join(', ')}. <button onClick={retry}>Actualizar</button>
         </div>
       )}
-      {!jobs ? <QueryState error={result?.error} retry={retry} /> : (
+      {!jobs || !data ? <QueryState error={result?.error} retry={retry} /> : (
         <section className="surface results" aria-label="Resultados">
-          <div className="results-heading"><h2>Resultados</h2><span role="status">{jobs.length} {jobs.length === 1 ? 'trabajo' : 'trabajos'}</span></div>
+          <div className="results-heading"><h2>Resultados</h2><span role="status">{data.total} {data.total === 1 ? 'trabajo' : 'trabajos'}</span></div>
           {jobs.length ? <>
             <div className="table-wrap" role="region" aria-label="Tabla de trabajos" tabIndex={0}>
               <table>
                 <thead><tr><th scope="col">Proyecto / trabajo</th><th scope="col">Hoja</th><th scope="col">Responsables</th><th scope="col">Fecha</th><th scope="col">Estado</th></tr></thead>
-                <tbody>{jobs.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map((job) => {
+                <tbody>{jobs.map((job) => {
                   const key = [job.sheet_id, job.row_id].map(encodeURIComponent).join('/')
                   return <tr key={key}>
                     <td><a href={'#trabajos/' + key}>{job.title || 'Trabajo sin título'}</a><small>{job.project}</small></td>
@@ -90,11 +93,7 @@ export function JobList({ canFilter, onExpired }: { canFilter: boolean; onExpire
                 })}</tbody>
               </table>
             </div>
-            {jobs.length > pageSize && <nav className="pagination" aria-label="Páginas de resultados">
-              <button disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Anterior</button>
-              <span>Página {currentPage + 1} de {pageCount}</span>
-              <button disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>Siguiente</button>
-            </nav>}
+            <Pagination data={data} onPage={setPage} />
           </> : <p className="empty">{unavailable.length ? 'Las hojas consultadas no devolvieron trabajos.' : canFilter ? 'No hay trabajos que coincidan con la consulta.' : 'No tienes proyectos pendientes.'}</p>}
         </section>
       )}

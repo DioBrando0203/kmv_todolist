@@ -44,6 +44,7 @@ class AssigneeLink(models.Model):
 
     class Meta:
         ordering = ["name"]
+        indexes = [models.Index(fields=["sheet_id", "name"], name="assignee_sheet_name_idx")]
         constraints = [
             models.UniqueConstraint(fields=["name", "sheet_id", "column_id"], name="unique_assignee_name_scope")
         ]

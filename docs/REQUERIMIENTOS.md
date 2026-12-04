@@ -74,7 +74,7 @@ Prioridad: alta. Estado: backend terminado con la estructura del libro (capítul
 
 ### PEN-15 Panel de hojas y responsables
 
-Prioridad: alta. Estado: parcial. React muestra las hojas guardadas y permite detectar y confirmar responsables sin volver a cargar columnas. Quedan la búsqueda de hojas accesibles y el alta y mapeo desde React. Conectar la carga por persona y hoja con la consulta de PEN-14. Depende de la sesión y la base de React de PEN-11. [SPEC-08](specs/SPEC-08-panel-hojas-smartsheet.md)
+Prioridad: alta. Estado: parcial. React permite descubrir, habilitar y mapear hojas, listar vínculos paginados y consultar pendientes por persona y hoja. Sigue abierta la clasificación de trabajos cerrados y sin clasificar (DA-10). Depende de la sesión y la base de React de PEN-11. [SPEC-08](specs/SPEC-08-panel-hojas-smartsheet.md)
 
 ### PEN-05 Plantillas versionadas
 
@@ -106,7 +106,7 @@ Prioridad: alta antes del uso real. Estado: sin empezar. Guía: capítulos 01 (u
 
 ### PEN-11 Frontend
 
-Prioridad: media. Estado: primera entrega implementada con identidad visual de KMV. La jerarquía se documenta en [GUIA_FRONTEND.md](GUIA_FRONTEND.md) y el recorrido de verificación en [PLAN_PRUEBAS_FRONTEND.md](PLAN_PRUEBAS_FRONTEND.md). React ofrece sesión, lista de pendientes propios y detalle. Los filtros se muestran a administradores y superusuarios (PEN-04, PEN-14). Falta validar el recorrido con una cuenta y una hoja del equipo. DA-01 y DA-02 siguen abiertas. El panel de hojas se trabaja en PEN-15. La edición del checklist y la bandeja corresponden a PEN-06 y PEN-07. [SPEC-07](specs/SPEC-07-frontend-consulta.md)
+Prioridad: media. Estado: primera entrega implementada con identidad visual de KMV. La jerarquía se documenta en [GUIA_FRONTEND.md](GUIA_FRONTEND.md) y el recorrido de verificación en [PLAN_PRUEBAS_FRONTEND.md](PLAN_PRUEBAS_FRONTEND.md). React ofrece sesión, pendientes paginados desde la API y detalle. Las pantallas secundarias y las listas de responsables se cargan al abrirlas. Los filtros se muestran a administradores y superusuarios (PEN-04, PEN-14). Falta validar el recorrido con una cuenta y una hoja del equipo. DA-01 y DA-02 siguen abiertas. El panel de hojas se trabaja en PEN-15. La edición del checklist y la bandeja corresponden a PEN-06 y PEN-07. [SPEC-07](specs/SPEC-07-frontend-consulta.md)
 
 ### PEN-12 Despliegue en la red de la oficina
 

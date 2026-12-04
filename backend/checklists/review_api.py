@@ -1,4 +1,6 @@
-from ninja import Router
+from ninja import Query, Router
+
+from common.pagination import PageMetadata, PageQuery, page_of
 
 from . import review
 from .schemas import ChecklistOut, InboxItemOut, ProposalOut, ReviewIn, ReviewOut
@@ -23,6 +25,15 @@ def review_checklist(request, checklist_id: int, payload: ReviewIn):
 @inbox_router.get("/inbox", response=list[InboxItemOut])
 def review_inbox(request):
     return review.inbox(request.user)
+
+
+class InboxPageOut(PageMetadata):
+    items: list[InboxItemOut]
+
+
+@inbox_router.get("/inbox/page", response=InboxPageOut)
+def review_inbox_page(request, query: Query[PageQuery]):
+    return page_of(review.inbox(request.user), query)
 
 
 @proposals_router.get("", response=list[ProposalOut])

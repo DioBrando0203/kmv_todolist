@@ -36,6 +36,11 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 
 La lista y el detalle sólo exponen filas cuyo estado de origen es `2. Design Process`, independientemente del rol. La comparación ignora mayúsculas y espacios exteriores. Los administradores (staff y superusuarios de Django) pueden consultar todas las filas habilitadas en ese estado. Las demás cuentas sólo pueden consultar sus propias asignaciones.
 
+## Paginación de proyectos
+
+- React usa `GET /api/jobs/page?page=1&page_size=20`. Los permisos y filtros se aplican antes de paginar. Los metadatos locales de QC se consultan para la página devuelta.
+- La respuesta agrega `page`, `page_size`, `total` y `total_pages` al contrato del listado. El tamaño máximo es 100. El listado original conserva su contrato.
+
 ## Criterios de aceptación
 
 - CA-01 Las dos cuentas superusuario pueden filtrar los trabajos por hoja, proyecto, responsable, intervalo de fechas y estado. El detalle muestra la hoja de origen.

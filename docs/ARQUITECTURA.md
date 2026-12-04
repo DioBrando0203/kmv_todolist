@@ -49,6 +49,13 @@ kmv_todolist/
 
 Ver [diagrama de React](DIAGRAMAS.md#arquitectura-y-flujo-de-react) y [plan de pruebas](PLAN_PRUEBAS_FRONTEND.md).
 
+## Consultas y carga
+
+- React carga las pantallas de ruta bajo demanda. Proyectos, bandeja, historial y vínculos usan páginas de tamaño limitado.
+- Django conserva las rutas de listado anteriores, calcula permisos antes de paginar y recupera el resumen local de QC sólo para la página devuelta. La consulta externa sigue usando la caché corta por hoja.
+- PostgreSQL tiene índices compuestos para historial por checklist y fecha, bandeja por estado y fecha de envío, y responsables por hoja y nombre.
+- El catálogo y los metadatos de columnas se consultan mediante GET y se cachean brevemente. La configuración de hojas se guarda en PostgreSQL.
+
 ## API
 
 Prefijo `/api/`. Contrato propuesto; cada spec define el suyo y lo confirma al implementarse.

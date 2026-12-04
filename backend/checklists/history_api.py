@@ -1,6 +1,7 @@
-from ninja import Router
+from ninja import Query, Router
 
 from audit.services import checklist_events
+from common.pagination import PageMetadata, PageQuery, page_of
 
 from . import review_aids
 from .permissions import visible_checklist
@@ -13,6 +14,16 @@ router = Router(tags=["history"])
 def checklist_history(request, checklist_id: int):
     visible_checklist(request.user, checklist_id)
     return checklist_events(checklist_id)
+
+
+class HistoryPageOut(PageMetadata):
+    items: list[EventOut]
+
+
+@router.get("/{checklist_id}/history/page", response=HistoryPageOut)
+def checklist_history_page(request, checklist_id: int, query: Query[PageQuery]):
+    visible_checklist(request.user, checklist_id)
+    return page_of(checklist_events(checklist_id).order_by("-occurred_at", "-id"), query)
 
 
 @router.get("/{checklist_id}/signals", response=SignalsOut)

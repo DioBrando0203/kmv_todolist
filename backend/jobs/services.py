@@ -6,6 +6,7 @@ from django.core.cache import cache
 
 from accounts.roles import can_manage_project_view
 from common.errors import ApiError
+from common.pagination import page_of
 
 from .assignees import AssigneeResolver, normalize_name
 from .models import AssigneeLink, SourceSheet
@@ -94,10 +95,10 @@ def _attach_qc(jobs: list[JobRow]) -> None:
         job.qc = summaries.get((job.sheet_id, job.row_id))
 
 
-def list_jobs(user, filters) -> dict:
+def list_jobs(user, filters, page_query=None, *, include_qc=True) -> dict:
     sees_all = can_see_all_jobs(user)
     resolver = AssigneeResolver()
-    sheets = SourceSheet.objects.filter(is_enabled=True)
+    sheets = SourceSheet.objects.filter(is_enabled=True).order_by("name", "sheet_id")
     if filters.sheet_id:
         sheets = sheets.filter(sheet_id=filters.sheet_id)
     jobs, unavailable = [], []
@@ -111,8 +112,13 @@ def list_jobs(user, filters) -> dict:
             job = to_job_row(sheet, row, resolver)
             if (sees_all or user.id in job.user_ids) and _matches(job, filters):
                 jobs.append(job)
-    _attach_qc(jobs)
-    return {"jobs": jobs, "unavailable_sheets": unavailable}
+    metadata = {}
+    if page_query is not None:
+        metadata = page_of(jobs, page_query)
+        jobs = metadata.pop("items")
+    if include_qc and jobs:
+        _attach_qc(jobs)
+    return {"jobs": jobs, "unavailable_sheets": unavailable, **metadata}
 
 
 def get_job(user, sheet_id: str, row_id: str) -> JobRow:

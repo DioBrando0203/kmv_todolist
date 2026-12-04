@@ -51,7 +51,7 @@ def inbox(user):
         Checklist.objects.filter(status=Checklist.Status.SUBMITTED)
         .exclude(owner=user)
         .select_related("job", "owner")
-        .order_by("submitted_at")
+        .order_by("submitted_at", "id")
     )
 
 
