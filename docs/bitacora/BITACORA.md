@@ -177,3 +177,10 @@ Notas: la validación operativa necesita al menos una cuenta con rol Reviewer y 
 Estado: terminada
 Cambios: React reserva los filtros de Proyectos a administradores y superusuarios. Django limita la consulta de las demás cuentas a sus asignaciones pendientes. La bandeja de QC conserva sus permisos (PEN-11, PEN-14, DA-12).
 Evidencia: 78 pruebas de Django aprobadas, check y comprobación de migraciones en verde. ESLint, TypeScript y Vite pasaron mediante sus ejecutables locales.
+
+## 2026-12-04 10:35 -05:00 Segunda cuenta administrativa de QC
+
+Estado: parcial
+Cambios: alta local de la segunda cuenta superusuario con el grupo Reviewer (PEN-01).
+Evidencia: sesión de prueba en una transacción revertida. Usuarios, bandeja de revisión y listado de plantillas respondieron 200.
+Notas: queda establecer una contraseña en Django Admin y verificar el inicio de sesión interactivo.
