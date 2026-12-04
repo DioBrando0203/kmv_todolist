@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError, request } from '../../api/client'
 import type { Session } from '../../api/types'
+import { BrandLogo } from '../../ui/BrandLogo'
 
 export function Login({ onLogin, expired }: { onLogin: (session: Session) => void; expired: boolean }) {
   const [error, setError] = useState('')
@@ -34,8 +35,7 @@ export function Login({ onLogin, expired }: { onLogin: (session: Session) => voi
   return (
     <main className="login-layout">
       <section className="login-intro">
-        <span className="brand-mark">K</span>
-        <p className="eyebrow">KMV · CONTROL DE CALIDAD</p>
+        <BrandLogo />
         <h1>Control de calidad de diseño</h1>
         <p>Consulta tus Projectos de Smartsheet y el avance de sus checklists.</p>
       </section>

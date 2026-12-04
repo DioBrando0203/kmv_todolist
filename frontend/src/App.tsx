@@ -8,6 +8,7 @@ import { SourceSheets } from './features/source-sheets/SourceSheets'
 import { ChecklistView } from './features/checklists/ChecklistView'
 import { ReviewInbox } from './features/checklists/ReviewInbox'
 import { TemplatePanel } from './features/templates/TemplatePanel'
+import { BrandLogo } from './ui/BrandLogo'
 import { UserPanel } from './features/users/UserPanel'
 
 const roleLabels: Record<string, string> = {
@@ -78,7 +79,7 @@ export default function App() {
   return <>
     <header className="topbar">
       <div className="topbar-inner">
-        <a className="brand" href="#"><span className="brand-mark">K</span><span>KMV To-Do List</span></a>
+        <a className="brand" href="#"><BrandLogo decorative /><span>KMV To-Do List</span></a>
         <div className="account">
           {isReviewer && <nav className="account" aria-label="Calidad"><a href="#revision">Revisión QC</a><a href="#plantillas">Plantillas</a></nav>}
           {isAdmin && <nav className="account" aria-label="Administración">

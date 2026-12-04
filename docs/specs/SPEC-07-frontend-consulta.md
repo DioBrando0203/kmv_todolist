@@ -9,6 +9,10 @@ Una persona entra con su cuenta local, consulta los trabajos que su rol permite,
 
 El panel de superusuarios para agregar hojas y vincular responsables amplía este recorrido en [SPEC-08](SPEC-08-panel-hojas-smartsheet.md).
 
+## Identidad visual
+
+- El inicio de sesión y el encabezado muestran el logo KMV. La interfaz usa superficies blancas, acentos naranjas y texto oscuro para mantener la legibilidad.
+
 ## Pantallas y estados
 
 - **Inicio de sesión.** Durante la comprobación inicial, muestra un estado de carga. Si `GET /api/auth/me` devuelve 401, solicita usuario y contraseña. Si el login devuelve `INVALID_CREDENTIALS`, conserva el formulario y muestra el error. Si caduca una sesión ya abierta, descarta los datos de la vista y pide volver a entrar.

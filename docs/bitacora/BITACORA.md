@@ -203,3 +203,9 @@ Notas: queda la plantilla operativa del equipo.
 Estado: terminada
 Cambios: migración de datos para publicar la plantilla de prueba en instalaciones nuevas y conservar la ya existente (PEN-03, SPEC-02). Las pruebas de importación y copia limitan sus comprobaciones a la plantilla que crean.
 Evidencia: migración aplicada en PostgreSQL, versión preexistente conservada, check y comprobación de migraciones sin cambios. Pasaron 79 pruebas, incluida la verificación de la plantilla en la base de pruebas recién migrada.
+
+## 2026-12-04 12:45 -05:00 Identidad visual de KMV en React
+
+Estado: terminada
+Cambios: logo de KMV en inicio de sesión y encabezado, con paleta blanca y naranja (PEN-11, SPEC-07).
+Evidencia: ESLint, TypeScript y Vite pasaron. Se comprobó visualmente el inicio de sesión en Edge.
