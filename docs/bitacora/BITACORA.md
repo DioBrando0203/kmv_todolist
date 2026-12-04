@@ -190,3 +190,10 @@ Notas: queda establecer una contraseña en Django Admin y verificar el inicio de
 Estado: terminada
 Cambios: se estableció la contraseña local de la segunda cuenta y Django guardó su hash en PostgreSQL (PEN-01).
 Evidencia: login por API con CSRF devolvió 200 y los roles Reviewer y superusuario.
+
+## 2026-12-04 11:02 -05:00 Plantilla de prueba de QC
+
+Estado: parcial
+Cambios: plantilla local de prueba con verificación de cotas y captura del plano (PEN-03, SPEC-02).
+Evidencia: versión 1 publicada; dos tareas obligatorias y evidencia exigida en la segunda.
+Notas: queda la plantilla operativa del equipo.
