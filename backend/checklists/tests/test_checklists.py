@@ -114,7 +114,40 @@ class ChecklistApiTests(ChecklistTestMixin, TestCase):
         self.assertEqual(evidence.status_code, 201)
         download = self.client.get(f"/api/checklists/{checklist_id}/evidence/{evidence.json()['id']}/file")
         self.assertEqual(b"".join(download.streaming_content), b"synthetic")
-        download.close()
+
+    def test_trial_template_workflow_reaches_review_inbox(self):  # CA-10
+        self.client.force_login(self.designer)
+        template = next(
+            row for row in self.client.get("/api/templates").json()
+            if row["name"] == "Prueba QC - Cotas y captura"
+        )
+        created = self.client.post(
+            "/api/checklists", {"sheet_id": SHEET_ID, "row_id": "1", "template_id": template["id"]},
+            content_type="application/json",
+        )
+        self.assertEqual(created.status_code, 201)
+        checklist = created.json()
+        path = f"/api/checklists/{checklist['id']}"
+        check, capture = checklist["items"]
+        check_path = f"{path}/items/{check['id']}"
+        capture_path = f"{path}/items/{capture['id']}"
+        done = {"status": "done"}
+        self.assertEqual(self.client.patch(check_path, done, content_type="application/json").status_code, 200)
+        blocked = self.client.patch(capture_path, done, content_type="application/json")
+        self.assertEqual(blocked.json()["code"], "EVIDENCE_REQUIRED")
+        upload = SimpleUploadedFile("capture.png", b"synthetic", content_type="image/png")
+        self.assertEqual(
+            self.client.post(capture_path + "/evidence", {"kind": "file", "file": upload}).status_code, 201
+        )
+        self.assertEqual(self.client.patch(capture_path, done, content_type="application/json").status_code, 200)
+        submitted = self.client.post(path + "/submit")
+        self.assertEqual(submitted.status_code, 200)
+        self.assertEqual((submitted.json()["status"], submitted.json()["progress"]), ("submitted", 100))
+
+        self.client.force_login(self.reviewer)
+        inbox = self.client.get("/api/review/inbox")
+        self.assertEqual(inbox.status_code, 200)
+        self.assertIn(checklist["id"], [row["id"] for row in inbox.json()])
 
     def test_job_listing_shows_qc_state(self):  # SPEC-06 CA-05
         checklist = self.start()

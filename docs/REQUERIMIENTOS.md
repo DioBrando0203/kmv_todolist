@@ -82,7 +82,7 @@ Prioridad: alta. Estado: código del capítulo 06 del libro aplicado (modelos, a
 
 ### PEN-06 Checklist por trabajo
 
-Prioridad: alta. Estado: backend implementado. La API inicia un checklist por fila, registra ítems y evidencia y devuelve el avance con los trabajos. React muestra la plantilla publicada en el detalle y permite iniciar, marcar tareas con casillas, adjuntar archivos directamente desde las tareas pertinentes y enviar el checklist. Falta validar con la plantilla real (PEN-03).
+Prioridad: alta. Estado: backend implementado. La API inicia un checklist por fila, registra ítems y evidencia y devuelve el avance con los trabajos. React muestra la plantilla publicada en el detalle y permite iniciar, marcar tareas con casillas, adjuntar archivos directamente desde las tareas pertinentes y enviar el checklist. El flujo de la plantilla de prueba está cubierto por una prueba de API. Falta validarlo en el navegador con la plantilla real (PEN-03).
 
 ### PEN-07 Revisión de QC
 

@@ -227,3 +227,10 @@ Evidencia: ESLint, TypeScript y compilación de Vite aprobados. Pendiente valida
 Estado: terminada
 Cambios: carga directa de archivos desde las tareas de archivo y acciones ocasionales bajo Opciones (PEN-06, SPEC-03).
 Evidencia: ESLint, TypeScript y compilación de Vite aprobados. Queda la verificación visual con un checklist real.
+
+## 2026-12-04 16:30 -05:00 Recorrido del diseñador hasta revisión
+
+Estado: terminada
+Cambios: guía del diseñador y prueba de integración de la plantilla de prueba desde su selección hasta la bandeja de revisión (PEN-06, SPEC-03 CA-10).
+Evidencia: la API exigió la captura, aceptó el archivo, guardó ambas tareas al 100 % y mostró el checklist enviado al revisor. Pasaron check, comprobación de migraciones y 80 pruebas.
+Notas: se retiró un cierre redundante de la respuesta de descarga en una prueba anterior. Queda la comprobación visual del recorrido con el equipo.

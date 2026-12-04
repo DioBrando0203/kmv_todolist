@@ -38,6 +38,8 @@ Desde un trabajo asignado, el diseñador ve las tareas de la plantilla publicada
 - CA-08 Los archivos se entregan como adjuntos desde un endpoint autenticado. El límite inicial es 20 MiB por archivo (DA-05).
 - CA-09 Retirar la última evidencia vigente de un ítem completado que la exige falla con `EVIDENCE_REQUIRED`. El diseñador puede volver el ítem a pendiente primero.
 
+- CA-10 Un diseñador puede iniciar un checklist desde la plantilla de prueba, adjuntar una captura, completar las dos tareas y enviarlo. El revisor ve el envío en su bandeja.
+
 ## Preguntas abiertas
 
 - DA-05 Tipos y tamaño de archivos de evidencia, y carpeta donde se guardan.
