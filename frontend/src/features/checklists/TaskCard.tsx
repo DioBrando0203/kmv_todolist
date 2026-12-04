@@ -3,8 +3,6 @@ import type { ChecklistItem } from '../../api/types'
 import { EvidenceList } from './EvidenceList'
 import { useChecklistAction } from './useChecklistAction'
 
-const labels = { pending: 'Pendiente', done: 'Completada', not_applicable: 'No aplica' }
-
 export function TaskCard({ item, path, editable, canVerify, onExpired, onSaved }: {
   item: ChecklistItem
   path: string
@@ -17,6 +15,8 @@ export function TaskCard({ item, path, editable, canVerify, onExpired, onSaved }
   const action = useChecklistAction(onExpired, onSaved)
   const itemPath = path + '/items/' + item.id
   const done = item.status === 'done'
+  const metadata = [item.status === 'not_applicable' && 'No aplica', item.required && 'Obligatoria',
+    item.evidence_required && 'Requiere evidencia', item.origin === 'added' && 'Tarea agregada'].filter(Boolean)
   const hasValue = ['number', 'text', 'link'].includes(item.kind)
 
   function mark(status: ChecklistItem['status'], fields: { value?: unknown; na_reason?: string } = {}) {
@@ -43,17 +43,16 @@ export function TaskCard({ item, path, editable, canVerify, onExpired, onSaved }
     }
   }
 
-  return <li className="qc-task checklist-task" id={'qc-task-' + item.id} tabIndex={-1}>
+  return <li className="qc-task checklist-task" data-status={item.status} id={'qc-task-' + item.id} tabIndex={-1}>
     <label className="checklist-row">
       <input type="checkbox" checked={done} disabled={!editable || action.pending}
-        onChange={toggle} aria-describedby={'qc-task-meta-' + item.id} />
+        onChange={toggle} aria-describedby={metadata.length ? 'qc-task-meta-' + item.id : undefined} />
       <span className="checklist-task-title">{item.text}</span>
     </label>
     <div className="checklist-task-content">
-      <p id={'qc-task-meta-' + item.id} className="checklist-task-meta muted">
-        {[labels[item.status], item.required && 'Obligatoria', item.evidence_required && 'Requiere evidencia',
-          item.origin === 'added' && 'Tarea agregada'].filter(Boolean).join(' · ')}
-      </p>
+      {metadata.length > 0 && <p id={'qc-task-meta-' + item.id} className="checklist-task-meta muted">
+        {metadata.join(' · ')}
+      </p>}
       {item.help_text && <p className="muted">{item.help_text}</p>}
       {item.na_reason && <p>Motivo: {item.na_reason}</p>}
       {(typeof item.value === 'string' || typeof item.value === 'number') && <p>Valor: {item.value}</p>}

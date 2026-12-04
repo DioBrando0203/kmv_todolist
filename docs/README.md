@@ -11,7 +11,7 @@ Docs escritos para IA y personas: listas e IDs citables, sin tablas ni separador
 3. `REQUERIMIENTOS.md`: qué debe hacer el sistema y pendientes.
 4. `ARQUITECTURA.md` y `MODELO_DATOS.md`: dónde va cada cosa y cómo se guardan los datos.
 5. La spec afectada en `specs/`.
-6. `reglas/REGLAS.md` antes de escribir código.
+6. `reglas/REGLAS.md` antes de escribir código. Para pantallas, lee también [GUIA_FRONTEND.md](GUIA_FRONTEND.md).
 7. `bloqueos/BLOQUEOS.md` antes de diagnosticar un fallo.
 
 ## Mapa

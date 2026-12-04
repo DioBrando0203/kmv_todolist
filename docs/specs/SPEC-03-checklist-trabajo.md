@@ -25,6 +25,8 @@ Desde un trabajo asignado, el diseñador ve las tareas de la plantilla publicada
 
 - Las tareas se presentan como casillas por sección. Una tarea simple se marca directamente. Cuando exige un valor, la pantalla pide el dato antes de completarla. El motivo de «No aplica» y la evidencia se registran desde la misma fila. Las tareas agregadas se distinguen de las de plantilla. En tareas de archivo, el diseñador puede adjuntar un archivo directamente desde la fila. Las acciones ocasionales se agrupan bajo «Opciones».
 
+La vista del diseñador prioriza el avance y las tareas. Los datos de Smartsheet quedan en una columna lateral en escritorio y después de las tareas en móvil. Ver [guía de interfaz](../GUIA_FRONTEND.md).
+
 ## Criterios de aceptación
 
 - CA-01 Marcar `not_applicable` sin `na_reason` falla con `NA_REASON_REQUIRED`.

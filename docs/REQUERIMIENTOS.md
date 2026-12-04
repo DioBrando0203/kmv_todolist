@@ -106,7 +106,7 @@ Prioridad: alta antes del uso real. Estado: sin empezar. Guía: capítulos 01 (u
 
 ### PEN-11 Frontend
 
-Prioridad: media. Estado: primera entrega implementada con identidad visual de KMV. React ofrece sesión, lista de pendientes propios y detalle. Los filtros se muestran a administradores y superusuarios (PEN-04, PEN-14). Falta validar el recorrido con una cuenta y una hoja del equipo. DA-01 y DA-02 siguen abiertas. El panel de hojas se trabaja en PEN-15. La edición del checklist y la bandeja corresponden a PEN-06 y PEN-07. [SPEC-07](specs/SPEC-07-frontend-consulta.md)
+Prioridad: media. Estado: primera entrega implementada con identidad visual de KMV. La jerarquía y verificación de pantallas se documentan en [GUIA_FRONTEND.md](GUIA_FRONTEND.md). React ofrece sesión, lista de pendientes propios y detalle. Los filtros se muestran a administradores y superusuarios (PEN-04, PEN-14). Falta validar el recorrido con una cuenta y una hoja del equipo. DA-01 y DA-02 siguen abiertas. El panel de hojas se trabaja en PEN-15. La edición del checklist y la bandeja corresponden a PEN-06 y PEN-07. [SPEC-07](specs/SPEC-07-frontend-consulta.md)
 
 ### PEN-12 Despliegue en la red de la oficina
 

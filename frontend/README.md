@@ -50,6 +50,8 @@ Desde **Usuarios**, un superusuario puede dar de alta cuentas, ajustar los roles
 
 Con una cuenta superusuario, abre **Hojas y responsables** y pulsa **Buscar responsables**. Por cada nombre pendiente, selecciona la cuenta local y pulsa **Confirmar**. Usa el admin de Django para configurar hojas nuevas.
 
+La [guía de interfaz](../docs/GUIA_FRONTEND.md) define la jerarquía, los estados y la verificación visual de React.
+
 ## Flujo de control de calidad
 
 ### Diseñador

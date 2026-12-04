@@ -22,8 +22,16 @@ export function JobDetail({ path, session, onExpired }: Props) {
       {job ? <>
         <p className="eyebrow">{job.project || 'TRABAJO'}</p>
         <h1>{job.title || 'Trabajo sin título'}</h1>
-        <div className="detail-grid">
-          <section className="surface detail-card">
+        <div className="job-checklist-layout">
+          <div className="job-checklist-main">
+            {job.qc?.checklist_id ? <ChecklistView id={job.qc.checklist_id} session={session} onExpired={onExpired} /> :
+              <section className="surface detail-card">
+                <h2>Checklist de calidad</h2>
+                {canStart ? <StartChecklist job={job} onExpired={onExpired} onStarted={retry} /> :
+                  <p className="muted">Este proyecto todavía no tiene checklist.</p>}
+              </section>}
+          </div>
+          <aside className="surface detail-card">
             <h2>Datos del trabajo</h2>
             <dl>
               <dt>Hoja</dt><dd>{job.sheet_name}</dd>
@@ -36,14 +44,8 @@ export function JobDetail({ path, session, onExpired }: Props) {
                 </li>
               ))}</ul> : '—'}</dd>
             </dl>
-          </section>
-          {!job.qc?.checklist_id && <section className="surface detail-card">
-            <h2>Checklist de calidad</h2>
-            {canStart ? <StartChecklist job={job} onExpired={onExpired} onStarted={retry} /> :
-              <p className="muted">Este proyecto todavía no tiene checklist.</p>}
-          </section>}
+          </aside>
         </div>
-        {job.qc?.checklist_id && <ChecklistView id={job.qc.checklist_id} session={session} onExpired={onExpired} />}
       </> : <QueryState error={result?.error} retry={retry} />}
     </section>
   )

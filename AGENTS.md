@@ -8,7 +8,7 @@ Estado 2026-12-03: el backend sigue el libro hasta el capítulo 11, con sesión,
 
 Si el usuario pregunta qué sigue o qué falta: leer `docs/REQUERIMIENTOS.md`, sección "Pendientes" (PEN-xx), y responder con esa lista en orden de prioridad, con su estado y qué haría falta. No inventar pendientes fuera de esa lista; si aparece uno nuevo, agregarlo allí con su ID antes de trabajarlo. Al terminar uno, actualizar su estado y la bitácora.
 
-Antes de modificar, leer este archivo y `docs/README.md` (orden de lectura). Metodología SDD: spec, plan, código, prueba, registro.
+Antes de modificar, leer este archivo y `docs/README.md` (orden de lectura). Metodología SDD: spec, plan, código, prueba, registro. Para cambios de React, lee también `docs/GUIA_FRONTEND.md`.
 
 ## Requisitos permanentes
 

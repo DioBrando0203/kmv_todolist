@@ -234,3 +234,9 @@ Estado: terminada
 Cambios: guía del diseñador y prueba de integración de la plantilla de prueba desde su selección hasta la bandeja de revisión (PEN-06, SPEC-03 CA-10).
 Evidencia: la API exigió la captura, aceptó el archivo, guardó ambas tareas al 100 % y mostró el checklist enviado al revisor. Pasaron check, comprobación de migraciones y 80 pruebas.
 Notas: se retiró un cierre redundante de la respuesta de descarga en una prueba anterior. Queda la comprobación visual del recorrido con el equipo.
+
+## 2026-12-04 16:43 -05:00 Guía de frontend y jerarquía del checklist
+
+Estado: terminada
+Cambios: guía de interfaz enlazada en el índice, el README de React y AGENTS.md. El detalle del proyecto prioriza avance y tareas, con los datos de origen a un lado en escritorio y al final en móvil (PEN-06, PEN-11).
+Evidencia: ESLint, TypeScript y Vite en verde. Edge verificó el marcado y la distribución a 1200 y 500 píxeles con una API simulada y datos sintéticos. Queda la prueba visual con las cuentas del equipo.
