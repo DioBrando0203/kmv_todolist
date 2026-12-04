@@ -209,3 +209,9 @@ Evidencia: migración aplicada en PostgreSQL, versión preexistente conservada, 
 Estado: terminada
 Cambios: logo de KMV en inicio de sesión y encabezado, con paleta blanca y naranja (PEN-11, SPEC-07).
 Evidencia: ESLint, TypeScript y Vite pasaron. Se comprobó visualmente el inicio de sesión en Edge.
+
+## 2026-12-04 12:54 -05:00 Vista previa de la plantilla en proyectos
+
+Estado: terminada
+Cambios: el diseñador ve las tareas y sus requisitos antes de iniciar el checklist. Una sola plantilla publicada se selecciona automáticamente (PEN-06, SPEC-03).
+Evidencia: lint, TypeScript y compilación de Vite aprobados. La API devolvió la plantilla publicada y sus dos tareas para una cuenta de diseño. Se confirmaron proyectos elegibles para otra cuenta sin iniciar checklists.
