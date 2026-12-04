@@ -37,7 +37,7 @@ export function Login({ onLogin, expired }: { onLogin: (session: Session) => voi
         <span className="brand-mark">K</span>
         <p className="eyebrow">KMV · CONTROL DE CALIDAD</p>
         <h1>Control de calidad de diseño</h1>
-        <p>Consulta tus trabajos de Smartsheet y el avance de sus checklists.</p>
+        <p>Consulta tus Projectos de Smartsheet y el avance de sus checklists.</p>
       </section>
       <section className="login-panel">
         <form className="login-form" onSubmit={submit}>

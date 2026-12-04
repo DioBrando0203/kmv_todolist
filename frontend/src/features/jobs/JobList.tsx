@@ -51,9 +51,9 @@ export function JobList({ onExpired }: { onExpired: () => void }) {
   return (
     <section>
       <div className="page-heading">
-        <p className="eyebrow">CONTROL DE CALIDAD</p>
-        <h1>Trabajos</h1>
-        <p className="muted">Consulta los trabajos de Smartsheet y su avance en QC.</p>
+        <p className="eyebrow">QC</p>
+        <h1>Proyectos</h1>
+        <p className="muted">Consulta de Proyectos.</p>
       </div>
       <form key={formVersion} className="surface filters" onSubmit={apply}>
         <div className="filter-grid">
