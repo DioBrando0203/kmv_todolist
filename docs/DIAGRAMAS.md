@@ -14,28 +14,53 @@ flowchart LR
     smart["Smartsheet<br/>Proyectos, asignaciones y estado operativo"]
 
     subgraph office["Equipo Windows de la oficina"]
-        react["React + Vite · puerto 5173<br/>Plantilla disponible, pantallas pendientes"]
+        react["React + Vite · puerto 5173<br/>Sesión, proyectos y control de calidad"]
         admin["Admin de Django · /admin/<br/>Usuarios y grupos"]
-        api["Django Ninja · /api/<br/>Sesión y consulta disponibles, QC pendiente"]
+        api["Django Ninja · /api/<br/>Sesión, trabajos y QC"]
         services["Servicios de Django<br/>Permisos y reglas de negocio"]
         client["Cliente de Smartsheet"]
-        db[("PostgreSQL<br/>Hoy: usuarios y datos de Django<br/>Previsto: plantillas, checklists e historial")]
+        db[("PostgreSQL<br/>Usuarios, plantillas, checklists e historial")]
         media["Carpeta de evidencias · MEDIA_ROOT"]
     end
 
     people -->|"Superusuario"| admin
-    people -.->|"Uso diario"| react
+    people -->|"Uso diario"| react
     react -->|"Proxy de Vite → Django en 8000"| api
     admin --> db
     api --> services
     services -->|"ORM de Django"| db
-    services -.->|"Archivos de evidencia"| media
+    services -->|"Archivos de evidencia"| media
     services --> client
     client -->|"GET a la API oficial"| smart
 ```
 
-- El proxy de Vite reenvía `/api` a Django. Las rutas de sesión y consulta están montadas. Las pantallas de React siguen pendientes. [Configuración de Vite](../frontend/vite.config.ts) · [Rutas de Django](../backend/config/urls.py)
+- El proxy de Vite reenvía `/api` a Django. React usa las rutas de sesión, consulta y QC. [Configuración de Vite](../frontend/vite.config.ts) · [Rutas de Django](../backend/config/urls.py)
 - La API autentica al navegador con la sesión de Django y usa el token en el backend para consultar directamente la hoja piloto. [Arquitectura](ARQUITECTURA.md) · [ADR-13](decisiones/ADR.md#adr-13-lectura-directa-de-smartsheet-desde-django)
+
+## Arquitectura y flujo de React
+
+```mermaid
+flowchart LR
+    app["App · sesión y rutas"] --> auth["auth · inicio de sesión"]
+    app --> jobs["jobs · proyectos"]
+    jobs --> checks["checklists · tareas y evidencia"]
+    app --> review["checklists · bandeja de QC"]
+    review --> checks
+    app --> templates["templates · borradores y publicación"]
+    templates -->|"Plantilla publicada"| checks
+    checks -->|"Enviar"| review
+    app --> users["users · cuentas"]
+    app --> sources["source-sheets · responsables"]
+    auth --> client["api/client.ts"]
+    jobs --> client
+    checks --> client
+    templates --> client
+    users --> client
+    sources --> client
+    client --> django["Django Ninja"]
+```
+
+Ver [decisiones de interfaz](GUIA_FRONTEND.md) y [casos de verificación](PLAN_PRUEBAS_FRONTEND.md).
 
 ## 2. Clases que ya existen
 

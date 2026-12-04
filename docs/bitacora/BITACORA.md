@@ -240,3 +240,9 @@ Notas: se retiró un cierre redundante de la respuesta de descarga en una prueba
 Estado: terminada
 Cambios: guía de interfaz enlazada en el índice, el README de React y AGENTS.md. El detalle del proyecto prioriza avance y tareas, con los datos de origen a un lado en escritorio y al final en móvil (PEN-06, PEN-11).
 Evidencia: ESLint, TypeScript y Vite en verde. Edge verificó el marcado y la distribución a 1200 y 500 píxeles con una API simulada y datos sintéticos. Queda la prueba visual con las cuentas del equipo.
+
+## 2026-12-04 17:00 -05:00 Plan de pruebas y mapa de React
+
+Estado: terminada
+Cambios: plan de implementación y casos de navegador, arquitectura por features y diagrama Mermaid del flujo de React (PEN-11).
+Evidencia: se contrastó el mapa con las carpetas y rutas actuales. El plan registra por separado las pruebas previas de API, navegador simulado y la validación real pendiente.

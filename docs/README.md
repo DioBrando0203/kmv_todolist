@@ -16,6 +16,8 @@ Docs escritos para IA y personas: listas e IDs citables, sin tablas ni separador
 
 ## Mapa
 
+- [Guía de frontend](GUIA_FRONTEND.md) y [plan de pruebas de React](PLAN_PRUEBAS_FRONTEND.md).
+
 - `GUIA_IA.md`: protocolo para agentes IA.
 - `AVISO_CAMBIO_ESTRUCTURA.md`: el backend pasó a la estructura del libro; qué cambió y qué hacer en la base (ADR-15).
 - `GUIA_DJANGO.md`: práctica guiada del admin y los roles de Django, con comandos, resultados y diagrama del To-Do List.

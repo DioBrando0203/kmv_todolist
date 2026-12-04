@@ -15,6 +15,8 @@ Aplica a los cambios en React. Complementa SPEC-07, SPEC-03 y las reglas FE de `
 - Oculta los formularios ocasionales hasta que se necesiten. Mantén visible la carga rápida cuando el ítem espera un archivo. La casilla indica el estado de completado y «No aplica» tiene una indicación propia.
 - En escritorio, coloca tareas en la columna principal y datos del proyecto en la lateral. En móvil, coloca las tareas primero y apila las acciones si falta espacio.
 
+Consulta el [plan del frontend](PLAN_PRUEBAS_FRONTEND.md) y el [mapa de features](ARQUITECTURA.md#orden-del-frontend).
+
 ## Cómo verificar una mejora
 
 - Revisa escritorio y móvil con un checklist iniciado. Comprueba selección de plantilla, foco con teclado, marcado, carga de archivo, motivo de «No aplica» y envío.

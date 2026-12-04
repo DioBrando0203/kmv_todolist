@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado 2026-12-03: Django monta el admin, la API de sesión y la consulta de trabajos de Smartsheet. Las pantallas y las rutas del checklist de QC siguen pendientes (AR-xx).
+Estado 2026-12-03: Django expone sesión, trabajos y QC. React incluye consulta de proyectos, checklists, revisión, plantillas, usuarios y confirmación de responsables.
 
 El [mapa visual](DIAGRAMAS.md) conecta la arquitectura con las clases, el detalle de un trabajo y los estados del checklist.
 El [plan de la primera entrega de React](specs/SPEC-07-frontend-consulta.md) describe cómo conectar las rutas de sesión y trabajos.
@@ -31,12 +31,23 @@ kmv_todolist/
   frontend/
     src/
       api/           cliente HTTP único (cookie + CSRF) y tipos del contrato
-      features/      una carpeta por función: auth, jobs, checklist, review
+      features/      auth, jobs, checklists, templates, users, source-sheets
       ui/            componentes reutilizables sin lógica de dominio
 ```
 
 - AR-04 Cada app de Django tiene la misma forma: `models.py`, `admin.py`, `schemas.py` (entrada y salida de la API), `services.py` (reglas de negocio), `api.py` (router Ninja delgado), `tests/`.
 - AR-05 `jobs` lee la fuente con su cliente (`jobs/smartsheet/`, que sólo conoce el contrato externo), resuelve responsables con `AssigneeLink` y las cuentas de `accounts`, y expone la consulta (ADR-15). Para el flujo de QC, `checklists` usa `jobs`, `qc_templates` y `audit`. `audit` no depende de nadie salvo `accounts`. Las apps acceden a la configuración mediante `django.conf.settings`.
+
+## Orden del frontend
+
+- `main.tsx` monta React. `App.tsx` controla la sesión, las rutas y la navegación según el rol.
+- `features/auth` contiene el inicio de sesión. `features/jobs` muestra el listado y el detalle de proyectos.
+- `features/checklists` contiene la vista previa, las tareas, las evidencias, el historial y la revisión. El detalle de proyecto compone el checklist.
+- `features/templates` administra borradores, publicación y propuestas. `features/users` administra cuentas locales y `features/source-sheets` confirma responsables usando las hojas configuradas.
+- Las features consultan Django a través de `api/client.ts` y usan los tipos compartidos en `api/types.ts`. `ui/` agrupa presentación reutilizable.
+- `features/jobs/useQuery.ts` aloja actualmente el hook de consulta reutilizado por varias features.
+
+Ver [diagrama de React](DIAGRAMAS.md#arquitectura-y-flujo-de-react) y [plan de pruebas](PLAN_PRUEBAS_FRONTEND.md).
 
 ## API
 
