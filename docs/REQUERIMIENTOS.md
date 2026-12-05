@@ -54,7 +54,7 @@ Que el revisor de QC pueda asegurarse de que cada diseñador hizo realmente las 
 
 ### PEN-01 Confirmar la base y el admin
 
-Prioridad: alta. Estado: parcial. Las migraciones iniciales están aplicadas y hay dos cuentas superusuario activas. El panel React permite a un superusuario administrar cuentas de diseño y revisión. La migración inicial conserva cuentas existentes y deja las nuevas con contraseña pendiente. La segunda cuenta también tiene el rol Reviewer. Se verificó el inicio de sesión por API con la segunda cuenta. Falta confirmar el ingreso interactivo con ambas en Django Admin. Ver [guía práctica](GUIA_DJANGO.md#3-verifica-las-dos-cuentas-en-el-admin-pen-01).
+Prioridad: alta. Estado: parcial. Las migraciones iniciales están aplicadas y hay dos cuentas superusuario activas. El panel React permite a un superusuario administrar cuentas de diseño y revisión. El aprovisionamiento conserva las contraseñas existentes e inicializa las pendientes cuando se configura DESIGNER_INITIAL_PASSWORD antes de migrar. La segunda cuenta también tiene el rol Reviewer. Se verificó el inicio de sesión por API con la segunda cuenta. Falta confirmar el ingreso interactivo con ambas en Django Admin. Ver [guía práctica](GUIA_DJANGO.md#3-verifica-las-dos-cuentas-en-el-admin-pen-01).
 
 ### PEN-02 Git
 

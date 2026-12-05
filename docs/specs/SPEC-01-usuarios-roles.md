@@ -32,7 +32,7 @@ La sesión identifica como `admin` al personal de Django que no es superusuario.
 
 - Un superusuario puede listar y crear cuentas locales, asignar los grupos Designer y Reviewer, cambiar su estado activo y establecer una contraseña desde React.
 - La edición desde este panel se limita a cuentas sin privilegio de personal del admin o de superusuario. Las contraseñas se validan en el backend y se guardan como hash.
-- Los registros iniciales conservan las cuentas existentes y dejan las cuentas nuevas sin contraseña hasta que un superusuario la configure.
+- La migración inicial conserva las cuentas existentes. Para las cuentas de diseño aprovisionadas sin contraseña, la migración siguiente usa la variable opcional `DESIGNER_INITIAL_PASSWORD` de `backend/.env` si está definida antes de ejecutar `migrate`. Si no se define, un superusuario puede establecer la contraseña desde el panel. Las contraseñas existentes se conservan.
 
 ## Criterios de aceptación
 

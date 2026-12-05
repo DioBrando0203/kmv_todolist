@@ -260,3 +260,9 @@ Estado: terminada
 Cambios: páginas acotadas de proyectos, bandeja, historial y vínculos. Índices compuestos de PostgreSQL. Catálogo y configuración de hojas, y carga de pendientes por responsable. React carga pantallas y detalles a demanda (PEN-11, PEN-14, PEN-15).
 Evidencia: SQL de las tres migraciones revisado y aplicado. Check, comprobación de migraciones, ESLint, TypeScript y build en verde. Se comprobaron páginas y límite, catálogo real, mapeo con transacción revertida, vínculos, carga y permisos.
 Notas: las plantillas y archivos de pruebas se conservaron. No se ejecutó la suite completa en esta tarea. La clasificación de cerrados y sin clasificar queda en DA-10.
+
+## 2026-12-05 09:32 -05:00 Contraseña inicial de diseñadores en migración
+
+Estado: terminada
+Cambios: migración opcional de contraseñas iniciales para cuentas de diseño sin contraseña, a partir de DESIGNER_INITIAL_PASSWORD en la configuración local (PEN-01, SPEC-01).
+Evidencia: migración aplicada y contraseñas existentes conservadas. Una base recién migrada con contraseña sintética inicializó las tres cuentas con hashes diferentes. Pasaron check, comprobación de migraciones y 80 pruebas.
