@@ -4,6 +4,8 @@ KMV To-Do List: checklist de control de calidad (QC) para el equipo de diseño. 
 
 Estado 2026-12-03: el backend sigue el libro hasta el capítulo 11, con sesión, plantillas, consulta de Smartsheet, checklists, revisión de QC, historial y alertas. El frontend implementa sesión, listado con filtros y detalle. React incluye checklist de proyecto, bandeja de revisión y gestión de plantillas. Siguen pendientes la plantilla operativa y la validación del recorrido con las cuentas del equipo. Si vienes del piloto anterior, lee `docs/AVISO_CAMBIO_ESTRUCTURA.md`. Detalle en `docs/bitacora/BITACORA.md`.
 
+Para el frontend, lee primero `docs/TRASPASO_CODEX.md` (arquitectura, reglas y reglas de diseño del usuario; manda sobre cualquier otra guía visual).
+
 ## ¿Qué podemos continuar?
 
 Si el usuario pregunta qué sigue o qué falta: leer `docs/REQUERIMIENTOS.md`, sección "Pendientes" (PEN-xx), y responder con esa lista en orden de prioridad, con su estado y qué haría falta. No inventar pendientes fuera de esa lista; si aparece uno nuevo, agregarlo allí con su ID antes de trabajarlo. Al terminar uno, actualizar su estado y la bitácora.
