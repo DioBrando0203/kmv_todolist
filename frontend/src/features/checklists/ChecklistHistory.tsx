@@ -1,39 +1,27 @@
+import { useSearchParams } from 'react-router'
+import { numericId } from '../../lib/routes'
+import { checklistText, eventLabels } from '../../i18n/es/checklists'
 import { useState } from 'react'
-import type { Page } from '../../api/types'
 import { Pagination } from '../../ui/Pagination'
 import { QueryState } from '../../ui/QueryState'
-import { useQuery } from '../jobs/useQuery'
-
-const actions: Record<string, string> = {
-  created: 'Inició el checklist',
-  item_marked: 'Actualizó una tarea',
-  item_added: 'Agregó una tarea',
-  evidence_added: 'Adjuntó evidencia',
-  evidence_withdrawn: 'Retiró evidencia',
-  submitted: 'Envió a revisión',
-  approved: 'Aprobó el checklist',
-  returned: 'Devolvió el checklist',
-  verified: 'Verificó una tarea',
-  proposed: 'Propuso una tarea para la plantilla',
-}
+import { useChecklistEvents } from './queries'
 
 function Events({ path, onExpired }: { path: string; onExpired: () => void }) {
-  const [page, setPage] = useState(1)
-  const { result, retry } = useQuery<Page<{ id: number; actor: string; action: string; occurred_at: string; data: { comments?: string } }>>(
-    path + '/history/page?page=' + page, onExpired,
-  )
+  const [params, setParams] = useSearchParams()
+  const page = numericId(params.get('historyPage') ?? undefined) ?? 1
+  const { result, retry } = useChecklistEvents(path, page, onExpired)
   if (!result?.data) return <QueryState error={result?.error} retry={retry} />
   return <><ol className="qc-history">{result.data.items.map((event) => <li key={event.id}>
-    <strong>{event.actor}</strong> · {actions[event.action] ?? event.action}
+    <strong>{event.actor}</strong> · {eventLabels[event.action] ?? event.action}
     <small>{new Date(event.occurred_at).toLocaleString('es-PE')}</small>
     {event.data.comments && <p>{event.data.comments}</p>}
-  </li>)}</ol><Pagination data={result.data} onPage={setPage} /></>
+  </li>)}</ol><Pagination data={result.data} onPage={(next) => { const query = new URLSearchParams(params); query.set('historyPage', String(next)); setParams(query) }} /></>
 }
 
-export function ChecklistHistory({ path, status, onExpired }: { path: string; status: string; onExpired: () => void }) {
-  const [open, setOpen] = useState(false)
-  return <details className="surface detail-card" onToggle={(event) => setOpen(event.currentTarget.open)}>
-    <summary>Historial del checklist</summary>
+export function ChecklistHistory({ path, status, onExpired, initialOpen = false }: { path: string; status: string; onExpired: () => void; initialOpen?: boolean }) {
+  const [open, setOpen] = useState(initialOpen)
+  return <details open={open} className="surface detail-card" onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary>{checklistText.history}</summary>
     {open && <Events key={status} path={path} onExpired={onExpired} />}
   </details>
 }

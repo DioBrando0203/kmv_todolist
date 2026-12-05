@@ -12,9 +12,9 @@
 .checklist-progress-copy strong { color: var(--ink); }
 .checklist-overview progress { display: block; height: .5rem; }
 .checklist-section { overflow: hidden; }
-.checklist-section > h2 { padding: .8rem 1.1rem; background: #fff7ef; }
+.checklist-section > h2 { padding: .8rem 1.1rem; background: var(--section-surface); }
 .checklist-section .checklist-task { padding: .8rem 1.1rem; }
-.checklist-section .checklist-task[data-status="done"] { background: #fffcf9; }
+.checklist-section .checklist-task[data-status="done"] { background: var(--completed-surface); }
 .checklist-section .checklist-task[data-status="done"] .checklist-task-title { color: var(--muted); }
 .checklist-section .checklist-row { min-height: 28px; }
 .checklist-section .checklist-task-content { gap: .15rem; }

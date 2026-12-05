@@ -1,0 +1,32 @@
+export const roleLabels: Record<string, string> = {
+  designer: 'Diseñador', reviewer: 'Revisor de QC', admin: 'Administrador', superuser: 'Superadministrador',
+}
+
+export const appText = {
+  navigation: 'Navegación principal',
+  jobs: 'Proyectos',
+  proposals: 'Propuestas',
+  workload: 'Carga de trabajo',
+  assignees: 'Responsables',
+  catalog: 'Buscar y configurar hojas',
+  configure: 'Configurar',
+  django: 'Admin de Django',
+  notFound: 'Página no encontrada',
+  routeError: 'No se pudo abrir esta pantalla.',
+  back: 'Volver a Proyectos',
+  title: 'To-Do List',
+  quality: 'Calidad',
+  review: 'Revisión QC',
+  templates: 'Plantillas',
+  administration: 'Administración',
+  users: 'Usuarios',
+  sheets: 'Hojas y responsables',
+  loggingOut: 'Saliendo…',
+  logout: 'Cerrar sesión',
+  retry: 'Reintentar',
+  checkingSession: 'Comprobando sesión…',
+  loadingPage: 'Cargando pantalla…',
+  noAccess: 'Tu cuenta no tiene acceso a KMV.',
+  sessionError: 'No se pudo comprobar la sesión.',
+  logoutError: 'No se pudo cerrar sesión. Intenta de nuevo.',
+}

@@ -1,7 +1,9 @@
-import type { Checklist, Session } from '../../api/types'
+import { Link } from 'react-router'
+import { routes } from '../../lib/routes'
+import type { Session } from '../../api/types'
 import { QueryState } from '../../ui/QueryState'
-import { qcLabels } from '../jobs/format'
-import { useQuery } from '../jobs/useQuery'
+import { checklistText, qcLabels } from '../../i18n/es/checklists'
+import { useChecklist } from './queries'
 import { DesignerActions, ReviewerActions } from './ChecklistActions'
 import { TaskCard } from './TaskCard'
 import { ReviewSignals } from './ReviewSignals'
@@ -15,7 +17,7 @@ export function ChecklistView({ id, session, onExpired, review = false }: {
   review?: boolean
 }) {
   const path = '/checklists/' + id
-  const { result, retry } = useQuery<Checklist>(path, onExpired, true)
+  const { result, retry } = useChecklist(path, onExpired)
   const checklist = result?.data
   if (!checklist) return <QueryState error={result?.error} retry={retry} />
   const isOwner = session.id === checklist.owner_id
@@ -26,14 +28,14 @@ export function ChecklistView({ id, session, onExpired, review = false }: {
   const props = { path, onExpired, onSaved: retry }
 
   return <div className="qc-stack checklist-workspace">
-    {review && <a href="#revision" className="back-link">← Volver a revisión</a>}
+    {review && <Link to={routes.review} className="back-link">{checklistText.backToReview}</Link>}
     <section className="surface detail-card checklist-overview">
       <div className="qc-heading">
-        <h2>{review ? checklist.title || 'Checklist de calidad' : 'Checklist de calidad'}</h2>
+        <h2>{review ? checklist.title || checklistText.title : checklistText.title}</h2>
         <span className="status">{qcLabels[checklist.status] ?? checklist.status}</span>
       </div>
-      <p className="checklist-progress-copy" aria-live="polite"><strong>{resolved} de {checklist.items.length}</strong> tareas resueltas{review && ' · ' + checklist.owner_name}</p>
-      <progress max={100} value={checklist.progress} aria-label="Avance del checklist" />
+      <p className="checklist-progress-copy" aria-live="polite"><strong>{resolved} de {checklist.items.length}</strong> {checklistText.resolved}{review && ' · ' + checklist.owner_name}</p>
+      <progress max={100} value={checklist.progress} aria-label={checklistText.progress} />
     </section>
     {canReview && <ReviewSignals key={checklist.items.map((item) => item.verified_by_name ?? '').join('|')} path={path} items={checklist.items} onExpired={onExpired} />}
     {sections.map((section) => <section className="surface checklist-section" key={section}>

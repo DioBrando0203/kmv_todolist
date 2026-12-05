@@ -1,9 +1,11 @@
-import type { Job, Session } from '../../api/types'
+import { Link } from 'react-router'
+import { routes } from '../../lib/routes'
+import type { Session } from '../../api/types'
 import { QueryState } from '../../ui/QueryState'
-import { jobDate } from './format'
-import { useQuery } from './useQuery'
-import { ChecklistView } from '../checklists/ChecklistView'
-import { StartChecklist } from '../checklists/StartChecklist'
+import { jobDate } from '../../lib/jobDate'
+import { useJob } from './queries'
+import { jobsText } from '../../i18n/es/jobs'
+import { ChecklistView, StartChecklist } from '../checklists'
 
 interface Props {
   path: string
@@ -12,37 +14,37 @@ interface Props {
 }
 
 export function JobDetail({ path, session, onExpired }: Props) {
-  const { result, retry } = useQuery<Job>(path, onExpired)
+  const { result, retry } = useJob(path, onExpired)
   const job = result?.data
   const isAdmin = session.roles.includes('superuser')
   const canStart = session.roles.includes('designer') && job?.assignees.some((person) => person.user_id === session.id)
   return (
     <section>
-      <a className="back-link" href="#">← Volver a trabajos</a>
+      <Link className="back-link" to={routes.jobs}>{jobsText.back}</Link>
       {job ? <>
-        <p className="eyebrow">{job.project || 'TRABAJO'}</p>
-        <h1>{job.title || 'Trabajo sin título'}</h1>
+        <p className="eyebrow">{job.project || jobsText.trackingFallback}</p>
+        <h1>{job.title || jobsText.untitled}</h1>
         <div className="job-checklist-layout">
           <div className="job-checklist-main">
             {job.qc?.checklist_id ? <ChecklistView id={job.qc.checklist_id} session={session} onExpired={onExpired} /> :
               <section className="surface detail-card">
-                <h2>Checklist de calidad</h2>
+                <h2>{jobsText.checklist}</h2>
                 {canStart ? <StartChecklist job={job} onExpired={onExpired} onStarted={retry} /> :
-                  <p className="muted">Este proyecto todavía no tiene checklist.</p>}
+                  <p className="muted">{jobsText.noChecklist}</p>}
               </section>}
           </div>
           <aside className="surface detail-card">
-            <h2>Datos del trabajo</h2>
+            <h2>{jobsText.details}</h2>
             <dl>
-              <dt>Hoja</dt><dd>{job.sheet_name}</dd>
-              <dt>Estado</dt><dd>{job.status || '—'}</dd>
-              <dt>Fecha</dt><dd>{jobDate(job.job_date)}</dd>
-              <dt>Responsables</dt>
+              <dt>{jobsText.sheet}</dt><dd>{job.sheet_name}</dd>
+              <dt>{jobsText.status}</dt><dd>{job.status || jobsText.missing}</dd>
+              <dt>{jobsText.date}</dt><dd>{jobDate(job.job_date)}</dd>
+              <dt>{jobsText.assignees}</dt>
               <dd>{job.assignees.length ? <ul>{job.assignees.map((person, index) => (
-                <li key={index}>{person.name || person.email || 'Sin nombre'}
-                  {isAdmin && person.user_id === null && <span className="muted"> · Pendiente de vincular</span>}
+                <li key={index}>{person.name || person.email || jobsText.unnamed}
+                  {isAdmin && person.user_id === null && <span className="muted"> · {jobsText.unlinked}</span>}
                 </li>
-              ))}</ul> : '—'}</dd>
+              ))}</ul> : jobsText.missing}</dd>
             </dl>
           </aside>
         </div>

@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { ApiError, request } from '../../api/client'
-
-const messages: Record<string, string> = {
+export const apiMessages: Record<string, string> = {
+  NOT_AUTHENTICATED: 'Tu sesión caducó. Vuelve a iniciar sesión.',
+  NO_ROLE: 'Tu cuenta no tiene acceso a esta consulta.',
+  JOB_NOT_FOUND: 'Este trabajo no está disponible.',
+  SOURCE_UNAVAILABLE: 'La fuente de datos no respondió. Intenta de nuevo.',
   TEMPLATE_EXISTS: 'Ya existe una plantilla con ese nombre.',
   TEMPLATE_VERSION_EMPTY: 'Agrega al menos una tarea para publicar.',
   TEMPLATE_VERSION_LOCKED: 'Esta versión ya no está disponible para edición.',
@@ -17,27 +18,21 @@ const messages: Record<string, string> = {
   REVIEW_COMMENTS_REQUIRED: 'Indica qué debe corregirse antes de devolver el checklist.',
 }
 
-export function useChecklistAction(onExpired: () => void, onSaved: () => void) {
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
+export const connectionError = 'No se pudo conectar con el servidor.'
+export const saveError = 'No se pudo guardar el cambio.'
 
-  async function run(path: string, method: 'POST' | 'PATCH', payload?: object, onSuccess = onSaved) {
-    setPending(true)
-    setError('')
-    try {
-      await request(path, {
-        method,
-        body: payload instanceof FormData ? payload : payload ? JSON.stringify(payload) : undefined,
-      })
-      onSuccess()
-    } catch (failure) {
-      if (failure instanceof ApiError && failure.status === 401) onExpired()
-      else if (failure instanceof ApiError) setError(messages[failure.code] ?? 'No se pudo guardar el cambio.')
-      else setError('No se pudo conectar con el servidor.')
-    } finally {
-      setPending(false)
-    }
-  }
+export const queryText = {
+  loading: 'Cargando…',
+  retry: 'Reintentar',
+  failed: 'No se pudo completar la consulta.',
+  forbidden: 'Tu cuenta no tiene acceso a esta consulta.',
+  missing: 'El recurso no está disponible.',
+  unavailable: 'La fuente de datos no respondió. Intenta de nuevo.',
+}
 
-  return { run, pending, error }
+export const pagingText = {
+  label: 'Páginas de resultados',
+  previous: 'Anterior',
+  next: 'Siguiente',
+  page: (current: number, total: number) => 'Página ' + current + ' de ' + total,
 }

@@ -1,11 +1,13 @@
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
+  readonly details: unknown
 
-  constructor(status: number, code: string) {
+  constructor(status: number, code: string, details?: unknown) {
     super(code)
     this.status = status
     this.code = code
+    this.details = details
   }
 }
 
@@ -19,7 +21,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   const response = await fetch('/api' + path, { ...options, headers, credentials: 'same-origin' })
   if (!response.ok) {
     const error = await response.json().catch(() => null)
-    throw new ApiError(response.status, error?.code ?? 'HTTP_ERROR')
+    throw new ApiError(response.status, error?.code ?? 'HTTP_ERROR', error?.details)
   }
   return (response.status === 204 ? undefined : await response.json()) as T
 }

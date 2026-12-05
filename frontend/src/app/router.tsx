@@ -1,0 +1,56 @@
+import type { ComponentType } from 'react'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { AppShell } from './AppShell'
+import { LoadingPage, NotFound, RequireRole, RequireSession, RouteError, WaitForSession } from './RouteStates'
+import { routes } from '../lib/routes'
+
+const screen = (load: () => Promise<{ default: ComponentType }>): Pick<RouteObject, 'lazy'> => ({
+  lazy: async () => ({ Component: (await load()).default }),
+})
+const sourceSheets = () => import('../features/source-sheets/SourcePage')
+const checklist = () => import('../features/checklists/ChecklistPage')
+
+export const router = createBrowserRouter([
+  {
+    hydrateFallbackElement: <LoadingPage />,
+    errorElement: <RouteError />,
+    children: [
+      { element: <WaitForSession />, children: [{ path: 'login', ...screen(() => import('../features/auth/LoginPage')) }] },
+      {
+        element: <RequireSession />,
+        children: [{
+          element: <AppShell />,
+          children: [
+            { index: true, element: <Navigate to={routes.jobs} replace /> },
+            { path: 'jobs', ...screen(() => import('../features/jobs/JobsPage')) },
+            { path: 'jobs/:sheetId/:rowId', ...screen(() => import('../features/jobs/JobDetailPage')) },
+            { path: 'checklists/:checklistId', ...screen(checklist) },
+            { path: 'checklists/:checklistId/history', ...screen(checklist) },
+            {
+              element: <RequireRole role="reviewer" />,
+              children: [
+                { path: 'review', ...screen(() => import('../features/review/InboxPage')) },
+                { path: 'review/:checklistId', ...screen(checklist) },
+                { path: 'review/proposals', ...screen(() => import('../features/review/ProposalsPage')) },
+                { path: 'templates', ...screen(() => import('../features/templates/TemplatesPage')) },
+                { path: 'templates/drafts/:versionId', ...screen(() => import('../features/templates/TemplatesPage')) },
+              ],
+            },
+            {
+              element: <RequireRole role="superuser" />,
+              children: [
+                { path: 'workload', ...screen(sourceSheets) },
+                { path: 'settings/sheets', ...screen(sourceSheets) },
+                { path: 'settings/sheets/new', ...screen(sourceSheets) },
+                { path: 'settings/sheets/:sheetId', ...screen(sourceSheets) },
+                { path: 'settings/assignees', ...screen(sourceSheets) },
+                { path: 'settings/users', ...screen(() => import('../features/users/UsersPage')) },
+              ],
+            },
+            { path: '*', element: <NotFound /> },
+          ],
+        }],
+      },
+    ],
+  },
+])

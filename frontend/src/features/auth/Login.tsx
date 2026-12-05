@@ -1,5 +1,7 @@
+import { authText } from '../../i18n/es/auth'
 import { useState, type FormEvent } from 'react'
-import { ApiError, request } from '../../api/client'
+import { ApiError } from '../../api/client'
+import { login } from './queries'
 import type { Session } from '../../api/types'
 import { BrandLogo } from '../../ui/BrandLogo'
 
@@ -13,19 +15,15 @@ export function Login({ onLogin, expired }: { onLogin: (session: Session) => voi
     setError('')
     setPending(true)
     try {
-      await request('/auth/csrf')
-      const session = await request<Session>('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ username: fields.get('username'), password: fields.get('password') }),
-      })
+      const session = await login(fields.get('username'), fields.get('password'))
       onLogin(session)
     } catch (failure) {
       if (failure instanceof ApiError && failure.code === 'NO_ROLE') {
-        setError('Tu cuenta no tiene acceso a KMV.')
+        setError(authText.noAccess)
       } else if (failure instanceof ApiError && failure.status === 401) {
-        setError('El usuario o la contraseña son incorrectos.')
+        setError(authText.invalidCredentials)
       } else {
-        setError('No se pudo iniciar sesión. Intenta de nuevo.')
+        setError(authText.loginError)
       }
     } finally {
       setPending(false)
@@ -36,17 +34,17 @@ export function Login({ onLogin, expired }: { onLogin: (session: Session) => voi
     <main className="login-layout">
       <section className="login-intro">
         <BrandLogo />
-        <h1>Control de calidad de diseño</h1>
-        <p>Consulta tus Projectos de Smartsheet y el avance de sus checklists.</p>
+        <h1>{authText.title}</h1>
+        <p>{authText.description}</p>
       </section>
       <section className="login-panel">
         <form className="login-form" onSubmit={submit}>
-          <h2>Iniciar sesión</h2>
-          {expired && <p className="notice" role="status">Tu sesión caducó. Vuelve a iniciar sesión.</p>}
-          <label>Usuario<input name="username" autoComplete="username" required /></label>
-          <label>Contraseña<input name="password" type="password" autoComplete="current-password" required /></label>
+          <h2>{authText.signIn}</h2>
+          {expired && <p className="notice" role="status">{authText.expired}</p>}
+          <label>{authText.username}<input name="username" autoComplete="username" required /></label>
+          <label>{authText.password}<input name="password" type="password" autoComplete="current-password" required /></label>
           {error && <p className="notice error" role="alert">{error}</p>}
-          <button className="primary" disabled={pending}>{pending ? 'Entrando…' : 'Entrar'}</button>
+          <button className="primary" disabled={pending}>{pending ? authText.entering : authText.enter}</button>
         </form>
       </section>
     </main>

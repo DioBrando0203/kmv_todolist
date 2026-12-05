@@ -1,29 +1,22 @@
+import { usersText } from '../../i18n/es/users'
+import { appText } from '../../i18n/es/app'
+import { Link } from 'react-router'
+import { routes } from '../../lib/routes'
 import { useState, type FormEvent } from 'react'
-import { ApiError, request } from '../../api/client'
-import { useQuery } from '../jobs/useQuery'
+import { ApiError } from '../../api/client'
+import { saveAccount, useUsers } from './queries'
 import { QueryState } from '../../ui/QueryState'
-
-interface LocalUser {
-  id: number
-  username: string
-  first_name: string
-  last_name: string
-  is_active: boolean
-  protected: boolean
-  has_password: boolean
-  roles: string[]
-}
 
 function RoleFields({ roles = [] }: { roles?: string[] }) {
   return <fieldset className="user-roles">
-    <legend>Roles</legend>
-    <label><input type="checkbox" name="roles" value="Designer" defaultChecked={roles.includes('Designer')} /> Diseñador</label>
-    <label><input type="checkbox" name="roles" value="Reviewer" defaultChecked={roles.includes('Reviewer')} /> Revisor de QC</label>
+    <legend>{usersText.roles}</legend>
+    <label><input type="checkbox" name="roles" value="Designer" defaultChecked={roles.includes('Designer')} /> {usersText.designer}</label>
+    <label><input type="checkbox" name="roles" value="Reviewer" defaultChecked={roles.includes('Reviewer')} /> {usersText.reviewer}</label>
   </fieldset>
 }
 
 export function UserPanel({ onExpired }: { onExpired: () => void }) {
-  const { result, retry } = useQuery<LocalUser[]>('/users', onExpired)
+  const { result, retry } = useUsers(onExpired)
   const [editing, setEditing] = useState<number | 'new' | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -46,18 +39,15 @@ export function UserPanel({ onExpired }: { onExpired: () => void }) {
     setSaving(true)
     setError('')
     try {
-      await request(user ? '/users/' + user.id : '/users', {
-        method: user ? 'PATCH' : 'POST',
-        body: JSON.stringify(payload),
-      })
+      await saveAccount(user?.id, payload)
       setEditing(null)
-      setMessage(user ? 'Cuenta actualizada.' : 'Cuenta creada.')
+      setMessage(user ? usersText.updated : usersText.created)
       retry()
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) onExpired()
       else if (failure instanceof ApiError && failure.code === 'INVALID_ACCOUNT') {
-        setError('Revisa los datos y elige una contraseña de al menos ocho caracteres, distinta al usuario y que no sea común.')
-      } else setError('No se pudo guardar la cuenta.')
+        setError(usersText.invalid)
+      } else setError(usersText.saveError)
     } finally {
       setSaving(false)
     }
@@ -65,42 +55,42 @@ export function UserPanel({ onExpired }: { onExpired: () => void }) {
 
   return <section>
     <div className="page-heading">
-      <a className="back-link" href="#">← Volver a trabajos</a>
-      <h1>Usuarios</h1>
+      <Link className="back-link" to={routes.jobs}>{appText.back}</Link>
+      <h1>{usersText.title}</h1>
     </div>
     {message && <p role="status" className="notice">{message}</p>}
     {!result?.data ? <QueryState error={result?.error} retry={retry} /> : <>
-      <div className="actions"><button className="primary" disabled={saving} onClick={() => select('new')}>Nueva cuenta</button></div>
+      <div className="actions"><button className="primary" disabled={saving} onClick={() => select('new')}>{usersText.new}</button></div>
       {(user || editing === 'new') && (
         <form key={editing} className="surface filters users-form" onSubmit={save}>
-          <h2>{user ? 'Editar ' + user.username : 'Crear cuenta local'}</h2>
+          <h2>{user ? usersText.editPrefix + user.username : usersText.create}</h2>
           {!user && <div className="filter-grid">
-            <label>Usuario<input name="username" required maxLength={150} autoComplete="off" /></label>
-            <label>Nombre<input name="first_name" maxLength={150} /></label>
-            <label>Apellido<input name="last_name" maxLength={150} /></label>
+            <label>{usersText.username}<input name="username" required maxLength={150} autoComplete="off" /></label>
+            <label>{usersText.name}<input name="first_name" maxLength={150} /></label>
+            <label>{usersText.lastName}<input name="last_name" maxLength={150} /></label>
           </div>}
           <RoleFields roles={user?.roles} />
-          {user && <label className="user-checkbox"><input name="active" type="checkbox" defaultChecked={user.is_active} /> Cuenta activa</label>}
-          <label>{user ? 'Nueva contraseña (opcional)' : 'Contraseña inicial (opcional)'}
+          {user && <label className="user-checkbox"><input name="active" type="checkbox" defaultChecked={user.is_active} /> {usersText.active}</label>}
+          <label>{user ? usersText.newPassword : usersText.initialPassword}
             <input name="password" type="password" autoComplete="new-password" maxLength={128} />
           </label>
           {error && <p role="alert" className="notice error">{error}</p>}
           <div className="actions">
-            <button className="primary" disabled={saving}>{saving ? 'Guardando…' : 'Guardar'}</button>
-            <button type="button" disabled={saving} onClick={() => select(null)}>Cancelar</button>
+            <button className="primary" disabled={saving}>{saving ? usersText.saving : usersText.save}</button>
+            <button type="button" disabled={saving} onClick={() => select(null)}>{usersText.cancel}</button>
           </div>
         </form>
       )}
-      <div className="surface table-wrap users-table" tabIndex={0} role="region" aria-label="Usuarios locales">
+      <div className="surface table-wrap users-table" tabIndex={0} role="region" aria-label={usersText.local}>
         <table>
-          <thead><tr><th scope="col">Cuenta</th><th scope="col">Roles</th><th scope="col">Acceso</th><th scope="col">Acciones</th></tr></thead>
+          <thead><tr><th scope="col">{usersText.account}</th><th scope="col">{usersText.roles}</th><th scope="col">{usersText.access}</th><th scope="col">{usersText.actions}</th></tr></thead>
           <tbody>{result.data.map((account) => <tr key={account.id}>
             <td><strong>{account.username}</strong><small>{[account.first_name, account.last_name].filter(Boolean).join(' ')}</small></td>
-            <td>{[...(account.protected ? ['Admin de Django'] : []), ...account.roles.map((role) =>
-              role === 'Designer' ? 'Diseñador' : 'Revisor de QC')].join(' · ') || 'Sin rol'}</td>
-            <td>{!account.is_active ? 'Desactivada' : account.has_password ? 'Activa' : 'Contraseña pendiente'}</td>
-            <td>{account.protected ? 'Django Admin' :
-              <button disabled={saving} onClick={() => select(account.id)}>Editar <span className="sr-only">{account.username}</span></button>}</td>
+            <td>{[...(account.protected ? [usersText.admin] : []), ...account.roles.map((role) =>
+              role === 'Designer' ? usersText.designer : usersText.reviewer)].join(' · ') || usersText.noRole}</td>
+            <td>{!account.is_active ? usersText.disabled : account.has_password ? usersText.enabled : usersText.pendingPassword}</td>
+            <td>{account.protected ? usersText.adminOnly :
+              <button disabled={saving} onClick={() => select(account.id)}>{usersText.editPrefix}<span className="sr-only">{account.username}</span></button>}</td>
           </tr>)}</tbody>
         </table>
       </div>

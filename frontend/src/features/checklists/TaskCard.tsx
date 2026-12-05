@@ -1,7 +1,8 @@
+import { checklistText } from '../../i18n/es/checklists'
 import { useState, type FormEvent } from 'react'
 import type { ChecklistItem } from '../../api/types'
 import { EvidenceList } from './EvidenceList'
-import { useChecklistAction } from './useChecklistAction'
+import { useChecklistAction } from './queries'
 
 export function TaskCard({ item, path, editable, canVerify, onExpired, onSaved }: {
   item: ChecklistItem
@@ -15,12 +16,12 @@ export function TaskCard({ item, path, editable, canVerify, onExpired, onSaved }
   const action = useChecklistAction(onExpired, onSaved)
   const itemPath = path + '/items/' + item.id
   const done = item.status === 'done'
-  const metadata = [item.status === 'not_applicable' && 'No aplica', item.required && 'Obligatoria',
-    item.evidence_required && 'Requiere evidencia', item.origin === 'added' && 'Tarea agregada'].filter(Boolean)
+  const metadata = [item.status === 'not_applicable' && checklistText.notApplicable, item.required && checklistText.required,
+    item.evidence_required && checklistText.requiresEvidence, item.origin === 'added' && checklistText.added].filter(Boolean)
   const hasValue = ['number', 'text', 'link'].includes(item.kind)
 
   function mark(status: ChecklistItem['status'], fields: { value?: unknown; na_reason?: string } = {}) {
-    void action.run(itemPath, 'PATCH', { status, ...fields }, () => {
+    void action.mark(itemPath, status, fields, () => {
       setForm(null)
       onSaved()
     })
@@ -54,33 +55,33 @@ export function TaskCard({ item, path, editable, canVerify, onExpired, onSaved }
         {metadata.join(' · ')}
       </p>}
       {item.help_text && <p className="muted">{item.help_text}</p>}
-      {item.na_reason && <p>Motivo: {item.na_reason}</p>}
-      {(typeof item.value === 'string' || typeof item.value === 'number') && <p>Valor: {item.value}</p>}
-      {item.verified_by_name && <p className="muted">Verificada por {item.verified_by_name}</p>}
+      {item.na_reason && <p>{checklistText.reasonPrefix} {item.na_reason}</p>}
+      {(typeof item.value === 'string' || typeof item.value === 'number') && <p>{checklistText.valuePrefix} {item.value}</p>}
+      {item.verified_by_name && <p className="muted">{checklistText.verifiedBy} {item.verified_by_name}</p>}
       {editable && form && <form className="qc-form" onSubmit={save}>
-        {form === 'reason' ? <label>Motivo<input name="reason" defaultValue={item.na_reason} required autoFocus /></label> :
-          <label>Valor
+        {form === 'reason' ? <label>{checklistText.reason}<input name="reason" defaultValue={item.na_reason} required autoFocus /></label> :
+          <label>{checklistText.value}
             <input name="value" type={item.kind === 'text' ? 'text' : item.kind === 'link' ? 'url' : 'number'}
               step={item.kind === 'number' ? 'any' : undefined}
               defaultValue={typeof item.value === 'string' || typeof item.value === 'number' ? item.value : ''} required autoFocus />
           </label>}
         <div className="actions">
-          <button disabled={action.pending}>{form === 'reason' ? 'Confirmar motivo' : 'Completar tarea'}</button>
-          <button type="button" onClick={() => setForm(null)} disabled={action.pending}>Cancelar</button>
+          <button disabled={action.pending}>{form === 'reason' ? checklistText.confirmReason : checklistText.finishTask}</button>
+          <button type="button" onClick={() => setForm(null)} disabled={action.pending}>{checklistText.cancel}</button>
         </div>
       </form>}
       <EvidenceList entries={item.evidence} path={path} itemPath={itemPath} editable={editable} quickFile={item.kind === 'file'} onExpired={onExpired} onSaved={onSaved} />
       {editable && !form && <details className="checklist-options">
-        <summary>Opciones</summary>
+        <summary>{checklistText.options}</summary>
         <div className="checklist-task-actions">
-          {done && hasValue && <button type="button" disabled={action.pending} onClick={() => setForm('value')}>Editar valor</button>}
+          {done && hasValue && <button type="button" disabled={action.pending} onClick={() => setForm('value')}>{checklistText.editValue}</button>}
           {item.status === 'not_applicable' ?
-            <button type="button" disabled={action.pending} onClick={() => mark('pending')}>Volver a pendiente</button> :
-            <button type="button" disabled={action.pending} onClick={() => setForm('reason')}>No aplica</button>}
+            <button type="button" disabled={action.pending} onClick={() => mark('pending')}>{checklistText.markPending}</button> :
+            <button type="button" disabled={action.pending} onClick={() => setForm('reason')}>{checklistText.notApplicable}</button>}
         </div>
       </details>}
       {canVerify && !item.verified_by_name && <button disabled={action.pending}
-        onClick={() => void action.run(itemPath + '/verify', 'POST')}>Marcar verificada</button>}
+        onClick={() => void action.verify(itemPath)}>{checklistText.verify}</button>}
       {action.error && <p role="alert" className="notice error">{action.error}</p>}
     </div>
   </li>

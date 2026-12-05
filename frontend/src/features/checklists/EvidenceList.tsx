@@ -1,6 +1,7 @@
+import { checklistText } from '../../i18n/es/checklists'
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import type { Evidence } from '../../api/types'
-import { useChecklistAction } from './useChecklistAction'
+import { useChecklistAction } from './queries'
 
 function safeLink(value: string) {
   try {
@@ -26,7 +27,7 @@ export function EvidenceList({ entries, path, itemPath, editable, quickFile, onE
   function attach(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    void action.run(itemPath + '/evidence', 'POST', new FormData(form), () => {
+    void action.attach(itemPath, new FormData(form), () => {
       form.reset()
       setKind('note')
       onSaved()
@@ -41,13 +42,13 @@ export function EvidenceList({ entries, path, itemPath, editable, quickFile, onE
     payload.set('kind', 'file')
     payload.set('file', file)
     input.value = ''
-    void action.run(itemPath + '/evidence', 'POST', payload)
+    void action.attach(itemPath, payload)
   }
 
   function withdraw(event: FormEvent<HTMLFormElement>, entryId: number) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
-    void action.run(path + '/evidence/' + entryId + '/withdraw', 'POST', { reason: data.get('reason') })
+    void action.withdraw(path, entryId, data.get('reason'))
   }
 
   if (!editable && !entries.length) return null
@@ -55,36 +56,36 @@ export function EvidenceList({ entries, path, itemPath, editable, quickFile, onE
   return <div className="checklist-evidence">
     {editable && quickFile && <label className="checklist-upload">
       <input className="sr-only" type="file" onChange={uploadFile} disabled={action.pending} />
-      <span>{action.pending ? 'Adjuntando…' : 'Adjuntar captura o archivo'}</span>
+      <span>{action.pending ? checklistText.uploading : checklistText.attachFile}</span>
     </label>}
     <details className="qc-evidence">
-      <summary>{count || !editable || quickFile ? 'Evidencias (' + count + ')' : 'Agregar evidencia'}</summary>
+      <summary>{count || !editable || quickFile ? checklistText.evidenceCount(count) : checklistText.addEvidence}</summary>
       {entries.map((entry) => {
         const link = safeLink(entry.url)
         return <div key={entry.id} className="qc-entry">
-          {entry.is_withdrawn && <p className="muted">Retirada: {entry.withdrawn_reason}</p>}
+          {entry.is_withdrawn && <p className="muted">{checklistText.withdrawn} {entry.withdrawn_reason}</p>}
           {entry.note && <p>{entry.note}</p>}
-          {link && <a href={link} target="_blank" rel="noreferrer">Abrir enlace</a>}
-          {entry.has_file && <a href={'/api' + path + '/evidence/' + entry.id + '/file'}>Descargar archivo</a>}
+          {link && <a href={link} target="_blank" rel="noreferrer">{checklistText.openLink}</a>}
+          {entry.has_file && <a href={'/api' + path + '/evidence/' + entry.id + '/file'}>{checklistText.download}</a>}
           {editable && !entry.is_withdrawn && <details>
-            <summary>Retirar evidencia</summary>
+            <summary>{checklistText.withdraw}</summary>
             <form className="qc-form" onSubmit={(event) => withdraw(event, entry.id)}>
-              <label>Motivo<input name="reason" required /></label>
-              <button disabled={action.pending}>Confirmar retiro</button>
+              <label>{checklistText.reason}<input name="reason" required /></label>
+              <button disabled={action.pending}>{checklistText.confirmWithdraw}</button>
             </form>
           </details>}
         </div>
       })}
       {editable && <form className="qc-form" onSubmit={attach}>
-        <label>Tipo de evidencia
+        <label>{checklistText.evidenceKind}
           <select name="kind" value={kind} onChange={(event) => setKind(event.target.value)}>
-            <option value="note">Nota</option><option value="file">Foto o archivo</option><option value="link">Enlace</option>
+            <option value="note">{checklistText.note}</option><option value="file">{checklistText.photoOrFile}</option><option value="link">{checklistText.link}</option>
           </select>
         </label>
-        {kind === 'file' && <label>Archivo de hasta 20 MiB<input name="file" type="file" required /></label>}
-        {kind === 'link' && <label>Enlace<input name="url" type="url" required /></label>}
-        <label>Nota<textarea name="note" required={kind === 'note'} /></label>
-        <button disabled={action.pending}>Adjuntar evidencia</button>
+        {kind === 'file' && <label>{checklistText.fileLimit}<input name="file" type="file" required /></label>}
+        {kind === 'link' && <label>{checklistText.link}<input name="url" type="url" required /></label>}
+        <label>{checklistText.note}<textarea name="note" required={kind === 'note'} /></label>
+        <button disabled={action.pending}>{checklistText.attachEvidence}</button>
       </form>}
     </details>
     {action.error && <p role="alert" className="notice error">{action.error}</p>}

@@ -1,29 +1,32 @@
+import { Link, useSearchParams } from 'react-router'
+import { numericId, projectRoute } from '../../lib/routes'
 import { useState, type FormEvent } from 'react'
-import type { JobFilters, JobList as JobListResponse, PageMetadata } from '../../api/types'
+import type { JobFilters } from '../../api/types'
 import { Pagination } from '../../ui/Pagination'
 import { QueryState } from '../../ui/QueryState'
-import { jobDate } from './format'
-import { useQuery } from './useQuery'
+import { jobDate } from '../../lib/jobDate'
+import { useJobPage } from './queries'
+import { jobsText } from '../../i18n/es/jobs'
 
 const fields: { key: keyof JobFilters; label: string; type: string }[] = [
-  { key: 'project', label: 'Proyecto o tracking', type: 'search' },
-  { key: 'status', label: 'Estado', type: 'text' },
-  { key: 'sheet_id', label: 'ID de hoja', type: 'text' },
-  { key: 'assignee', label: 'ID de responsable', type: 'number' },
-  { key: 'date_from', label: 'Desde', type: 'date' },
-  { key: 'date_to', label: 'Hasta', type: 'date' },
+  { key: 'project', label: jobsText.filterProject, type: 'search' },
+  { key: 'status', label: jobsText.filterStatus, type: 'text' },
+  { key: 'sheet_id', label: jobsText.filterSheet, type: 'text' },
+  { key: 'assignee', label: jobsText.filterAssignee, type: 'number' },
+  { key: 'date_from', label: jobsText.from, type: 'date' },
+  { key: 'date_to', label: jobsText.to, type: 'date' },
 ]
-const pageSize = 20
 
 export function JobList({ canFilter, onExpired }: { canFilter: boolean; onExpired: () => void }) {
-  const [filters, setFilters] = useState('')
-  const [page, setPage] = useState(1)
-  const [formVersion, setFormVersion] = useState(0)
+  const [params, setParams] = useSearchParams()
+  const filters = new URLSearchParams()
+  for (const { key } of fields) {
+    const value = params.get(key)
+    if (canFilter && value !== null) filters.set(key, value)
+  }
+  const page = numericId(params.get('page') ?? undefined) ?? 1
   const [dateError, setDateError] = useState(false)
-  const params = new URLSearchParams(canFilter ? filters : '')
-  params.set('page', String(page))
-  params.set('page_size', String(pageSize))
-  const { result, retry } = useQuery<JobListResponse & PageMetadata>('/jobs/page?' + params, onExpired)
+  const { result, retry } = useJobPage(filters.toString(), page, onExpired)
   const data = result?.data
   const jobs = data?.jobs
   const unavailable = result?.data?.unavailable_sheets ?? []
@@ -40,61 +43,58 @@ export function JobList({ canFilter, onExpired }: { canFilter: boolean; onExpire
     const to = params.get('date_to')
     setDateError(Boolean(from && to && from > to))
     if (from && to && from > to) return
-    setFilters(params.toString())
-    setPage(1)
+    setParams(params)
   }
 
   function clear() {
-    setFilters('')
-    setPage(1)
+    setParams({})
     setDateError(false)
-    setFormVersion((value) => value + 1)
   }
 
   return (
     <section>
       <div className="page-heading">
-        <p className="eyebrow">QC</p>
-        <h1>Proyectos</h1>
-        {!canFilter && <p className="muted">Tus proyectos pendientes</p>}
+        <p className="eyebrow">{jobsText.quality}</p>
+        <h1>{jobsText.title}</h1>
+        {!canFilter && <p className="muted">{jobsText.yourPending}</p>}
       </div>
-      {canFilter && <form key={formVersion} className="surface filters" onSubmit={apply}>
+      {canFilter && <form key={filters.toString()} className="surface filters" onSubmit={apply}>
         <div className="filter-grid">
           {fields.map(({ key, label, type }) => (
             <label key={key}>{label}
-              <input name={key} type={type} min={type === 'number' ? 1 : undefined} />
+              <input name={key} type={type} defaultValue={filters.get(key) ?? ''} min={type === 'number' ? 1 : undefined} />
             </label>
           ))}
         </div>
-        {dateError && <p className="notice error" role="alert">La fecha inicial debe ser anterior o igual a la final.</p>}
-        <div className="actions"><button className="primary">Aplicar filtros</button><button type="button" onClick={clear}>Limpiar</button></div>
+        {dateError && <p className="notice error" role="alert">{jobsText.dateError}</p>}
+        <div className="actions"><button className="primary">{jobsText.apply}</button><button type="button" onClick={(event) => { event.currentTarget.form?.reset(); clear() }}>{jobsText.clear}</button></div>
       </form>}
       {unavailable.length > 0 && (
         <div className="notice" role="status">
-          Smartsheet no respondió para {unavailable.join(', ')}. <button onClick={retry}>Actualizar</button>
+          {jobsText.unavailable} {unavailable.join(', ')}. <button onClick={retry}>{jobsText.refresh}</button>
         </div>
       )}
       {!jobs || !data ? <QueryState error={result?.error} retry={retry} /> : (
-        <section className="surface results" aria-label="Resultados">
-          <div className="results-heading"><h2>Resultados</h2><span role="status">{data.total} {data.total === 1 ? 'trabajo' : 'trabajos'}</span></div>
+        <section className="surface results" aria-label={jobsText.results}>
+          <div className="results-heading"><h2>{jobsText.results}</h2><span role="status">{data.total} {data.total === 1 ? jobsText.job : jobsText.jobs}</span></div>
           {jobs.length ? <>
-            <div className="table-wrap" role="region" aria-label="Tabla de trabajos" tabIndex={0}>
+            <div className="table-wrap" role="region" aria-label={jobsText.table} tabIndex={0}>
               <table>
-                <thead><tr><th scope="col">Proyecto / trabajo</th><th scope="col">Hoja</th><th scope="col">Responsables</th><th scope="col">Fecha</th><th scope="col">Estado</th></tr></thead>
+                <thead><tr><th scope="col">{jobsText.project}</th><th scope="col">{jobsText.sheet}</th><th scope="col">{jobsText.assignees}</th><th scope="col">{jobsText.date}</th><th scope="col">{jobsText.status}</th></tr></thead>
                 <tbody>{jobs.map((job) => {
-                  const key = [job.sheet_id, job.row_id].map(encodeURIComponent).join('/')
+                  const key = projectRoute(job.sheet_id, job.row_id)
                   return <tr key={key}>
-                    <td><a href={'#trabajos/' + key}>{job.title || 'Trabajo sin título'}</a><small>{job.project}</small></td>
+                    <td><Link to={key}>{job.title || jobsText.untitled}</Link><small>{job.project}</small></td>
                     <td>{job.sheet_name}</td>
-                    <td>{job.assignees.map((person) => person.name || person.email).filter(Boolean).join(', ') || '—'}</td>
+                    <td>{job.assignees.map((person) => person.name || person.email).filter(Boolean).join(', ') || jobsText.missing}</td>
                     <td>{jobDate(job.job_date)}</td>
-                    <td>{job.status ? <span className="status">{job.status}</span> : '—'}</td>
+                    <td>{job.status ? <span className="status">{job.status}</span> : jobsText.missing}</td>
                   </tr>
                 })}</tbody>
               </table>
             </div>
-            <Pagination data={data} onPage={setPage} />
-          </> : <p className="empty">{unavailable.length ? 'Las hojas consultadas no devolvieron trabajos.' : canFilter ? 'No hay trabajos que coincidan con la consulta.' : 'No tienes proyectos pendientes.'}</p>}
+            <Pagination data={data} onPage={(next) => { filters.set('page', String(next)); setParams(filters) }} />
+          </> : <p className="empty">{unavailable.length ? jobsText.partialEmpty : canFilter ? jobsText.noMatches : jobsText.noPending}</p>}
         </section>
       )}
     </section>
