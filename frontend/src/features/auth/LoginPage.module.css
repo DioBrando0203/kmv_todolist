@@ -1,0 +1,77 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--space-6) var(--page-gutter);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-5);
+  width: min(400px, 100%);
+  padding: var(--space-8);
+  border: var(--border-width) solid var(--color-border);
+  border-top: 4px solid var(--color-brand);
+  border-radius: var(--radius-dialog);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-2);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.product {
+  font-size: var(--text-card-title);
+  line-height: var(--leading-card-title);
+  font-weight: var(--weight-semibold);
+}
+
+.subtitle {
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+  color: var(--color-text-muted);
+}
+
+.heading {
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.form input {
+  min-height: var(--control-lg);
+}
+
+.password {
+  position: relative;
+}
+
+.password input {
+  padding-right: var(--space-12);
+}
+
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  transform: translateY(-50%);
+}
+
+.reveal svg {
+  width: var(--icon-nav);
+  height: var(--icon-nav);
+}
+
+.help {
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+  color: var(--color-text-muted);
+  text-align: center;
+}

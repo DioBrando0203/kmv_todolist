@@ -1,0 +1,192 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100vh;
+  padding: var(--space-4) var(--space-3);
+  border-right: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-lg);
+  padding: 0 var(--space-1);
+}
+
+.product {
+  flex: 1;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+/* .brand raises specificity over IconButton's own display. */
+.brand .close {
+  display: none;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-subtle);
+}
+
+.personText {
+  min-width: 0;
+}
+
+.name {
+  font-weight: var(--weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roles {
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+  color: var(--color-text-muted);
+}
+
+.nav {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  flex: 1;
+}
+
+.groupLabel {
+  padding: 0 var(--space-3) var(--space-1);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--control-md);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.link svg {
+  width: var(--icon-nav);
+  height: var(--icon-nav);
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.link:hover {
+  background: var(--color-surface-subtle);
+}
+
+.link:global(.active) {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.link:global(.active) svg {
+  color: var(--color-accent);
+}
+
+.link:global(.active)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--space-2);
+  bottom: var(--space-2);
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+
+.footer {
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Folded sidebar: desktop only; the mobile drawer always shows the labels. */
+@media (min-width: 1024px) {
+  .collapsed .product,
+  .collapsed .personText,
+  .collapsed .groupLabel,
+  .collapsed .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .collapsed .brand {
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .collapsed .person {
+    justify-content: center;
+    padding: var(--space-2) 0;
+    background: transparent;
+  }
+
+  .collapsed .link {
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    width: min(var(--sidebar-width), 85vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+    box-shadow: var(--shadow-2);
+    transition: transform var(--motion-base) var(--ease-out), visibility var(--motion-base);
+  }
+
+  .open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .brand .collapse {
+    display: none;
+  }
+
+  .brand .close {
+    display: inline-grid;
+  }
+}

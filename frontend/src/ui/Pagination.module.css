@@ -1,0 +1,17 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+}
+
+.pagination svg {
+  width: var(--icon-inline);
+  height: var(--icon-inline);
+}
+
+.status {
+  font-size: var(--text-meta);
+  color: var(--color-text-muted);
+}

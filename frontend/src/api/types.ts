@@ -1,121 +1,17 @@
-export interface Session {
+// Contract types copied from the Django schemas (FE-06). Smartsheet IDs are strings, never numbers
+// (FE-12). Calendar dates are "AAAA-MM-DD"; instants are ISO 8601 with time zone.
+export type { Checklist, ChecklistItem, Evidence, HistoryEvent, InboxItem, ItemKind, ItemStatus, Proposal, Signals } from './checklistTypes'
+import type { ItemKind } from './checklistTypes'
+export type { AssigneeLink, CatalogSheet, LocalUser, SheetConfiguration, SheetMapping, SourceOverview, WorkloadRow } from './adminTypes'
+
+/** accounts/roles.py: groups in lower case, plus "superuser" or "admin" (staff). */
+export type Role = 'designer' | 'reviewer' | 'admin' | 'superuser'
+
+export interface Me {
   id: number
   username: string
   full_name: string
-  roles: string[]
-}
-
-export interface Assignee {
-  name: string
-  email: string
-  user_id: number | null
-}
-
-export interface Job {
-  sheet_id: string
-  sheet_name: string
-  row_id: string
-  project: string
-  title: string
-  status: string
-  job_date: string | null
-  assignees: Assignee[]
-  qc: { job_id: number; checklist_id: number | null; status: string | null; progress: number } | null
-}
-
-export interface JobList {
-  jobs: Job[]
-  unavailable_sheets: string[]
-}
-
-export interface JobFilters {
-  project: string
-  status: string
-  sheet_id: string
-  assignee: string
-  date_from: string
-  date_to: string
-}
-
-export interface SourceSheetPanel {
-  sheets: { sheet_id: string; name: string; is_enabled: boolean }[]
-  users: { id: number; username: string; full_name: string }[]
-}
-
-export interface AssigneeLink {
-  id: number
-  name: string
-  sheet_id: string
-  column_id: string
-  user_id: number | null
-  confirmed: boolean
-}
-
-export interface TemplateSummary {
-  id: number
-  name: string
-  current_version: number | null
-}
-
-export interface Evidence {
-  id: number
-  url: string
-  note: string
-  has_file: boolean
-  is_withdrawn: boolean
-  withdrawn_reason: string
-}
-
-export interface ChecklistItem {
-  id: number
-  section_title: string
-  text: string
-  help_text: string
-  status: 'pending' | 'done' | 'not_applicable'
-  kind: 'check' | 'text' | 'number' | 'file' | 'link'
-  origin: 'template' | 'added'
-  required: boolean
-  evidence_required: boolean
-  value: unknown
-  na_reason: string
-  verified_by_name: string | null
-  evidence: Evidence[]
-}
-
-export interface Checklist {
-  id: number
-  status: string
-  owner_id: number
-  owner_name: string
-  title: string
-  sheet_id: string
-  row_id: string
-  progress: number
-  items: ChecklistItem[]
-}
-
-export interface InboxItem {
-  id: number
-  title: string
-  project: string
-  owner: string
-  submitted_at: string | null
-  review_round: number
-}
-
-export interface TemplateTask {
-  id: number
-  text: string
-  help_text: string
-  kind: ChecklistItem['kind']
-  required: boolean
-  evidence_required: boolean
-}
-
-export interface TemplateVersion {
-  id: number
-  number: number
-  sections: { id: number; title: string; items: TemplateTask[] }[]
+  roles: Role[]
 }
 
 export interface PageMetadata {
@@ -129,25 +25,74 @@ export interface Page<T> extends PageMetadata {
   items: T[]
 }
 
-export interface CatalogSheet {
-  sheet_id: string
+export interface Assignee {
   name: string
-  configured: boolean
+  email: string
+  user_id: number | null
 }
 
-export interface SheetMapping {
-  name: string
-  is_enabled: boolean
-  project_column_id: string
-  title_column_id: string
-  status_column_id: string
-  date_column_id: string
-  assignee_column_ids: string[]
+export type QcStatus = 'in_progress' | 'submitted' | 'returned' | 'approved'
+
+export interface QcSummary {
+  job_id: number
+  checklist_id: number | null
+  status: QcStatus | null
+  progress: number
 }
 
-export interface SheetConfiguration {
+export interface Job {
   sheet_id: string
+  sheet_name: string
+  row_id: string
+  project: string
+  title: string
+  status: string
+  job_date: string | null
+  assignees: Assignee[]
+  qc: QcSummary | null
+}
+
+/** GET /api/jobs/page (JobPageOut). */
+export interface JobPage extends PageMetadata {
+  jobs: Job[]
+  unavailable_sheets: string[]
+}
+
+/** Filters that Django applies (JobFilters). Values travel as query strings. */
+export interface JobFilters {
+  project?: string
+  sheet_id?: string
+  assignee?: string
+  date_from?: string
+  date_to?: string
+}
+
+export interface TemplateSummary {
+  id: number
   name: string
-  columns: { id: string; title: string; kind: string }[]
-  configuration: SheetMapping | null
+  description: string
+  current_version: number | null
+}
+
+export interface TemplateTask {
+  id: number
+  text: string
+  help_text: string
+  kind: ItemKind
+  required: boolean
+  evidence_required: boolean
+}
+
+export interface TemplateVersion {
+  id: number
+  template_id: number
+  number: number
+  published_at: string | null
+  sections: { id: number; title: string; items: TemplateTask[] }[]
+}
+
+export interface ErrorBody {
+  code: string
+  message: string
+  details: Record<string, unknown>
 }

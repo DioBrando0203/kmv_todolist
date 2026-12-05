@@ -1,0 +1,45 @@
+.list {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.row {
+  display: grid;
+  gap: var(--space-2);
+  min-height: var(--row-job);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.block {
+  display: block;
+  height: 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-subtle);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.wide {
+  width: 55%;
+}
+
+.narrow {
+  width: 30%;
+}
+
+.card {
+  width: 100%;
+  border-radius: var(--radius-card);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}

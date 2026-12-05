@@ -1,0 +1,31 @@
+.button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+}
+
+.button svg {
+  width: var(--icon-nav);
+  height: var(--icon-nav);
+}
+
+.sm {
+  width: var(--control-sm);
+  height: var(--control-sm);
+}
+
+.lg {
+  width: var(--control-lg);
+  height: var(--control-lg);
+  color: var(--color-text);
+}

@@ -1,0 +1,30 @@
+.preview,
+.previewSection {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.previewTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.previewSection {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  gap: 0;
+}
+
+.previewList {
+  margin: 0;
+  padding: var(--space-2) var(--space-5);
+  list-style: none;
+}
+
+.previewList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}

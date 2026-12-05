@@ -1,0 +1,47 @@
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.icon svg {
+  width: 40px;
+  height: 40px;
+}
+
+.title {
+  font-size: var(--text-card-title);
+  line-height: var(--leading-card-title);
+  font-weight: var(--weight-semibold);
+}
+
+.text {
+  max-width: 52ch;
+  color: var(--color-text-muted);
+}
+
+.compact {
+  padding: var(--space-6) var(--space-4);
+}
+
+.compact .icon {
+  width: 56px;
+  height: 56px;
+}
+
+.compact .icon svg {
+  width: 28px;
+  height: 28px;
+}

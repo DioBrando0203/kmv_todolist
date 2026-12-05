@@ -1,0 +1,103 @@
+/* Design tokens: docs/diseno/TOKENS.md (UI-10 to UI-15). The only file with raw color values (FE-09). */
+:root {
+  /* UI-10 Color: KMV palette, light theme */
+  --color-bg: #fffbf7;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #fff7ef;
+  --color-border: #ebded3;
+  --color-border-strong: #8c7b70;
+  --color-text: #28211d;
+  --color-text-muted: #66574e;
+  --color-brand: #fc7401;
+  --color-brand-hover: #f68b31;
+  --color-on-brand: #28211d;
+  --color-accent: #9d3e00;
+  --color-accent-soft: #fff1e5;
+  --color-accent-text: #843500;
+  --color-accent-border: #dfaa83;
+  --color-focus: #a34400;
+  --color-brand-plate: #28211d;
+  --color-on-plate: #ffffff;
+
+  --color-neutral-text: #5c5048;
+  --color-neutral-bg: #f3ece6;
+  --color-info-text: #0369a1;
+  --color-info-bg: #e6f4fb;
+  --color-warning-text: #674a16;
+  --color-warning-bg: #fff4db;
+  --color-danger-text: #b42318;
+  --color-danger-bg: #fdecea;
+  --color-on-danger: #ffffff;
+  --color-success-text: #15803d;
+  --color-success-bg: #e9f7ef;
+  --color-brand-badge-text: #843500;
+  --color-brand-badge-bg: #ffead6;
+  --color-overlay: rgb(40 33 29 / 45%);
+
+  /* UI-11 Typography */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, monospace;
+  --text-caption: 12px;
+  --leading-caption: 16px;
+  --text-meta: 13px;
+  --leading-meta: 18px;
+  --text-base: 14px;
+  --leading-base: 20px;
+  --text-strong: 16px;
+  --leading-strong: 24px;
+  --text-card-title: 18px;
+  --leading-card-title: 24px;
+  --text-h1: 22px;
+  --leading-h1: 28px;
+  --text-display: 28px;
+  --leading-display: 36px;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+
+  /* UI-12 Space and sizes */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --control-sm: 32px;
+  --control-md: 36px;
+  --control-lg: 40px;
+  --row-job: 64px;
+  --row-item: 48px;
+  --sidebar-width: 248px;
+  --sidebar-collapsed: 72px;
+  --topbar-height: 56px;
+  --content-max: 1200px;
+  --page-gutter: 24px;
+
+  /* UI-13 Borders, radii and shadows */
+  --border-width: 1px;
+  --radius-control: 6px;
+  --radius-plate: 8px;
+  --radius-card: 10px;
+  --radius-dialog: 14px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(40 33 29 / 6%);
+  --shadow-2: 0 8px 24px rgb(40 33 29 / 12%);
+
+  /* UI-14 Icons */
+  --icon-nav: 20px;
+  --icon-inline: 16px;
+
+  /* UI-15 Motion */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-progress: 300ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --page-gutter: 16px;
+  }
+}
