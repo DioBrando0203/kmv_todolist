@@ -33,7 +33,7 @@ Revisor de QC:
 
 1. En **Plantillas**, crea la plantilla, agrega al borrador cada tarea (sección, nombre y ayuda opcional) y publica la versión.
 2. En **Revisión**, abre un checklist enviado y lee los comentarios y archivos. Si hace falta, responde en la tarea: el texto y el archivo quedan en la misma lista, marcados como respuesta de QC. Después registra la decisión.
-3. Las propuestas aprobadas se agregan al borrador de la plantilla. El historial, las señales y el muestreo aparecen durante la revisión.
+3. Las tareas que agregan los diseñadores quedan en la lista de cada trabajo; no pasan a la plantilla. El historial, las señales y el muestreo aparecen durante la revisión.
 
 Superusuario:
 

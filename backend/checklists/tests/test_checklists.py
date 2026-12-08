@@ -68,6 +68,18 @@ class ChecklistServiceTests(ChecklistTestMixin, TestCase):
         self.assertEqual((item.origin, item.added_by), ("added", self.designer))
         self.assertEqual(TemplateItem.objects.filter(section__version__template=self.template).count(), 3)
 
+    def test_reorder_is_local_validated_and_locked_on_submission(self):
+        checklist = self.start()
+        original = list(checklist.items.values_list('id', flat=True))
+        ordered = list(reversed(original))
+        services.reorder_items(self.designer, checklist.id, ordered)
+        self.assertEqual(list(checklist.items.values_list('id', flat=True)), ordered)
+        self.assertEqual(TemplateItem.objects.filter(section__version__template=self.template).count(), 3)
+        self.assertApiError('INVALID_ITEM_ORDER', services.reorder_items, self.designer, checklist.id, original[:-1])
+        checklist.status = 'submitted'
+        checklist.save()
+        self.assertApiError('CHECKLIST_LOCKED', services.reorder_items, self.designer, checklist.id, original)
+
     def test_every_change_creates_an_event(self):  # CA-05
         checklist = self.start()
         item = checklist.items.first()
@@ -94,10 +106,50 @@ class ChecklistServiceTests(ChecklistTestMixin, TestCase):
 
 
 class ChecklistApiTests(ChecklistTestMixin, TestCase):
+    def test_reorder_endpoint_keeps_template_unchanged(self):
+        checklist = self.start()
+        ids = list(checklist.items.values_list("id", flat=True))
+        self.client.force_login(self.designer)
+        response = self.client.post(
+            f"/api/checklists/{checklist.id}/items/reorder",
+            {"item_ids": ids[::-1]}, content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["id"] for item in response.json()["items"]], ids[::-1])
+        self.assertEqual(TemplateItem.objects.filter(section__version__template=self.template).count(), 3)
+
+    def test_added_task_never_proposes_template(self):
+        from checklists.models import ItemProposal
+
+        checklist = self.start()
+        self.client.force_login(self.designer)
+        response = self.client.post(
+            f"/api/checklists/{checklist.id}/items",
+            {"section_title": "Extra", "text": "Synthetic task", "propose": True},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertFalse(ItemProposal.objects.exists())
+
     def test_other_designer_gets_404(self):  # SPEC-01 CA-02
         checklist = self.start()
         self.client.force_login(make_user("persona2", DESIGNER))
         self.assertEqual(self.client.get(f"/api/checklists/{checklist.id}").status_code, 404)
+
+    def test_reviewer_assignment_controls_template_on_start(self):
+        from qc_templates.models import TemplateAssignment
+
+        assigned = published_template(self.reviewer, items=2, name="Assigned template")
+        TemplateAssignment.objects.filter(sheet_id="", project_reference="").update(template=assigned)
+        self.client.force_login(self.designer)
+        response = self.client.post(
+            "/api/checklists", {"sheet_id": SHEET_ID, "row_id": "1", "template_id": self.template.id},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(len(response.json()["items"]), 2)
+        TemplateAssignment.objects.filter(sheet_id="", project_reference="").update(template=self.template)
+        self.assertEqual(len(self.client.get(f"/api/checklists/{response.json()['id']}").json()["items"]), 2)
 
     def test_start_upload_and_download_evidence(self):
         self.client.force_login(self.designer)
@@ -119,6 +171,8 @@ class ChecklistApiTests(ChecklistTestMixin, TestCase):
             row for row in self.client.get("/api/templates").json()
             if row["name"] == "Prueba QC - Cotas y captura"
         )
+        from qc_templates.models import TemplateAssignment
+        TemplateAssignment.objects.filter(sheet_id='', project_reference='').update(template_id=template['id'])
         created = self.client.post(
             "/api/checklists", {"sheet_id": SHEET_ID, "row_id": "1", "template_id": template["id"]},
             content_type="application/json",

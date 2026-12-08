@@ -15,7 +15,7 @@ def display_name(user) -> str | None:
 class StartIn(Schema):
     sheet_id: str
     row_id: str
-    template_id: int
+    template_id: int | None = None
 
 
 class MarkIn(Schema):
@@ -29,6 +29,10 @@ class AddItemIn(Schema):
     text: str = Field(min_length=1, max_length=300)
     required: bool = False
     propose: bool = False
+
+
+class OrderIn(Schema):
+    item_ids: list[int]
 
 
 class WithdrawIn(Schema):
@@ -92,7 +96,13 @@ class ChecklistOut(Schema):
     row_id: str
     title: str
     progress: int
+    general_comment: str
     items: list[ItemOut]
+
+    @staticmethod
+    def resolve_general_comment(obj):
+        review = obj.reviews.exclude(comments='').order_by('-round').first()
+        return review.comments if review else ''
 
     @staticmethod
     def resolve_owner_name(obj):

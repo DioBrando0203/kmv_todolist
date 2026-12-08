@@ -89,8 +89,10 @@ def to_job_row(sheet: SourceSheet, row: dict, resolver: AssigneeResolver) -> Job
 def _matches(job: JobRow, filters) -> bool:
     if not job.is_in_design_process:
         return False
-    if filters.project and filters.project.casefold() not in job.project.casefold():
-        return False
+    if filters.project:
+        term = filters.project.casefold()
+        if term not in job.project.casefold() and term not in job.title.casefold():
+            return False
     if filters.status and filters.status.strip().casefold() != job.status.strip().casefold():
         return False
     if filters.assignee and filters.assignee not in job.user_ids:

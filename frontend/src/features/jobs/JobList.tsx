@@ -6,8 +6,7 @@
 // ============================================================================
 import { Link, useSearchParams } from 'react-router'
 import { numericId, projectRoute } from '../../lib/routes'
-import { useState, type FormEvent } from 'react'
-import type { JobFilters } from '../../api/types'
+import type { FormEvent } from 'react'
 import { Pagination } from '../../ui/Pagination'
 import { QueryState } from '../../ui/QueryState'
 import { jobDate } from '../../lib/jobDate'
@@ -15,19 +14,10 @@ import { useJobPage } from './queries'
 import { jobsText } from '../../i18n/es/jobs'
 import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
-import { Card, CardContent } from '../../ui/card'
+import { Card } from '../../ui/card'
 import { Input } from '../../ui/input'
 import { Label } from '../../ui/label'
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table'
-
-const fields: { key: keyof JobFilters; label: string; type: string }[] = [
-  { key: 'project', label: jobsText.filterProject, type: 'search' },
-  { key: 'status', label: jobsText.filterStatus, type: 'text' },
-  { key: 'sheet_id', label: jobsText.filterSheet, type: 'text' },
-  { key: 'assignee', label: jobsText.filterAssignee, type: 'number' },
-  { key: 'date_from', label: jobsText.from, type: 'date' },
-  { key: 'date_to', label: jobsText.to, type: 'date' },
-]
 
 export function JobList({ canFilter, qc, onExpired }: {
   canFilter: boolean
@@ -36,12 +26,9 @@ export function JobList({ canFilter, qc, onExpired }: {
 }) {
   const [params, setParams] = useSearchParams()
   const filters = new URLSearchParams()
-  for (const { key } of fields) {
-    const value = params.get(key)
-    if (canFilter && value !== null) filters.set(key, value)
-  }
+  const project = params.get('project')
+  if (canFilter && project) filters.set('project', project)
   const page = numericId(params.get('page') ?? undefined) ?? 1
-  const [dateError, setDateError] = useState(false)
   const query = new URLSearchParams(filters)
   if (qc) query.set('qc', qc)
   const { result, retry } = useJobPage(query.toString(), page, onExpired)
@@ -51,22 +38,12 @@ export function JobList({ canFilter, qc, onExpired }: {
 
   function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const params = new URLSearchParams()
-    for (const { key } of fields) {
-      const value = String(form.get(key) ?? '').trim()
-      if (value) params.set(key, value)
-    }
-    const from = params.get('date_from')
-    const to = params.get('date_to')
-    setDateError(Boolean(from && to && from > to))
-    if (from && to && from > to) return
-    setParams(params)
+    const value = String(new FormData(event.currentTarget).get('project') ?? '').trim()
+    setParams(value ? { project: value } : {})
   }
 
   function clear() {
     setParams({})
-    setDateError(false)
   }
 
   return (
@@ -77,23 +54,16 @@ export function JobList({ canFilter, qc, onExpired }: {
         </h1>
         {qc === 'open' && <p className="text-sm text-muted-foreground">{jobsText.yourPending}</p>}
       </div>
-      {canFilter && <Card size="sm"><CardContent>
-        <form key={filters.toString()} onSubmit={apply} className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {fields.map(({ key, label, type }) => (
-              <div key={key} className="space-y-1.5">
-                <Label htmlFor={'job-filter-' + key}>{label}</Label>
-                <Input id={'job-filter-' + key} name={key} type={type} defaultValue={filters.get(key) ?? ''} min={type === 'number' ? 1 : undefined} />
-              </div>
-            ))}
+      {canFilter && <form key={filters.toString()} onSubmit={apply} className="flex flex-wrap items-end gap-3">
+          <div className="w-full max-w-sm space-y-1.5">
+            <Label htmlFor="job-filter-project">{jobsText.filterProject}</Label>
+            <Input id="job-filter-project" name="project" type="search" defaultValue={project ?? ''} />
           </div>
-          {dateError && <p role="alert" className="text-destructive">{jobsText.dateError}</p>}
           <div className="flex gap-2">
             <Button size="sm">{jobsText.apply}</Button>
             <Button size="sm" variant="outline" type="button" onClick={(event) => { event.currentTarget.form?.reset(); clear() }}>{jobsText.clear}</Button>
           </div>
-        </form>
-      </CardContent></Card>}
+        </form>}
       {unavailable.length > 0 && (
         <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm">
           {jobsText.unavailable} {unavailable.join(', ')}. <Button size="sm" variant="outline" onClick={retry}>{jobsText.refresh}</Button>

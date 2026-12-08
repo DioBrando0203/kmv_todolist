@@ -37,7 +37,7 @@ export function TaskCard({ item, path, ownerId, editable, canVerify, onExpired, 
     if (!(await action.mark(itemPath, done ? 'pending' : 'done'))) setMarked(null)
   }
 
-  return <li id={'qc-task-' + item.id} tabIndex={-1} data-status={item.status}
+  return <div id={'qc-task-' + item.id} tabIndex={-1} data-status={item.status}
     className="space-y-2 px-4 py-3 outline-none focus-visible:bg-accent">
     <div className="flex items-start gap-3">
       <Checkbox id={boxId} checked={done} disabled={!editable} onCheckedChange={() => void toggle()}
@@ -56,5 +56,5 @@ export function TaskCard({ item, path, ownerId, editable, canVerify, onExpired, 
         canWrite={editable || canVerify} reply={canVerify} onExpired={onExpired} onSaved={onSaved} />
     </div>
     {action.error && <p role="alert" className="pl-8 text-sm text-destructive">{action.error}</p>}
-  </li>
+  </div>
 }

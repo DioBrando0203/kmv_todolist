@@ -5,6 +5,7 @@
 //  - El diseñador agrega tareas y envía; el revisor de QC responde, verifica y decide.
 // ============================================================================
 import { Link } from 'react-router'
+import { ArrowDown, ArrowUp } from 'lucide-react'
 import { routes } from '../../lib/routes'
 import type { Session } from '../../api/types'
 import { QueryState } from '../../ui/QueryState'
@@ -13,7 +14,7 @@ import { Button } from '../../ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '../../ui/card'
 import { Progress } from '../../ui/progress'
 import { checklistText, qcLabels } from '../../i18n/es/checklists'
-import { useChecklist } from './queries'
+import { useChecklist, useChecklistAction } from './queries'
 import { DesignerActions, ReviewerActions } from './ChecklistActions'
 import { TaskCard } from './TaskCard'
 import { ReviewSignals } from './ReviewSignals'
@@ -31,13 +32,20 @@ export function ChecklistView({ id, session, onExpired, review = false }: {
 }) {
   const path = '/checklists/' + id
   const { result, retry } = useChecklist(path, onExpired)
+  const action = useChecklistAction(onExpired, retry)
   const checklist = result?.data
   if (!checklist) return <QueryState error={result?.error} retry={retry} />
   const isOwner = session.id === checklist.owner_id
   const editable = !review && isOwner && ['in_progress', 'returned'].includes(checklist.status)
   const canReview = review && !isOwner && session.roles.includes('reviewer') && checklist.status === 'submitted'
   const resolved = checklist.items.filter((item) => item.status !== 'pending').length
-  const sections = [...new Set(checklist.items.map((item) => item.section_title))]
+  const items = checklist.items
+  function move(index: number, offset: number) {
+    const ids = items.map((item) => item.id)
+    const other = index + offset
+    ;[ids[index], ids[other]] = [ids[other], ids[index]]
+    void action.reorder(path, ids)
+  }
   const props = { path, onExpired, onSaved: retry }
 
   return <div className="space-y-6">
@@ -63,14 +71,20 @@ export function ChecklistView({ id, session, onExpired, review = false }: {
     </Card>
     {canReview && <ReviewSignals key={checklist.items.map((item) => item.verified_by_name ?? '').join('|')}
       path={path} items={checklist.items} onExpired={onExpired} />}
-    {sections.map((section) => <section key={section} className="space-y-2">
-      <h3 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{section}</h3>
-      <Card className="gap-0 py-0">
-        <ul className="divide-y">{checklist.items.filter((item) => item.section_title === section).map((item) =>
-          <TaskCard key={item.id} item={item} ownerId={checklist.owner_id} editable={editable} canVerify={canReview} {...props} />)}
-        </ul>
-      </Card>
-    </section>)}
+    {checklist.general_comment && <section className="space-y-2">
+      <h3 className="font-semibold">{checklistText.generalComment}</h3>
+      <p className="whitespace-pre-wrap text-sm">{checklist.general_comment}</p>
+    </section>}
+    <Card className="gap-0 py-0">
+      <ul className="divide-y">{items.map((item, index) => <li key={item.id}>
+        <TaskCard item={item} ownerId={checklist.owner_id} editable={editable} canVerify={canReview} {...props} />
+        {editable && <div className="flex justify-end gap-1 px-4 pb-2">
+          <Button size="icon" variant="ghost" aria-label={checklistText.moveUp + ': ' + item.text} disabled={action.pending || index === 0} onClick={() => move(index, -1)}><ArrowUp aria-hidden /></Button>
+          <Button size="icon" variant="ghost" aria-label={checklistText.moveDown + ': ' + item.text} disabled={action.pending || index === items.length - 1} onClick={() => move(index, 1)}><ArrowDown aria-hidden /></Button>
+        </div>}
+      </li>)}</ul>
+    </Card>
+    {action.error && <p role="alert" className="text-destructive">{action.error}</p>}
     {editable && <DesignerActions {...props} />}
     {canReview && <ReviewerActions {...props} />}
     <ChecklistHistory path={path} status={checklist.status} onExpired={onExpired} />

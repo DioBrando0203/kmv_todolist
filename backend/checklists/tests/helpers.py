@@ -11,6 +11,7 @@ from common.errors import ApiError
 from common.testing import make_user
 from jobs.testing import SHEET_ID, make_row, make_sheet
 from qc_templates.testing import published_template
+from qc_templates.models import TemplateAssignment
 
 
 class ChecklistTestMixin:
@@ -35,12 +36,14 @@ class ChecklistTestMixin:
         self.designer = make_user("persona1", DESIGNER)
         self.reviewer = make_user("revisor1", REVIEWER)
         self.template = published_template(self.reviewer, items=3)
+        TemplateAssignment.objects.create(template=self.template)
         patcher = patch("jobs.smartsheet.client.get_rows", return_value=[make_row(1, contacts=["persona1"])])
         patcher.start()
         self.addCleanup(patcher.stop)
 
     def start(self, user=None, template=None):
         template = template or self.template
+        TemplateAssignment.objects.update_or_create(sheet_id='', project_reference='', defaults={'template': template})
         return services.start_checklist(user or self.designer, SHEET_ID, "1", template.id)
 
     def assertApiError(self, code, function, *args, **kwargs):

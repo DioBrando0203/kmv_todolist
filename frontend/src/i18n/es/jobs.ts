@@ -11,7 +11,7 @@ export const jobsText = {
   from: 'Desde',
   to: 'Hasta',
   dateError: 'La fecha inicial debe ser anterior o igual a la final.',
-  apply: 'Aplicar filtros',
+  apply: 'Buscar',
   clear: 'Limpiar',
   unavailable: 'Smartsheet no respondió para',
   refresh: 'Actualizar',

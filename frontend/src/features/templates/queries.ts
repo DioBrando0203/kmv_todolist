@@ -21,7 +21,9 @@ export function useTemplateActions(onExpired: () => void, onSaved: () => void) {
   return {
     pending, error,
     create: (fields: object, onSuccess: () => void) => run('/templates', 'POST', fields, onSuccess),
+    reorder: (path: string, item_ids: number[]) => run(path + '/items/reorder', 'POST', { item_ids }),
     publish: (id: number) => run('/templates/drafts/' + id + '/publish', 'POST'),
+    deleteTask: (path: string, id: number) => run(path + '/items/' + id + '/remove', 'POST'),
     saveTask: (path: string, id: number | undefined, fields: object, onSuccess: () => void) =>
       run(id ? path + '/items/' + id : path + '/items', id ? 'PATCH' : 'POST', fields, onSuccess),
   }

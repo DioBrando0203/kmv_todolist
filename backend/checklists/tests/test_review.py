@@ -55,6 +55,14 @@ class ReviewTests(ChecklistTestMixin, TestCase):
         rounds = list(Review.objects.filter(checklist=checklist).values_list("round", "decision"))
         self.assertEqual(rounds, [(1, "returned"), (2, "approved")])
 
+    def test_general_comment_visible_after_review(self):
+        checklist = self.start()
+        review.submit(self.designer, checklist.id)
+        review.decide(self.reviewer, checklist.id, "returned", "Synthetic general comment")
+        self.client.force_login(self.designer)
+        response = self.client.get(f"/api/checklists/{checklist.id}")
+        self.assertEqual(response.json()["general_comment"], "Synthetic general comment")
+
     def test_approved_checklist_is_locked(self):  # CA-05
         checklist = self.ready_checklist()
         review.submit(self.designer, checklist.id)

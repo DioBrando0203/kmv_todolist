@@ -63,7 +63,6 @@ export function AppSidebar({ isDesigner, canReview, isSuperuser }: {
               </>}
               {canReview && <>
                 <NavItem to={routes.review} end>{appText.review}</NavItem>
-                <NavItem to={routes.proposals}>{appText.proposals}</NavItem>
                 <NavItem to={routes.templates}>{appText.templates}</NavItem>
               </>}
             </Section>

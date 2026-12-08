@@ -33,6 +33,7 @@ export interface Checklist {
   sheet_id: string
   row_id: string
   progress: number
+  general_comment: string
   items: ChecklistItem[]
 }
 
@@ -48,6 +49,7 @@ export interface InboxItem {
 export interface TemplateSummary {
   id: number
   name: string
+  description: string
   current_version: number | null
 }
 

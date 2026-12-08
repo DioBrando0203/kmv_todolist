@@ -6,7 +6,7 @@ Relacionadas: RQ-07, RQ-09, MD-09, MD-10, MD-13, MD-14, MD-16 a MD-18, PEN-07, P
 
 ## Objetivo
 
-Que el revisor de QC confirme que las pruebas se hicieron antes de que el trabajo se dé por terminado, y que la plantilla aprenda de lo que agregan los diseñadores.
+Que el revisor de QC confirme que las pruebas se hicieron antes de que el trabajo se dé por terminado.
 
 ## Comportamiento
 
@@ -16,9 +16,9 @@ Que el revisor de QC confirme que las pruebas se hicieron antes de que el trabaj
 4. Aprobar: `decision = approved`. El checklist pasa a `approved` y queda de sólo lectura. El cierre de QC se registra en PostgreSQL. El estado operativo se sigue consultando en Smartsheet (SPEC-06).
 5. Devolver: `decision = returned` con comentarios obligatorios. El checklist pasa a `returned`, sube `review_round` y el diseñador vuelve a editar y reenvía.
 6. Cada decisión crea un `Review` (una por ronda) y un `audit.Event`.
-7. Propuestas: los ítems agregados que el diseñador propuso aparecen al revisor. Aceptar copia el ítem a un borrador de la plantilla (sin publicarlo); rechazar lo deja como estaba. Publicar sigue el flujo de SPEC-02.
+7. Tareas agregadas: las que agrega el diseñador quedan sólo en la lista de su trabajo y el revisor las ve en ese detalle. No son propuestas ni se administran aparte; la plantilla cambia sólo desde **Plantillas** (2026-12-08).
 
-El revisor abre la bandeja desde **Revisión** en React. El detalle muestra tareas, evidencias e historial y permite aprobar o devolver con comentarios. Las propuestas se resuelven desde **Plantillas**.
+El revisor abre la bandeja desde **Revisión** en React. El detalle muestra tareas, evidencias e historial y permite aprobar o devolver con comentarios.
 
 ## Criterios de aceptación
 - CA-01 Enviar con ítems `pending` funciona (cambiado el 2026-12-08 por PEN-18; antes fallaba con `CHECKLIST_NOT_SUBMITTABLE`).
@@ -26,8 +26,8 @@ El revisor abre la bandeja desde **Revisión** en React. El detalle muestra tare
 - CA-03 Devolver sin comentarios falla con `REVIEW_COMMENTS_REQUIRED`.
 - CA-04 Tras una devolución y un reenvío, el checklist tiene dos `Review` (rondas 1 y 2).
 - CA-05 Un checklist `approved` rechaza cualquier cambio con `CHECKLIST_LOCKED`.
-- CA-06 Aceptar una propuesta no cambia la versión publicada de la plantilla.
-- CA-07 Sólo el revisor puede acceder a la bandeja y resolver propuestas.
+- CA-06 Una tarea agregada por el diseñador queda sólo en su lista: no crea propuestas ni cambia la plantilla.
+- CA-07 Sólo el revisor puede acceder a la bandeja.
 - CA-08 El revisor responde en una tarea (comentario o archivo) sólo mientras el checklist está `submitted`; antes falla con `CHECKLIST_NOT_SUBMITTED`. En ese estado el diseñador no comenta (`CHECKLIST_LOCKED`). Quien es dueño del checklist nunca responde como revisor (RQ-09).
 
 ## Preguntas abiertas

@@ -4,7 +4,6 @@ export const routes = {
   returnedJobs: '/returned',
   login: '/login',
   review: '/review',
-  proposals: '/review/proposals',
   templates: '/templates',
   users: '/settings/users',
   sheets: '/settings/sheets',

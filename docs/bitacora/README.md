@@ -426,9 +426,79 @@ Cambios: `JobFilters.qc` (`open`, `sent`, `returned`) y `_qc_view` en `jobs/serv
 Evidencia: frontend en la copia (B-14): `pnpm lint` y `pnpm build` correctos, `node --test tests/queryState.test.ts` con 2 de 2. Backend: sintaxis revisada con `ast`; `manage.py test` no se corrió (B-12).
 Notas: el usuario fue afinando el pedido en tres mensajes; quedó en tres vistas con el orden que dio. Esto reemplaza la aclaración anterior de que el proyecto seguía en la vista principal tras «QC»: ahora pasa a Listos.
 
-## 2026-12-08 16:56 -05:00 Revisi?n del avance actual
+## 2026-12-08 16:56 -05:00 Revisión del avance actual
 
 Estado: terminada
-Cambios: registro del pedido y de la revisi?n; sin cambios de aplicaci?n.
-Evidencia: lectura de documentaci?n, archivos principales y estado de Git; no se ejecutaron pruebas ni se inici? el servidor.
-Notas: las ?ltimas verificaciones y validaciones en navegador siguen pendientes seg?n el roadmap.
+Cambios: registro del pedido y de la revisión; sin cambios de aplicación.
+Evidencia: lectura de documentaci?n, archivos principales y estado de Git; no se ejecutaron pruebas ni se inició el servidor.
+Notas: las últimas verificaciones y validaciones en navegador siguen pendientes seg?n el roadmap.
+
+## 2026-12-08 16:59 -05:00 Continuación del diseño por vista (PEN-16)
+
+Estado: parcial
+Cambios: tema y componentes existentes en revisión, propuestas, plantillas, usuarios, hojas y pendientes por persona; sin cambios de lógica.
+Evidencia: `pnpm lint` y `pnpm build` pasaron en Windows; búsquedas de fetch y colores sin hallazgos. `sidebar.tsx` supera 200 líneas, pero FE-05 exceptúa los componentes generados por shadcn.
+Notas: falta validar las vistas en navegador, en escritorio y móvil.
+
+## 2026-12-08 17:04 -05:00 Revisión de reglas y diseño
+
+Estado: parcial
+Cambios: espaciado en formularios y listas, foco en selectores y jerarquía de acciones; corregida la interpretación de FE-05 para sidebar.
+Evidencia: `pnpm lint`, `pnpm build` y `git diff --check` pasaron; búsquedas de colores y fetch sin hallazgos.
+Notas: pendiente validar visualmente y con teclado en navegador, escritorio y móvil.
+
+## 2026-12-08 17:09 -05:00 Criterios permanentes de UI y UX
+
+Estado: terminada
+Cambios: criterios de consistencia, jerarquía, simplicidad, respuesta, adaptabilidad y accesibilidad en la guía del frontend; referencia en P-11 y registro del pedido.
+Evidencia: revisión de documentos y del enlace; sólo documentación, sin pruebas de aplicación.
+Notas: la validación visual y con teclado se registra pendiente si no se realiza.
+
+## 2026-12-08 17:13 -05:00 Formularios en vistas separadas (PEN-16)
+
+Estado: parcial
+Cambios: rutas propias para creación y edición de usuarios, plantillas y tareas de plantilla, y vinculación de responsables; regla de diseño y specs actualizadas.
+Evidencia: `pnpm lint`, `pnpm build` y `git diff --check` pasaron en Windows.
+Notas: pendiente comprobar rutas y operaciones en navegador; se conserva la edición directa de tareas del checklist.
+
+## 2026-12-08 17:23 -05:00 Buscador por proyecto o tracking
+
+Estado: parcial
+Cambios: la lista muestra un solo buscador; la API busca por nombre o tracking sin distinguir mayúsculas y conserva los permisos. Specs y PEN-11 actualizados.
+Evidencia: `pnpm lint` y `pnpm build` correctos; `manage.py check`, `makemigrations --check --dry-run` y 87 pruebas de Django pasaron.
+Notas: falta comprobar la vista en navegador.
+
+## 2026-12-08 17:36 -05:00 Tareas y plantilla simples (PEN-18)
+
+Estado: parcial
+Cambios: tareas agregadas sin propuesta; alta por nombre y botón más, orden de tareas en borrador y en copia local, comentario general de revisión visible; se conservan comentarios y archivos por tarea. Specs y roadmap actualizados.
+Evidencia: `pnpm lint`, `pnpm build`, `manage.py check`, `makemigrations --check --dry-run` y 91 pruebas de Django pasaron; prueba adicional de la ruta de orden pasó por separado.
+Notas: al reordenar un borrador sus tareas se agrupan en la primera sección, sin cambiar versiones publicadas ni listas iniciadas. Falta validar en navegador con los roles.
+
+## 2026-12-08 17:38 -05:00 Usuarios en la vinculación de responsables
+
+Estado: parcial
+Cambios: el selector y la cuenta vinculada muestran sólo el nombre de usuario local; se actualizó SPEC-08.
+Evidencia: `pnpm lint` y `pnpm build` pasaron; sin prueba en navegador.
+Notas: pendiente la respuesta sobre conservar o retirar la pantalla de vinculación manual.
+
+## 2026-12-08 17:43 -05:00 Alcance de plantillas por proyecto y hoja (PEN-19)
+
+Estado: parcial
+Cambios: pedido y pendiente registrados; revisado el inicio actual del checklist y el modelo de plantillas.
+Evidencia: lectura del código y SPEC-02; no se modificó la aplicación ni se ejecutaron pruebas.
+Notas: pendientes las respuestas sobre selección, prioridad y alcance del proyecto; las listas iniciadas conservan su copia (ADR-09).
+
+## 2026-12-08 17:50 -05:00 El revisor asigna plantillas (PEN-19)
+
+Estado: parcial
+Cambios: vista y API de asignaciones por tracking dentro de hoja, hoja y todos; el backend selecciona la más específica al iniciar y el diseñador no elige. Las listas existentes conservan su copia. Nueva migración `qc_templates.0003`. Specs, modelo y roadmap actualizados.
+Evidencia: `pnpm lint`, `pnpm build`, `manage.py check`, `makemigrations --check --dry-run` y 95 pruebas de Django pasaron; tres pruebas adicionales del alcance y consulta pasaron. SQL y plan revisados; `migrate qc_templates 0003` terminó con OK.
+Notas: faltan las asignaciones operativas y comprobar el recorrido en navegador. Sin asignación publicada, la lista nueva no se inicia.
+
+## 2026-12-08 18:15 -05:00 Sin pantalla de propuestas (PEN-18)
+
+Estado: terminada
+Cambios: borrados `features/review/ProposalsPage.tsx` y `TemplateProposals.tsx`; quitados la ruta `/review/proposals`, sus consultas, su invalidación y sus textos. SPEC-01, SPEC-04 (punto 7, CA-06 y CA-07), contexto, guía del frontend y PEN-18 actualizados.
+Evidencia: `pnpm lint` y `pnpm build` correctos en una copia de `frontend` (B-14); búsqueda sin referencias a propuestas en `frontend/src`.
+Notas: `/review/proposals` ahora muestra «Página no encontrada». En el backend quedan sin uso los endpoints `/api/proposals`, `ItemProposal` y el campo `propose`; no se borraron sin pedido.

@@ -34,9 +34,12 @@ export const router = createBrowserRouter([
               children: [
                 { path: 'review', ...screen(() => import('../features/review/InboxPage')) },
                 { path: 'review/:checklistId', ...screen(checklist) },
-                { path: 'review/proposals', ...screen(() => import('../features/review/ProposalsPage')) },
                 { path: 'templates', ...screen(() => import('../features/templates/TemplatesPage')) },
+                { path: 'templates/:templateId/edit', ...screen(() => import('../features/templates/TemplateEditPage')) },
+                { path: 'templates/assignments', ...screen(() => import('../features/templates/TemplateAssignmentsPage')) },
+                { path: 'templates/new', ...screen(() => import('../features/templates/TemplatesPage')) },
                 { path: 'templates/drafts/:versionId', ...screen(() => import('../features/templates/TemplatesPage')) },
+                { path: 'templates/drafts/:versionId/items/:itemId', ...screen(() => import('../features/templates/TemplatesPage')) },
               ],
             },
             {
@@ -47,7 +50,9 @@ export const router = createBrowserRouter([
                 { path: 'settings/sheets/new', ...screen(sourceSheets) },
                 { path: 'settings/sheets/:sheetId', ...screen(sourceSheets) },
                 { path: 'settings/assignees', ...screen(sourceSheets) },
+                { path: 'settings/assignees/:sheetId/:linkId', ...screen(sourceSheets) },
                 { path: 'settings/users', ...screen(() => import('../features/users/UsersPage')) },
+                { path: 'settings/users/:accountId', ...screen(() => import('../features/users/UsersPage')) },
               ],
             },
             { path: '*', element: <NotFound /> },

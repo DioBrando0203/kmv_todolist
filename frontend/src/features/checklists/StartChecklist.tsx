@@ -1,15 +1,14 @@
 // ============================================================================
 //  StartChecklist  ·  Vista previa de la plantilla publicada e inicio del checklist
 //  - Muestra sólo los nombres de las tareas por sección, sin requisitos (PEN-18).
-//  - Con varias plantillas publicadas, el diseñador elige una primero.
+//  - Se usa la plantilla asignada por el revisor.
 // ============================================================================
-import { useState } from 'react'
 import { checklistText } from '../../i18n/es/checklists'
 import type { Job, TemplateSummary } from '../../api/types'
 import { QueryState } from '../../ui/QueryState'
 import { Button } from '../../ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../ui/card'
-import { useChecklistAction, usePublishedTemplates, usePublishedVersion } from './queries'
+import { useAssignedTemplate, useChecklistAction, usePublishedVersion } from './queries'
 
 interface Props {
   job: Job
@@ -41,7 +40,7 @@ function PublishedChecklist({ template, job, onExpired, onStarted }: Props & { t
       {action.error && <p role="alert" className="text-destructive">{action.error}</p>}
     </CardContent>
     <CardFooter className="justify-end">
-      <Button disabled={action.pending} onClick={() => void action.start(job.sheet_id, job.row_id, template.id)}>
+      <Button disabled={action.pending} onClick={() => void action.start(job.sheet_id, job.row_id)}>
         {action.pending ? checklistText.starting : checklistText.start}
       </Button>
     </CardFooter>
@@ -49,23 +48,8 @@ function PublishedChecklist({ template, job, onExpired, onStarted }: Props & { t
 }
 
 export function StartChecklist(props: Props) {
-  const { result, retry } = usePublishedTemplates(props.onExpired)
-  const [selectedId, setSelectedId] = useState('')
-  const templates = result?.data?.filter((template) => template.current_version !== null)
-
-  if (!templates) return <QueryState error={result?.error} retry={retry} />
-  if (!templates.length) return <p className="text-sm text-muted-foreground">{checklistText.missingTemplate}</p>
-  const selected = templates.length === 1 ? templates[0] : templates.find((template) => String(template.id) === selectedId)
-
-  return <div className="space-y-4">
-    {templates.length > 1 && <div className="space-y-2">
-      <p className="text-sm font-medium">{checklistText.selectTemplate}</p>
-      <div className="flex flex-wrap gap-2">{templates.map((template) => {
-        const active = selected?.id === template.id
-        return <Button key={template.id} size="sm" variant={active ? 'default' : 'outline'} aria-pressed={active}
-          onClick={() => setSelectedId(String(template.id))}>{template.name}</Button>
-      })}</div>
-    </div>}
-    {selected && <PublishedChecklist key={selected.id} template={selected} {...props} />}
-  </div>
+  const { result, retry } = useAssignedTemplate(props.job.sheet_id, props.job.row_id, props.onExpired)
+  if (!result?.data) return <QueryState error={result?.error} retry={retry} />
+  if (!result.data.template) return <p className="text-sm text-muted-foreground">{checklistText.missingAssignment}</p>
+  return <PublishedChecklist template={result.data.template} {...props} />
 }

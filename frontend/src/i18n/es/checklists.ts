@@ -7,6 +7,9 @@ export const qcLabels: Record<string, string> = {
 
 export const checklistText = {
   title: 'Lista de tareas',
+  moveUp: 'Subir tarea',
+  moveDown: 'Bajar tarea',
+  generalComment: 'Comentario general',
   resolved: 'tareas resueltas',
   progress: 'Avance de la lista',
   required: 'Obligatoria',
@@ -48,6 +51,7 @@ export const checklistText = {
   version: 'Versión',
   starting: 'Iniciando…',
   start: 'Empezar lista de tareas',
+  missingAssignment: 'El revisor aún no asignó una plantilla a este proyecto.',
   missingTemplate: 'Aún no hay una plantilla publicada. El revisor puede publicarla desde Plantillas.',
   publishedTemplate: 'Plantilla publicada',
   selectTemplate: 'Seleccionar plantilla',
@@ -85,6 +89,7 @@ export const eventLabels: Record<string, string> = {
   created: 'Empezó la lista',
   item_marked: 'Actualizó una tarea',
   item_added: 'Agregó una tarea',
+  items_reordered: 'Ordenó las tareas',
   evidence_added: 'Comentó o adjuntó un archivo',
   evidence_withdrawn: 'Retiró un comentario o archivo',
   submitted: 'Envió a revisión',

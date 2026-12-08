@@ -51,3 +51,7 @@ Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se di
 - MD-17 `reviewer` de un `Review` nunca es el `owner` del checklist (RQ-09).
 - MD-18 Un checklist `approved` es de sólo lectura para todos.
 - MD-19 Toda transición de estado y toda marca de ítem crea un `Event` en la misma transacción.
+
+## Asignaciones de plantilla (PEN-19)
+
+`qc_templates.TemplateAssignment`: plantilla y alcance único (`sheet_id`, `project_reference`); ambos vacíos representan todos, sólo hoja representa la hoja y ambos representan un tracking dentro de la hoja. No modifica checklists existentes.

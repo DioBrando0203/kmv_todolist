@@ -60,6 +60,8 @@ class JobApiTests(TestCase):
 
     def test_designer_views_by_checklist_state(self):  # SPEC-06 CA-09
         template = published_template(self.admin)
+        from qc_templates.models import TemplateAssignment
+        TemplateAssignment.objects.create(template=template)
         checklist = checklist_services.start_checklist(self.designer, SHEET_ID, "2", template.id)
         self.assertEqual(self.row_ids(self.designer, "?qc=open"), ["1", "2"])
         Checklist.objects.filter(pk=checklist.pk).update(status=Checklist.Status.SUBMITTED)
@@ -74,6 +76,11 @@ class JobApiTests(TestCase):
         self.assertEqual(self.row_ids(self.admin, "?project=0002"), ["2"])
         query = f"?assignee={self.other.id}&date_from=2026-12-01&date_to=2026-12-31"
         self.assertEqual(self.row_ids(self.admin, query), ["2"])
+
+    def test_project_search_matches_title_and_tracking_with_permissions(self):
+        self.assertEqual(self.row_ids(self.admin, '?project=synthetic%20JOB%202'), ['2'])
+        self.assertEqual(self.row_ids(self.designer, '?project=0002'), ['2'])
+        self.assertEqual(self.row_ids(self.designer, '?project=synthetic%20job%203'), [])
 
     def test_staff_can_filter_all_pending_jobs(self):
         staff = make_user("staff1")

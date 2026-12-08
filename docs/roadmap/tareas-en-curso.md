@@ -12,6 +12,28 @@ Cuando llega un pedido nuevo:
 
 ## Pedidos, tal como llegaron
 
+- **2026-12-08:** "http://localhost:5173/review/proposals ya te dije q propuestas no existen, solo son listas o cosas q los diseñadores van agregando pocoo a poco no es necesario q se administre solo q se quede en su detalle de cada uno" (ver §17; PEN-18).
+
+- **2026-12-08:** "no olvides lo de editar y eliminar plantillas sigue siendo crud, la vista carga de trabajo no se entiende para q sirve?" (ver §16; PEN-05).
+
+- **2026-12-08:** "el diseñador no, el reviewer o [revisor] es quien elige q plantilla corresponde a q proyecto , a todos los proyectos o los q vengna por hoja entera" (PEN-19; nombre omitido por GEN-02).
+
+- **2026-12-08:** "ademas en plantillas deberia haber otra vista o subvista para q podamos enlazar o modal o advretencia para q podamos enlazar al proycto, hoja entenera, o atodos los demas como plantilla" (PEN-19; ver §15).
+
+- **2026-12-08:** "al momento de vincular responsables de usuarios con los nombres u hojas q se yo, a los usuarios solo dejalos en usuarios, no es neceassrio q busques o pongas reflejado nombres y demas" (ver §14).
+
+- **2026-12-08:** "la palabra no es proponer, PORQUE NUNCA PROPONE, simplemente añade como por decir otras filas q revisó o falto a [revisor] mandar a revisar, y NADA MAS  ademas al crear una tarea dentro de una plantilla solo es nombre y ir agregando las q se puedan con un icono de mas, nunca emjis y ya q se vayan sumando y q permita ordenar a mi gusto nada mas, igualmente los diseñadores pero no modificar la original , solo agregar lo q pudieron, y ojo siempre debe permanecer la opcion de cargar archvio o imagen y la observaciones o comentarios por tarea de [revisor] o reviwer para saber en cual de todas se quivoco y una seccion de comentario general, creo q eso ya lo tiene" (ver §13; nombres omitidos por GEN-02).
+
+- **2026-12-08:** "El filtro solo debe tener el buscador de proyecto o por tracking" (ver §12).
+
+- **2026-12-08:** ", me sigues creando tablas de la nada, o formularios encima  de otros formularios, por que se supone q yan o pasa eso, q ahora crearias un modal y ahi se crearia el detalle o siguiente vista del nuevo registro , xq cada detalle de cada cosa es un nuevo url o vista" (ver §11).
+
+- **2026-12-08:** "agregalo a la documentacion para q nunca falte" (criterios de UI y UX; ver §10).
+
+- **2026-12-08:** "verifica ps" (revisión de reglas y diseño; ver §9).
+
+- **2026-12-08:** "comencemos con la continuacion del diseño aplicando las mismas relas comienza por cada vista" (ver §8).
+
 - **2026-12-08:** "Revisa documentacion y el proyecto, si te fijas bien hay una preferencia en docs por el backend, se q hay para el front pero me gustaria q este acomodado como de mi repo [landing-atlas]" (ver §1 y §2).
 - **2026-12-08:** "solo revisa de momento no realices cambios" (ver §1).
 - **2026-12-08:** "[copia local de landing-atlas] solo quiero seguir las mismas instrucciones de codigo q ese proyectom no borres mas , es solo para el frontend q ahora esta feo" (ver §3).
@@ -107,7 +129,68 @@ Cuando llega un pedido nuevo:
 - No se borró lo que quedó sin uso (campos, endpoint de retiro, textos y estilos), por el pedido "no gastes tokens y ordenes en borrado".
 - Verificación: sintaxis de los archivos Python tocados; `pnpm lint` y `pnpm build` correctos en una copia de `frontend` (B-14); búsquedas de reglas del frontend sin hallazgos.
 
-### ?7 Revisar el avance actual
+### §7 Revisar el avance actual
 
-- [x] Revisar documentaci?n, archivos principales y estado local; comunicar pendientes y l?mites de la revisi?n.
-- Verificaci?n: lectura y consulta de Git; sin ejecutar pruebas ni iniciar servidores.
+- [x] Revisar documentación, archivos principales y estado local; comunicar pendientes y límites de la revisión.
+- Verificación: lectura y consulta de Git; sin ejecutar pruebas ni iniciar servidores.
+
+### §8 Continuar el diseño por vista (PEN-16)
+
+- [x] Aplicar componentes y estilos del tema a revisión, propuestas, plantillas, usuarios, hojas y pendientes por persona.
+- [ ] Validar las vistas en navegador, en escritorio y móvil.
+- Verificación: `pnpm lint` y `pnpm build` en Windows.
+
+### §9 Verificar reglas y diseño
+
+- [x] Revisar el código de las vistas modificadas y corregir espaciado, foco y jerarquía de acciones.
+- [ ] Verificar visualmente y con teclado en navegador, escritorio y móvil.
+- Verificación: `pnpm lint`, `pnpm build` y búsquedas de reglas en Windows.
+
+### §10 Documentar criterios de UI y UX
+
+- [x] Registrar los criterios permanentes y vincularlos a la receta de diseño por pantalla.
+- Verificación: revisión de los documentos y del enlace; sin cambios de aplicación.
+
+### §11 Separar creación y edición del listado (PEN-16)
+
+- [x] Separar creación y edición de usuarios, plantillas y sus tareas, y vinculación de responsables en vistas con URL propia, según la elección del usuario.
+- [x] `pnpm lint` y `pnpm build` pasaron.
+- [ ] Validar las rutas y formularios en navegador, escritorio y móvil.
+
+### §12 Buscador por proyecto o tracking (PEN-11)
+
+- [x] Mostrar sólo un buscador en la lista de proyectos y buscar por nombre o tracking en la API.
+- [x] Verificación: `pnpm lint`, `pnpm build`, `manage.py check`, `makemigrations --check --dry-run` y 87 pruebas de Django.
+- [ ] Verificar el resultado en navegador.
+
+### §13 Lista y plantilla simples (PEN-18)
+
+- [x] Quitar la propuesta al agregar tareas; añadir por nombre y ordenar tareas de la plantilla y la copia del trabajo, conservando comentarios y archivos por tarea.
+- [x] Mostrar el último comentario general no vacío del revisor; las decisiones permanecen en el historial.
+- [x] `pnpm lint`, `pnpm build`, Django check, migraciones y pruebas verificadas.
+- [ ] Verificar recorrido de diseñador y revisor en navegador.
+
+### §14 Simplificar usuarios al vincular responsables (PEN-15)
+
+- [x] Mostrar sólo el nombre de usuario de la cuenta local al vincular responsables; `pnpm lint` y `pnpm build` pasaron.
+- [?] Confirmar si se conserva la pantalla de vinculación manual.
+
+### §15 Vincular plantillas (PEN-19)
+
+- [x] El revisor asigna plantillas publicadas por tracking y hoja, por hoja o a todos; prioridad por alcance más específico.
+- [x] Backend resuelve la plantilla al iniciar y conserva las listas ya iniciadas; migración aplicada.
+- [x] Lint, build y pruebas de Django correctos.
+- [ ] Validar las asignaciones y el recorrido por roles en navegador.
+
+### §16 CRUD de plantillas y carga de trabajo
+
+- [~] Completar edición y eliminación de plantillas y tareas del borrador sin afectar listas existentes.
+- [x] Explicar qué muestra actualmente la carga de trabajo.
+- [ ] Verificar cambios y recorrido en navegador.
+
+### §17 Quitar la pantalla de propuestas (PEN-18)
+
+- [x] Quitar `/review/proposals` del frontend: página, componente, consultas, ruta y textos. Las tareas agregadas se ven sólo en el detalle de cada lista.
+- [x] SPEC-01, SPEC-04, contexto, guía del frontend y PEN-18 sin propuestas.
+- [x] `pnpm lint` y `pnpm build` correctos en una copia de `frontend` (B-14).
+- Sin borrar en el backend: endpoints `/api/proposals`, modelo `ItemProposal` y su admin, y el campo `propose`, que ya no crea nada. Se quitan sólo si el usuario lo pide.

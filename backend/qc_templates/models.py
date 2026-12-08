@@ -90,3 +90,14 @@ class TemplateItem(models.Model):
 
     def __str__(self):
         return self.text
+
+
+class TemplateAssignment(models.Model):
+    """Reviewer-selected template for all jobs, a sheet, or a tracking in a sheet."""
+
+    sheet_id = models.CharField(max_length=32, blank=True, default="")
+    project_reference = models.CharField(max_length=120, blank=True, default="")
+    template = models.ForeignKey(Template, on_delete=models.PROTECT, related_name="assignments")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["sheet_id", "project_reference"], name="unique_template_scope")]

@@ -2,7 +2,8 @@ from ninja import Field, Router, Schema
 
 from common.errors import ApiError
 
-from . import services, template_management
+from . import assignments, services, template_management
+from jobs.services import get_job
 from .schemas import TemplateOut, TemplateVersionOut
 
 router = Router(tags=["templates"])
@@ -21,6 +22,16 @@ def create_template(request, payload: TemplateIn):
 @router.get("", response=list[TemplateOut])
 def list_templates(request):
     return services.active_templates()
+
+
+class AssignedTemplateOut(Schema):
+    template: TemplateOut | None
+
+
+@router.get("/assignment-for-job", response=AssignedTemplateOut)
+def assigned_template(request, sheet_id: str, row_id: str):
+    job = get_job(request.user, sheet_id, row_id)
+    return {"template": assignments.resolve(sheet_id, job.project)}
 
 
 @router.get("/{template_id}/current", response=TemplateVersionOut)

@@ -20,6 +20,8 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 7. El personal administrativo de Django y los superusuarios ven los pendientes de las hojas habilitadas (DA-12). Las demás cuentas ven los trabajos donde figuran como responsables, según el punto 4. Los usuarios sin rol reciben `NO_ROLE`.
 8. Vistas del diseñador según su checklist (filtro `qc`): «Proyectos» muestra los que faltan (sin checklist o `in_progress`, `qc=open`); «Listos», los `submitted` o `approved` (`qc=sent`); «Por corregir», los `returned` (`qc=returned`). Sin `qc` se ven todos, como el superusuario y administración. El filtro se aplica antes de paginar.
 
+La búsqueda `project` compara el texto, sin distinguir mayúsculas, tanto con el tracking como con el nombre del proyecto; se aplica sobre los trabajos autorizados.
+
 ## API propia
 
 - `GET /api/jobs` devuelve `jobs` y `unavailable_sheets`, sin paginación. Los filtros son `project`, `sheet_id`, `assignee` (ID de la cuenta local), `date_from`, `date_to`, `status` y `qc` (`open`, `sent` o `returned`, punto 8). El intervalo de fechas es inclusivo. `unavailable_sheets` nombra las hojas que fallaron; sus trabajos faltan en la respuesta.

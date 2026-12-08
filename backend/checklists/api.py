@@ -2,7 +2,7 @@ from django.http import FileResponse
 from ninja import File, Form, Router, UploadedFile
 
 from . import services
-from .schemas import AddItemIn, ChecklistOut, EvidenceOut, ItemOut, MarkIn, StartIn, WithdrawIn
+from .schemas import AddItemIn, ChecklistOut, EvidenceOut, ItemOut, MarkIn, OrderIn, StartIn, WithdrawIn
 
 router = Router(tags=["checklists"])
 
@@ -18,6 +18,12 @@ def checklist_detail(request, checklist_id: int):
     return services.get_checklist(request.user, checklist_id)
 
 
+@router.post("/{checklist_id}/items/reorder", response=ChecklistOut)
+def reorder_items(request, checklist_id: int, payload: OrderIn):
+    services.reorder_items(request.user, checklist_id, payload.item_ids)
+    return services.load_checklist(checklist_id)
+
+
 @router.patch("/{checklist_id}/items/{item_id}", response=ItemOut)
 def mark_item(request, checklist_id: int, item_id: int, payload: MarkIn):
     return services.mark_item(
@@ -28,7 +34,7 @@ def mark_item(request, checklist_id: int, item_id: int, payload: MarkIn):
 @router.post("/{checklist_id}/items", response={201: ItemOut})
 def add_item(request, checklist_id: int, payload: AddItemIn):
     item = services.add_item(
-        request.user, checklist_id, payload.section_title, payload.text, payload.required, payload.propose
+        request.user, checklist_id, payload.section_title, payload.text, payload.required
     )
     return 201, item
 

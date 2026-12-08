@@ -8,7 +8,6 @@ export const appText = {
   jobs: 'Proyectos',
   sentJobs: 'Listos',
   returnedJobs: 'Por corregir',
-  proposals: 'Propuestas',
   workload: 'Carga de trabajo',
   assignees: 'Responsables',
   catalog: 'Buscar y configurar hojas',

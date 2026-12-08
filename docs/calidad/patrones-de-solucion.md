@@ -96,7 +96,7 @@ Si una instrucción explícita del usuario contradice este método, gana el usua
 3. Usa los componentes de `src/ui/` (botón, tarjeta, campo, casilla...) y utilidades de Tailwind en el propio componente de la pantalla. Sin archivos CSS por pantalla.
 4. Colores sólo por papeles del tema (`bg-primary`, `text-muted-foreground`) o de la paleta de `tokens.css`.
 5. No cambies la lógica. Mantén el comentario de cabecera del componente de la pantalla (FE-12).
-6. Verifica: `pnpm lint`, `pnpm build`, búsqueda de reglas y vista en navegador en escritorio y móvil.
+6. Revisa los [criterios permanentes de UI y UX](../arquitectura/frontend.md#criterios-permanentes-de-ui-y-ux) en la vista afectada. Ejecuta `pnpm lint`, `pnpm build` y la búsqueda de reglas. Verifica en navegador, escritorio, móvil y con teclado cuando el usuario lo autorice; si no se verifica, regístralo como pendiente.
 
 ## Recorridos de verificación
 

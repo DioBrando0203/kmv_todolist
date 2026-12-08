@@ -20,8 +20,8 @@ Que cada persona entre con su usuario y vea sólo lo que su rol permite, y que e
 6. `GET /api/auth/me` responde `id`, `username`, `full_name`, `roles` (`designer`, `reviewer`, `admin`, `superuser`); sin sesión, 401 `NOT_AUTHENTICATED`.
 7. Un usuario con `is_active = False` no puede entrar; su historial se conserva (MD-03).
 8. Acceso por rol:
-   - Diseñador: consulta sus trabajos asignados, ve y edita sus checklists y propone ítems.
-   - Revisor: ve todos los checklists, revisa, acepta o rechaza propuestas; no revisa los suyos (RQ-09).
+   - Diseñador: consulta sus trabajos asignados, ve y edita sus checklists y les agrega tareas.
+   - Revisor: ve todos los checklists, los revisa; no revisa los suyos (RQ-09).
    - Superusuario: administra usuarios y plantillas en el admin. Consulta todos los trabajos de las hojas habilitadas y resuelve vínculos de asignación (SPEC-06).
 
 El contrato de la API se puede consultar en `/api/docs` y `/api/openapi.json` mientras Django está corriendo.
@@ -29,6 +29,8 @@ El contrato de la API se puede consultar en `/api/docs` y `/api/openapi.json` mi
 La sesión identifica como `admin` al personal de Django que no es superusuario. Ese rol habilita la consulta general de proyectos; la administración de usuarios sigue reservada a superusuarios.
 
 ## Panel de usuarios
+
+El listado y la creación o edición de cada cuenta usan vistas con URL propia.
 
 - Un superusuario puede listar y crear cuentas locales, asignar los grupos Designer y Reviewer, cambiar su estado activo y establecer una contraseña desde React.
 - La edición desde este panel se limita a cuentas sin privilegio de personal del admin o de superusuario. Las contraseñas se validan en el backend y se guardan como hash.

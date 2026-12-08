@@ -9,6 +9,7 @@ from common.errors import ApiError
 from jobs.models import Job
 from jobs.services import get_job
 from qc_templates.models import TemplateVersion
+from qc_templates.assignments import resolve as assigned_template
 
 from .models import Checklist, ChecklistItem, Evidence, ItemProposal
 from .permissions import commentable_checklist, own_checklist, visible_checklist
@@ -40,14 +41,15 @@ def progress(checklist: Checklist) -> int:
     return round(100 * resolved / len(items))
 
 
-def start_checklist(user, sheet_id: str, row_id: str, template_id: int) -> Checklist:
+def start_checklist(user, sheet_id: str, row_id: str, template_id: int | None = None) -> Checklist:
     """DA-03 (provisional): a designer assigned to the row in Smartsheet starts it."""
     job_row = get_job(user, sheet_id, row_id)
     if not is_designer(user) or user.id not in job_row.user_ids:
         raise ApiError(403, "NOT_ASSIGNED", "Only a designer assigned to this job can start it.")
+    template = assigned_template(sheet_id, job_row.project)
     version = TemplateVersion.objects.filter(
-        template_id=template_id, template__is_active=True, status=TemplateVersion.Status.PUBLISHED
-    ).first()
+        template=template, template__is_active=True, status=TemplateVersion.Status.PUBLISHED
+    ).first() if template else None
     if version is None:
         raise ApiError(409, "NO_PUBLISHED_TEMPLATE", "This template has no published version.")
     with transaction.atomic():
@@ -132,6 +134,19 @@ def add_item(user, checklist_id: int, section_title: str, text: str, required=Fa
         proposal = ItemProposal.objects.create(checklist_item=item, proposed_by=user, target_template=template)
         record_event(user, Event.Entity.PROPOSAL, proposal.id, "proposed", {"text": item.text}, checklist.id)
     return item
+
+
+@transaction.atomic
+def reorder_items(user, checklist_id: int, item_ids: list[int]):
+    checklist = own_checklist(user, checklist_id)
+    items = list(checklist.items.all())
+    by_id = {item.id: item for item in items}
+    if len(item_ids) != len(by_id) or set(item_ids) != set(by_id):
+        raise ApiError(400, 'INVALID_ITEM_ORDER', 'Provide each task exactly once.')
+    for order, item_id in enumerate(item_ids, 1):
+        by_id[item_id].order = order
+    ChecklistItem.objects.bulk_update(items, ['order'])
+    record_event(user, Event.Entity.CHECKLIST, checklist.id, 'items_reordered', {'item_ids': item_ids}, checklist.id)
 
 
 @transaction.atomic

@@ -3,6 +3,8 @@ export const apiMessages: Record<string, string> = {
   NO_ROLE: 'Tu cuenta no tiene acceso a esta consulta.',
   JOB_NOT_FOUND: 'Este trabajo no está disponible.',
   SOURCE_UNAVAILABLE: 'La fuente de datos no respondió. Intenta de nuevo.',
+  NO_PUBLISHED_TEMPLATE: 'El revisor debe asignar una plantilla publicada a este proyecto.',
+  TEMPLATE_HAS_ASSIGNMENTS: 'Quita las asignaciones de esta plantilla antes de eliminarla.',
   TEMPLATE_EXISTS: 'Ya existe una plantilla con ese nombre.',
   TEMPLATE_VERSION_EMPTY: 'Agrega al menos una tarea para publicar.',
   TEMPLATE_VERSION_LOCKED: 'Esta versión ya no está disponible para edición.',
