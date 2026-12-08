@@ -1,10 +1,13 @@
 export const roleLabels: Record<string, string> = {
-  designer: 'Diseñador', reviewer: 'Revisor de QC', admin: 'Administrador', superuser: 'Superadministrador',
+  designer: 'Diseñador', reviewer: 'Revisor', admin: 'Administrador', superuser: 'Superadministrador',
 }
 
 export const appText = {
   navigation: 'Navegación principal',
+  toggleSidebar: 'Mostrar u ocultar el menú',
   jobs: 'Proyectos',
+  sentJobs: 'Listos',
+  returnedJobs: 'Por corregir',
   proposals: 'Propuestas',
   workload: 'Carga de trabajo',
   assignees: 'Responsables',
@@ -15,8 +18,8 @@ export const appText = {
   routeError: 'No se pudo abrir esta pantalla.',
   back: 'Volver a Proyectos',
   title: 'To-Do List',
-  quality: 'Calidad',
-  review: 'Revisión QC',
+  general: 'General',
+  review: 'Revisión',
   templates: 'Plantillas',
   administration: 'Administración',
   users: 'Usuarios',

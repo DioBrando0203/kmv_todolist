@@ -22,7 +22,7 @@ Si el usuario pregunta qué sigue o qué falta: leer `docs/roadmap/README.md` (P
 ## Stack
 
 - Backend: Python 3.14, Django 6.1, Django Ninja (API), PostgreSQL con psycopg 3, python-dotenv y httpx. Carpeta `backend/`, proyecto `config/`, apps propias al mismo nivel.
-- Frontend: React + TypeScript + Vite, con React Router y TanStack Query, gestionado con pnpm (no npm). Carpeta `frontend/`. Estilos con Tailwind CSS v4 decididos en ADR-16, sin instalar todavía.
+- Frontend: React + TypeScript + Vite, con React Router y TanStack Query, gestionado con pnpm (no npm). Carpeta `frontend/`. Estilos con Tailwind CSS v4 (ADR-16): `src/styles/app.css` y colores en `tokens.css`. Componentes de shadcn/ui en `src/ui/` (ADR-17): configurado, con dependencias por instalar desde Windows y pantallas por rediseñar (PEN-16).
 - Administración: admin de Django en `/admin` para usuarios, grupos y, si hace falta, plantillas.
 
 Versiones y criterio para dependencias: `docs/tecnologias/README.md`.

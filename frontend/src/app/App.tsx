@@ -4,7 +4,6 @@ import { queryClient } from '../api/queryClient'
 import { useSession } from '../api/session'
 import { SessionContext } from '../api/sessionContext'
 import { router } from './router'
-import './shell.css'
 
 function SessionRouter() {
   const session = useSession()

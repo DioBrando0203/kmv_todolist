@@ -18,10 +18,11 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 5. El identificador visible del proyecto agrupa las filas relacionadas. El par `sheetId` y `rowId` identifica el trabajo al que se enlaza el checklist. El detalle distingue el estado de Smartsheet del estado del QC en PostgreSQL. Una lectura del listado o detalle no crea un checklist.
 6. Las consultas necesitan conexión a Smartsheet. Si falla una hoja o la API, se indica que los datos de origen no están disponibles. El historial y el checklist local existente se conservan.
 7. El personal administrativo de Django y los superusuarios ven los pendientes de las hojas habilitadas (DA-12). Las demás cuentas ven los trabajos donde figuran como responsables, según el punto 4. Los usuarios sin rol reciben `NO_ROLE`.
+8. Vistas del diseñador según su checklist (filtro `qc`): «Proyectos» muestra los que faltan (sin checklist o `in_progress`, `qc=open`); «Listos», los `submitted` o `approved` (`qc=sent`); «Por corregir», los `returned` (`qc=returned`). Sin `qc` se ven todos, como el superusuario y administración. El filtro se aplica antes de paginar.
 
 ## API propia
 
-- `GET /api/jobs` devuelve `jobs` y `unavailable_sheets`, sin paginación. Los filtros son `project`, `sheet_id`, `assignee` (ID de la cuenta local), `date_from`, `date_to` y `status`. El intervalo de fechas es inclusivo. `unavailable_sheets` nombra las hojas que fallaron; sus trabajos faltan en la respuesta.
+- `GET /api/jobs` devuelve `jobs` y `unavailable_sheets`, sin paginación. Los filtros son `project`, `sheet_id`, `assignee` (ID de la cuenta local), `date_from`, `date_to`, `status` y `qc` (`open`, `sent` o `returned`, punto 8). El intervalo de fechas es inclusivo. `unavailable_sheets` nombra las hojas que fallaron; sus trabajos faltan en la respuesta.
 - `GET /api/jobs/{sheet_id}/{row_id}` devuelve los datos del trabajo y `qc`. `qc` es `null` hasta que el trabajo tenga vínculo local (SPEC-03). Si el usuario carece de acceso o la fila ya no existe, responde 404 `JOB_NOT_FOUND`. Si Smartsheet no responde, 503 `SOURCE_UNAVAILABLE`.
 - Cada responsable trae `name`, `email` y `user_id`; `user_id` es `null` mientras no haya cuenta vinculada. Los nombres en texto se vinculan en el admin con `AssigneeLink`, y `scan_assignees` lista los pendientes. Los filtros se aplican después de la autorización.
 - Ambos endpoints consultan Smartsheet desde Django. La sesión de la app y el token de la integración se gestionan en el backend (SPEC-01, ADR-13).
@@ -60,6 +61,7 @@ La lista y el detalle sólo exponen filas cuyo estado de origen es `2. Design Pr
 - CA-06 El backend solicita únicamente las columnas configuradas, usa `GET` para cada llamada a Smartsheet y mantiene el token fuera del navegador, logs y respuestas.
 - CA-07 Si Smartsheet falla, la interfaz indica la falta de datos de origen y los registros locales de QC se conservan.
 - CA-08 Una fila asignada con otro estado se excluye del listado y devuelve 404 en el detalle. Un filtro de estado distinto devuelve una lista vacía.
+- CA-09 Con `qc=open` el diseñador ve sus trabajos sin checklist o en progreso; al pasar a `submitted` el trabajo sale de esa vista y aparece con `qc=sent`; si vuelve `returned`, aparece con `qc=returned`. Sin `qc` los ve todos.
 
 ## Plan de implementación
 

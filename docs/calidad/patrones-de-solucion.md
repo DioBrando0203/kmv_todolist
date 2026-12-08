@@ -89,13 +89,22 @@ Si una instrucción explícita del usuario contradice este método, gana el usua
 2. Si ya tiene un PEN, enlázalo. Si es nuevo, agrégalo al [roadmap](../roadmap/README.md) con su ID. Si hay que elegir entre opciones, anótalo como DA-xx en [decisiones](../decisiones/README.md).
 3. Escribe en la spec un resultado comprobable antes de discutir dónde irá el código.
 
+### P-11 Dar diseño a una pantalla (con shadcn/ui)
+
+1. Lee la sección de [estilos](../arquitectura/frontend.md#estilos-existente) y las reglas de diseño de esa guía.
+2. Si falta un componente, agrégalo con `pnpm dlx shadcn@latest add <nombre>` desde `frontend` en Windows. Desde Linux, hazlo en la copia temporal (B-14) y copia sólo los archivos nuevos de `src/ui/`. No corras `shadcn init` (B-20).
+3. Usa los componentes de `src/ui/` (botón, tarjeta, campo, casilla...) y utilidades de Tailwind en el propio componente de la pantalla. Sin archivos CSS por pantalla.
+4. Colores sólo por papeles del tema (`bg-primary`, `text-muted-foreground`) o de la paleta de `tokens.css`.
+5. No cambies la lógica. Mantén el comentario de cabecera del componente de la pantalla (FE-12).
+6. Verifica: `pnpm lint`, `pnpm build`, búsqueda de reglas y vista en navegador en escritorio y móvil.
+
 ## Recorridos de verificación
 
 Guion para probar en navegador con las cuentas del equipo (PEN-11). Anota en la bitácora si los datos eran sintéticos o reales.
 
 - **E2E-01 Sesión y permisos.** Iniciar sesión, entrar al listado, recargar y cerrar sesión. Una cuenta de diseño ve sus pendientes y sólo el personal administrativo ve los filtros.
 - **E2E-02 Checklist de diseño.** Abrir un proyecto asignado, ver la plantilla publicada, iniciar el checklist y marcar una tarea. Adjuntar una captura desde la fila, completar la tarea y comprobar que el avance persiste al recargar.
-- **E2E-03 Envío y revisión.** Enviar con tareas sin tachar: se permite (PEN-18). Con otra cuenta, abrirlo en **Revisión QC**, leer comentarios y archivos, responder en una tarea con texto y un archivo y devolverlo. El diseñador ve la respuesta en rojo en esa tarea, corrige y reenvía; el revisor lo aprueba. La autorrevisión sigue bloqueada.
+- **E2E-03 Envío y revisión.** Enviar con tareas sin tachar: se permite (PEN-18). Con otra cuenta, abrirlo en **Revisión**, leer comentarios y archivos, responder en una tarea con texto y un archivo y devolverlo. El diseñador ve la respuesta de QC en esa tarea, corrige y reenvía; el revisor lo aprueba. La autorrevisión sigue bloqueada.
 - **E2E-04 Plantillas.** Crear un borrador, agregar una tarea y publicar. Un checklist iniciado antes de publicar conserva su copia.
 - **E2E-05 Escritorio, móvil y teclado.** El checklist aparece primero, las acciones no desbordan y el foco y los mensajes de error permiten terminar el recorrido con teclado.
 

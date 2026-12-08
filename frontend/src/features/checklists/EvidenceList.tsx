@@ -1,12 +1,17 @@
 // ============================================================================
 //  EvidenceList  ·  Comentarios y archivos de una tarea
-//  - El diseñador comenta o adjunta mientras puede editar.
-//  - El revisor de QC responde con el mismo campo mientras el checklist está en revisión;
-//    lo que no subió el diseñador se muestra resaltado como respuesta de QC (PEN-18).
+//  - Sin botón de guardar: el comentario se guarda al pulsar Enter o al salir
+//    del campo, y el archivo apenas se elige. Aparecen en la lista al instante.
+//  - El revisor de QC responde con el mismo campo mientras el checklist está en
+//    revisión; lo suyo sale en rojo y con «Respuesta del revisor:» (PEN-18).
 // ============================================================================
+import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { Paperclip } from 'lucide-react'
+import { cn } from '../../lib/utils'
 import { checklistText } from '../../i18n/es/checklists'
-import type { ChangeEvent, FormEvent } from 'react'
 import type { Evidence } from '../../api/types'
+import { Button } from '../../ui/button'
+import { Input } from '../../ui/input'
 import { useChecklistAction } from './queries'
 
 function safeLink(value: string) {
@@ -17,6 +22,8 @@ function safeLink(value: string) {
     return undefined
   }
 }
+
+const linkStyle = 'inline-flex items-center gap-1 font-medium underline underline-offset-4'
 
 export function EvidenceList({ entries, path, itemPath, ownerId, canWrite, reply, onExpired, onSaved }: {
   entries: Evidence[]
@@ -29,20 +36,29 @@ export function EvidenceList({ entries, path, itemPath, ownerId, canWrite, reply
   onSaved: () => void
 }) {
   const action = useChecklistAction(onExpired, onSaved)
+  const [draft, setDraft] = useState('')
+  // Lo que se está guardando se muestra hasta que la lista del servidor lo traiga.
+  const [sending, setSending] = useState<{ text: string; after: number } | null>(null)
+  const [uploading, setUploading] = useState('')
   const shown = entries.filter((entry) => !entry.is_withdrawn)
+  const pendingText = sending && shown.length <= sending.after ? sending.text : ''
 
-  function comment(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = event.currentTarget
-    const payload = new FormData(form)
+  async function send(event?: FormEvent) {
+    event?.preventDefault()
+    const text = draft.trim()
+    if (!text || action.pending) return
+    const payload = new FormData()
     payload.set('kind', 'note')
-    void action.attach(itemPath, payload, () => {
-      form.reset()
-      onSaved()
-    })
+    payload.set('note', text)
+    setDraft('')
+    setSending({ text, after: shown.length })
+    if (!(await action.attach(itemPath, payload))) {
+      setDraft(text)
+      setSending(null)
+    }
   }
 
-  function uploadFile(event: ChangeEvent<HTMLInputElement>) {
+  async function uploadFile(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget
     const file = input.files?.[0]
     if (!file) return
@@ -50,30 +66,43 @@ export function EvidenceList({ entries, path, itemPath, ownerId, canWrite, reply
     payload.set('kind', 'file')
     payload.set('file', file)
     input.value = ''
-    void action.attach(itemPath, payload)
+    setUploading(file.name)
+    await action.attach(itemPath, payload)
+    setUploading('')
   }
 
   if (!canWrite && !shown.length) return null
-  const placeholder = reply ? checklistText.reply : checklistText.comment
-  return <div className="checklist-evidence">
-    {shown.length > 0 && <ul className="checklist-notes">{shown.map((entry) => {
-      const link = safeLink(entry.url)
-      const fromReviewer = entry.uploaded_by_id !== ownerId
-      return <li key={entry.id} className={fromReviewer ? 'checklist-reply' : undefined}>
-        {fromReviewer && <strong>{checklistText.reviewerReply} </strong>}
-        {entry.note}
-        {link && <a href={link} target="_blank" rel="noreferrer">{checklistText.openLink}</a>}
-        {entry.has_file && <a href={'/api' + path + '/evidence/' + entry.id + '/file'}>{checklistText.download}</a>}
-      </li>
-    })}</ul>}
-    {canWrite && <form className="checklist-comment" onSubmit={comment}>
-      <input className="checklist-comment-input" name="note" required aria-label={placeholder} placeholder={placeholder} />
-      <button disabled={action.pending}>{reply ? checklistText.replyAction : checklistText.commentAction}</button>
-      <label className="checklist-upload">
-        <input className="sr-only" type="file" onChange={uploadFile} disabled={action.pending} />
-        <span>{action.pending ? checklistText.uploading : checklistText.attachFile}</span>
-      </label>
+  const pendingStyle = 'rounded-md bg-muted px-3 py-2 text-muted-foreground'
+  return <div className="space-y-2 text-sm">
+    {(shown.length > 0 || pendingText || uploading) && <ul className="space-y-1.5">
+      {shown.map((entry) => {
+        const link = safeLink(entry.url)
+        const fromReviewer = entry.uploaded_by_id !== ownerId
+        return <li key={entry.id} className={cn('space-x-1 rounded-md px-3 py-2 break-words',
+          fromReviewer ? 'bg-reply-surface text-reply' : 'bg-muted')}>
+          {fromReviewer && <strong className="font-semibold">{checklistText.reviewerReply}</strong>}
+          {entry.note && <span className="whitespace-pre-wrap">{entry.note}</span>}
+          {link && <a className={linkStyle} href={link} target="_blank" rel="noreferrer">{checklistText.openLink}</a>}
+          {entry.has_file && <a className={linkStyle} href={'/api' + path + '/evidence/' + entry.id + '/file'}>
+            {checklistText.download}</a>}
+        </li>
+      })}
+      {pendingText && <li className={pendingStyle}>{pendingText} · {checklistText.saving}</li>}
+      {uploading && <li className={pendingStyle}>{checklistText.uploading} {uploading}</li>}
+    </ul>}
+    {canWrite && <form onSubmit={(event) => void send(event)} className="flex items-center gap-2">
+      <Input value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={() => void send()}
+        aria-label={reply ? checklistText.replyLabel : checklistText.commentLabel}
+        placeholder={reply ? checklistText.reply : checklistText.comment} />
+      <Button asChild variant="outline" className="cursor-pointer focus-within:ring-3 focus-within:ring-ring/50">
+        <label>
+          <Paperclip aria-hidden />
+          <span className="hidden sm:inline">{checklistText.attachShort}</span>
+          <input className="sr-only" type="file" aria-label={checklistText.attachFile}
+            onChange={(event) => void uploadFile(event)} disabled={action.pending} />
+        </label>
+      </Button>
     </form>}
-    {action.error && <p role="alert" className="notice error">{action.error}</p>}
+    {action.error && <p role="alert" className="text-destructive">{action.error}</p>}
   </div>
 }

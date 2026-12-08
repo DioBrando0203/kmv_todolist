@@ -9,6 +9,7 @@ const screen = (load: () => Promise<{ default: ComponentType }>): Pick<RouteObje
 })
 const sourceSheets = () => import('../features/source-sheets/SourcePage')
 const checklist = () => import('../features/checklists/ChecklistPage')
+const jobs = () => import('../features/jobs/JobsPage')
 
 export const router = createBrowserRouter([
   {
@@ -22,7 +23,9 @@ export const router = createBrowserRouter([
           element: <AppShell />,
           children: [
             { index: true, element: <Navigate to={routes.jobs} replace /> },
-            { path: 'jobs', ...screen(() => import('../features/jobs/JobsPage')) },
+            { path: 'jobs', ...screen(jobs) },
+            { path: 'sent', ...screen(jobs) },
+            { path: 'returned', ...screen(jobs) },
             { path: 'jobs/:sheetId/:rowId', ...screen(() => import('../features/jobs/JobDetailPage')) },
             { path: 'checklists/:checklistId', ...screen(checklist) },
             { path: 'checklists/:checklistId/history', ...screen(checklist) },

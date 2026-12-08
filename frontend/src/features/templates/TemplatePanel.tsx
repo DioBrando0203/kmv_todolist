@@ -14,22 +14,22 @@ function Draft({ id, onExpired, onPublished }: { id: number; onExpired: () => vo
   const action = useTemplateActions(onExpired, onPublished)
   const draft = result?.data
   if (!draft) return <QueryState error={result?.error} retry={retry} />
-  return <section className="qc-stack">
+  return <section>
     <h2>{templatesText.draft} {draft.number}</h2>
-    {draft.sections.map((section) => <section className="surface detail-card" key={section.id}>
+    {draft.sections.map((section) => <section key={section.id}>
       <h2>{section.title}</h2>
-      {section.items.map((item) => <details className="qc-task" key={item.id}>
+      {section.items.map((item) => <details key={item.id}>
         <summary>{item.text}</summary>
         <TemplateTaskForm path={path} task={item} sections={[]} onExpired={onExpired} onSaved={retry} />
       </details>)}
     </section>)}
-    <section className="surface detail-card">
+    <section>
       <h2>{templatesText.newTask}</h2>
       <TemplateTaskForm path={path} sections={draft.sections.map((section) => section.title)} onExpired={onExpired} onSaved={retry} />
     </section>
-    <div className="actions"><button className="primary" disabled={action.pending || !draft.sections.some((s) => s.items.length)}
+    <div><button disabled={action.pending || !draft.sections.some((s) => s.items.length)}
       onClick={() => void action.publish(id)}>{templatesText.publish} {draft.number}</button></div>
-    {action.error && <p role="alert" className="notice error">{action.error}</p>}
+    {action.error && <p role="alert">{action.error}</p>}
   </section>
 }
 
@@ -68,27 +68,27 @@ export function TemplatePanel({ onExpired }: { onExpired: () => void }) {
   }
 
   return <section>
-    <div className="page-heading"><h1>{templatesText.title}</h1></div>
-    {published && <p className="notice" role="status">{templatesText.published}</p>}
+    <div><h1>{templatesText.title}</h1></div>
+    {published && <p role="status">{templatesText.published}</p>}
     {draftId ? <>
       <Link to={routes.templates}>{templatesText.back}</Link>
-      {location.state?.templateName && <h2 className="qc-template-name">{location.state.templateName}</h2>}
+      {location.state?.templateName && <h2>{location.state.templateName}</h2>}
       <Draft key={draftId} id={draftId} onExpired={onExpired} onPublished={() => {
         retry()
         void navigate(routes.templates, { replace: true, state: { published: true } })
       }} />
     </> : <>
-      <form className="surface detail-card qc-form" onSubmit={add}>
+      <form onSubmit={add}>
         <h2>{templatesText.newTemplate}</h2>
         <label>{templatesText.name}<input name="name" maxLength={120} required /></label>
         <label>{templatesText.description}<textarea name="description" /></label>
-        <button className="primary" disabled={create.pending}>{templatesText.create}</button>
-        {create.error && <p role="alert" className="notice error">{create.error}</p>}
+        <button disabled={create.pending}>{templatesText.create}</button>
+        {create.error && <p role="alert">{create.error}</p>}
       </form>
-      {error && <p role="alert" className="notice error">{error}</p>}
-      {!result?.data ? <QueryState error={result?.error} retry={retry} /> : <div className="qc-stack">
-        {result.data.map((template) => <section className="surface detail-card qc-heading" key={template.id}>
-          <div><h2>{template.name}</h2><p className="muted">
+      {error && <p role="alert">{error}</p>}
+      {!result?.data ? <QueryState error={result?.error} retry={retry} /> : <div>
+        {result.data.map((template) => <section key={template.id}>
+          <div><h2>{template.name}</h2><p>
             {template.current_version ? templatesText.version + template.current_version : templatesText.unpublished}
           </p></div>
           <button disabled={pending} onClick={() => void open(template)}>{templatesText.open}</button>

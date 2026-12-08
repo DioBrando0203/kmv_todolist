@@ -1,0 +1,1675 @@
+{
+  "info": {
+    "name": "KMV To-Do List (local)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API del To-Do List de QC en el equipo local.\n\nUso:\n1. Postman de escritorio: Import > este archivo. Django corriendo con runserver en el puerto 8000.\n2. En las variables de la colección, llena designerUser/designerPassword y reviewerUser/reviewerPassword (cuentas de prueba). No guardes contraseñas reales en archivos del repositorio.\n3. Corre Sesión > CSRF y luego Sesión > Login diseñador. La cookie de sesión la guarda Postman; el token CSRF se copia solo a la variable csrftoken y se envía en cada escritura.\n4. Recorrido: Trabajos > Página (guarda sheetId y rowId), Plantillas > Lista (guarda templateId), Checklist > Iniciar (guarda checklistId e itemId), tachar, comentar, adjuntar y enviar.\n5. Para revisar: Sesión > Logout, Sesión > CSRF, Sesión > Login revisor y la carpeta Revisión QC.\n\nUsuarios, hojas de Smartsheet y escaneo piden una cuenta superusuario. El contrato completo está en {{baseUrl}}/api/docs."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Las escrituras de Django necesitan el token CSRF en la cabecera X-CSRFToken.",
+          "const method = pm.request.method;",
+          "if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {",
+          "  pm.request.headers.upsert({ key: 'X-CSRFToken', value: pm.collectionVariables.get('csrftoken') || '' });",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Guarda el token CSRF cada vez que Django lo entrega o lo cambia (al iniciar sesión lo rota).",
+          "pm.response.headers.each(h => {",
+          "  if (h.key.toLowerCase() !== 'set-cookie') return;",
+          "  const m = /csrftoken=([^;]+)/.exec(h.value);",
+          "  if (m) pm.collectionVariables.set('csrftoken', m[1]);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "designerUser",
+      "value": ""
+    },
+    {
+      "key": "designerPassword",
+      "value": ""
+    },
+    {
+      "key": "reviewerUser",
+      "value": ""
+    },
+    {
+      "key": "reviewerPassword",
+      "value": ""
+    },
+    {
+      "key": "csrftoken",
+      "value": ""
+    },
+    {
+      "key": "sheetId",
+      "value": ""
+    },
+    {
+      "key": "rowId",
+      "value": ""
+    },
+    {
+      "key": "templateId",
+      "value": ""
+    },
+    {
+      "key": "versionId",
+      "value": ""
+    },
+    {
+      "key": "draftItemId",
+      "value": ""
+    },
+    {
+      "key": "checklistId",
+      "value": ""
+    },
+    {
+      "key": "itemId",
+      "value": ""
+    },
+    {
+      "key": "evidenceId",
+      "value": ""
+    },
+    {
+      "key": "proposalId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "linkId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Sesión",
+      "description": "Inicio y cierre de sesión con cookie de Django (SPEC-01).",
+      "item": [
+        {
+          "name": "Salud",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "CSRF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/csrf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "csrf"
+              ]
+            },
+            "description": "Entrega el token CSRF y crea la cookie csrftoken."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const v = d.csrf_token;",
+                  "if (v !== undefined && v !== null) pm.collectionVariables.set('csrftoken', String(v));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login diseñador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{designerUser}}\",\n  \"password\": \"{{designerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login revisor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{reviewerUser}}\",\n  \"password\": \"{{reviewerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yo (me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trabajos",
+      "description": "Trabajos leídos de Smartsheet (SPEC-06). El diseñador ve los suyos; el revisor, todos.",
+      "item": [
+        {
+          "name": "Página de trabajos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/jobs/page?page=1&page_size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "page"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Filtros opcionales: sheet_id, project, assignee, status, date_from, date_to (AAAA-MM-DD) y qc (open: los que faltan; sent: listos; returned: por corregir)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const j = (d.jobs || [])[0];",
+                  "if (j) {",
+                  "  pm.collectionVariables.set('sheetId', j.sheet_id);",
+                  "  pm.collectionVariables.set('rowId', j.row_id);",
+                  "  if (j.qc && j.qc.checklist_id) pm.collectionVariables.set('checklistId', String(j.qc.checklist_id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lista completa",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/jobs?status=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detalle",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/jobs/{{sheetId}}/{{rowId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "{{sheetId}}",
+                "{{rowId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plantillas",
+      "description": "Plantillas versionadas (SPEC-02). Crear y editar piden revisor de QC.",
+      "item": [
+        {
+          "name": "Lista",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const v = (d.find(t => t.current_version) || d[0] || {}).id;",
+                  "if (v !== undefined && v !== null) pm.collectionVariables.set('templateId', String(v));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Versión publicada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/templates/{{templateId}}/current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates",
+                "{{templateId}}",
+                "current"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear plantilla",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plantilla de prueba\",\n  \"description\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const v = d.id;",
+                  "if (v !== undefined && v !== null) pm.collectionVariables.set('templateId', String(v));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Abrir borrador",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/templates/{{templateId}}/draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates",
+                "{{templateId}}",
+                "draft"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const v = d.id;",
+                  "if (v !== undefined && v !== null) pm.collectionVariables.set('versionId', String(v));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver borrador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/templates/drafts/{{versionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates",
+                "drafts",
+                "{{versionId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Agregar tarea al borrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/templates/drafts/{{versionId}}/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates",
+                "drafts",
+                "{{versionId}}",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"section_title\": \"Revisión general\",\n  \"text\": \"Revisar ortografía\",\n  \"help_text\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const v = d.id;",
+                  "if (v !== undefined && v !== null) pm.collectionVariables.set('draftItemId', String(v));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar tarea del borrador",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/templates/drafts/{{versionId}}/items/{{draftItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates",
+                "drafts",
+                "{{versionId}}",
+                "items",
+                "{{draftItemId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Revisar ortografía y nombres\",\n  \"help_text\": \"Incluye el pie de página.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Publicar borrador",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/templates/drafts/{{versionId}}/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates",
+                "drafts",
+                "{{versionId}}",
+                "publish"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Checklist (diseñador)",
+      "description": "Iniciar, tachar, comentar, adjuntar y enviar (SPEC-03, PEN-18). Con la cuenta del diseñador.",
+      "item": [
+        {
+          "name": "Iniciar checklist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sheet_id\": \"{{sheetId}}\",\n  \"row_id\": \"{{rowId}}\",\n  \"template_id\": \"{{templateId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.id) pm.collectionVariables.set('checklistId', String(d.id));",
+                  "if (d.items && d.items[0]) pm.collectionVariables.set('itemId', String(d.items[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver checklist",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.items && d.items[0] && !pm.collectionVariables.get('itemId')) pm.collectionVariables.set('itemId', String(d.items[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tachar tarea",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/items/{{itemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "items",
+                "{{itemId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"done\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Destachar tarea",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/items/{{itemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "items",
+                "{{itemId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"pending\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Agregar tarea propia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"section_title\": \"Agregadas\",\n  \"text\": \"Revisé el archivo de cortes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const v = d.id;",
+                  "if (v !== undefined && v !== null) pm.collectionVariables.set('itemId', String(v));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comentar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/items/{{itemId}}/evidence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "items",
+                "{{itemId}}",
+                "evidence"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kind",
+                  "value": "note",
+                  "type": "text"
+                },
+                {
+                  "key": "note",
+                  "value": "Esta prueba no aplica a mi proyecto.",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const v = d.id;",
+                  "if (v !== undefined && v !== null) pm.collectionVariables.set('evidenceId', String(v));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Adjuntar archivo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/items/{{itemId}}/evidence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "items",
+                "{{itemId}}",
+                "evidence"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kind",
+                  "value": "file",
+                  "type": "text"
+                },
+                {
+                  "key": "note",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "En Body > form-data, elige un archivo en la fila file."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const v = d.id;",
+                  "if (v !== undefined && v !== null) pm.collectionVariables.set('evidenceId', String(v));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Descargar archivo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/evidence/{{evidenceId}}/file",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "evidence",
+                "{{evidenceId}}",
+                "file"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Retirar comentario o archivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/evidence/{{evidenceId}}/withdraw",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "evidence",
+                "{{evidenceId}}",
+                "withdraw"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Lo subí por error\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Enviar a QC",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "submit"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revisión QC (revisor)",
+      "description": "Con la cuenta del revisor: Logout, CSRF y Login revisor antes (SPEC-04, SPEC-05).",
+      "item": [
+        {
+          "name": "Bandeja",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/review/inbox",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "review",
+                "inbox"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const v = (d[0] || {}).id;",
+                  "if (v !== undefined && v !== null) pm.collectionVariables.set('checklistId', String(v));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bandeja paginada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/review/inbox/page?page=1&page_size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "review",
+                "inbox",
+                "page"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver checklist",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Alertas y muestreo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/signals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "signals"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Verificar tarea",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/items/{{itemId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "items",
+                "{{itemId}}",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Responder en una tarea",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/items/{{itemId}}/evidence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "items",
+                "{{itemId}}",
+                "evidence"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kind",
+                  "value": "note",
+                  "type": "text"
+                },
+                {
+                  "key": "note",
+                  "value": "Falta la captura del corte final.",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "La respuesta de QC: mismo endpoint que el comentario, con la cuenta del revisor."
+          }
+        },
+        {
+          "name": "Devolver",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"returned\",\n  \"comments\": \"Revisa las respuestas en las tareas.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Aprobar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"comments\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Historial",
+      "description": "Eventos del checklist; no se editan ni se borran (ADR-10).",
+      "item": [
+        {
+          "name": "Historial",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "history"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Historial paginado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/checklists/{{checklistId}}/history/page?page=1&page_size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checklists",
+                "{{checklistId}}",
+                "history",
+                "page"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Propuestas",
+      "description": "Tareas que un diseñador propuso para la plantilla. Revisor de QC.",
+      "item": [
+        {
+          "name": "Pendientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/proposals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "proposals"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const v = (d[0] || {}).id;",
+                  "if (v !== undefined && v !== null) pm.collectionVariables.set('proposalId', String(v));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aceptar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/proposals/{{proposalId}}/promote",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "proposals",
+                "{{proposalId}}",
+                "promote"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rechazar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/proposals/{{proposalId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "proposals",
+                "{{proposalId}}",
+                "reject"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuarios (superusuario)",
+      "description": "Cuentas de diseño y revisión. Usa datos de prueba.",
+      "item": [
+        {
+          "name": "Lista",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"persona1\",\n  \"first_name\": \"Persona\",\n  \"last_name\": \"Uno\",\n  \"roles\": [\n    \"Designer\"\n  ],\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "password vacío crea la cuenta sin contraseña utilizable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "const v = d.id;",
+                  "if (v !== undefined && v !== null) pm.collectionVariables.set('userId', String(v));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar roles y estado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roles\": [\n    \"Designer\",\n    \"Reviewer\"\n  ],\n  \"is_active\": true,\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hojas de Smartsheet (superusuario)",
+      "description": "Configuración de hojas y responsables (SPEC-08). Consultan Smartsheet.",
+      "item": [
+        {
+          "name": "Panel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/source-sheets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "source-sheets"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resumen",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/source-sheets/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "source-sheets",
+                "overview"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Vínculos de una hoja",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/source-sheets/{{sheetId}}/links/page?page=1&page_size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "source-sheets",
+                "{{sheetId}}",
+                "links",
+                "page"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Escanear responsables",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/source-sheets/scan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "source-sheets",
+                "scan"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Confirmar vínculo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/source-sheets/links/{{linkId}}/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "source-sheets",
+                "links",
+                "{{linkId}}",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "user_id: id de la cuenta (ver Usuarios > Lista)."
+          }
+        },
+        {
+          "name": "Catálogo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/source-sheets/catalog?search=&page=1&page_size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "source-sheets",
+                "catalog"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Columnas de una hoja",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/source-sheets/catalog/{{sheetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "source-sheets",
+                "catalog",
+                "{{sheetId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Guardar mapeo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/source-sheets/catalog/{{sheetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "source-sheets",
+                "catalog",
+                "{{sheetId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hoja de prueba\",\n  \"is_enabled\": true,\n  \"project_column_id\": \"1\",\n  \"title_column_id\": \"2\",\n  \"status_column_id\": \"3\",\n  \"date_column_id\": \"\",\n  \"assignee_column_ids\": [\n    \"4\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Los IDs de columna salen de Columnas de una hoja."
+          }
+        },
+        {
+          "name": "Pendientes por persona",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/source-sheets/workload?page=1&page_size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "source-sheets",
+                "workload"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -13,9 +13,9 @@ export function PendingWorkload({ onExpired }: { onExpired: () => void }) {
   if (!data) return <QueryState error={result?.error} retry={retry} />
   return <>
     {data.unavailable_sheets.length > 0 &&
-      <p className="notice" role="status">{sheetsText.unavailable} {data.unavailable_sheets.join(', ')}</p>}
-    {!data.items.length ? <p className="empty">{sheetsText.noPending}</p> :
-      <div className="table-wrap" role="region" aria-label={sheetsText.workload} tabIndex={0}>
+      <p role="status">{sheetsText.unavailable} {data.unavailable_sheets.join(', ')}</p>}
+    {!data.items.length ? <p>{sheetsText.noPending}</p> :
+      <div role="region" aria-label={sheetsText.workload} tabIndex={0}>
         <table>
           <thead><tr><th scope="col">{sheetsText.sheet}</th><th scope="col">{sheetsText.assignee}</th><th scope="col">{sheetsText.pending}</th></tr></thead>
           <tbody>{data.items.map((row) => <tr key={row.sheet_id + ':' + row.user_id}>

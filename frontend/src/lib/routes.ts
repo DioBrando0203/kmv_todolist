@@ -1,5 +1,7 @@
 export const routes = {
   jobs: '/jobs',
+  sentJobs: '/sent',
+  returnedJobs: '/returned',
   login: '/login',
   review: '/review',
   proposals: '/review/proposals',

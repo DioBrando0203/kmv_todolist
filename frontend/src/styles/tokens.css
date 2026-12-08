@@ -1,29 +1,128 @@
+/* ==========================================================================
+   TOKENS  ·  Única fuente de colores y fuentes (ADR-16, ADR-17)
+   --------------------------------------------------------------------------
+   1. Paleta: los colores de KMV. "--color-*: initial" borra la paleta por
+      defecto de Tailwind: sólo existen los de aquí (bg-brand-500...).
+   2. Tema de shadcn/ui: qué color de la paleta usa cada papel (primary,
+      muted, border...). Los componentes de src/ui/ sólo usan papeles: para
+      cambiar el aspecto de la app, cambia aquí el color de un papel.
+   3. Puente: vuelve cada papel una utilidad (bg-primary, text-muted-foreground).
+   - Sin modo oscuro. Fuentes del sistema: Segoe UI en Windows (DA-13).
+   ========================================================================== */
+
+/* 1. Paleta ---------------------------------------------------------------- */
+@theme static {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-ink: #141414;
+
+  --color-brand-50: #fff5ec;
+  --color-brand-100: #ffe8d4;
+  --color-brand-200: #ffcfa6;
+  --color-brand-300: #feac6b;
+  --color-brand-400: #fd8d33;
+  --color-brand-500: #fc7401;
+  --color-brand-600: #e06500;
+  --color-brand-700: #9d3e00;
+  --color-brand-800: #7a3000;
+
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f5f5f5;
+  --color-gray-200: #e5e5e5;
+  --color-gray-300: #d4d4d4;
+  --color-gray-400: #a3a3a3;
+  --color-gray-500: #737373;
+  --color-gray-600: #575757;
+  --color-gray-700: #404040;
+  --color-gray-800: #262626;
+
+  --color-red-50: #fef3f2;
+  --color-red-700: #b42318;
+
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* 2. Tema de shadcn/ui ------------------------------------------------------ */
 :root {
-  --ink: #28211d;
-  --page: #f7f7f7;
-  --muted: #595959;
-  --line: #e4e4e4;
-  --brand-orange: #fc7401;
-  --accent: #9d3e00;
-  --surface: #fff;
-  --shadow-color: #47270910;
-  --hover-surface: #fff1e5;
-  --hover-border: #dfaa83;
-  --orange-hover: #f68b31;
-  --focus: #a34400;
-  --input-surface: #ffffff;
-  --notice-surface: #f6f6f6;
-  --notice-text: #28211d;
-  --error-surface: #f6f6f6;
-  --error-text: #28211d;
-  --section-surface: #f6f6f6;
-  --row-hover: #fafafa;
-  --status-surface: #f1f1f1;
-  --status-text: #28211d;
-  --intro-surface: #fff2e6;
-  --completed-surface: #fafafa;
-  --reply-text: #b42318;
-  --reply-surface: #fef3f2;
-  --radius: 14px;
-  --shadow: 0 8px 32px var(--shadow-color);
+  --radius: 0.625rem;
+
+  --background: var(--color-white);
+  --foreground: var(--color-ink);
+  --card: var(--color-white);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-ink);
+
+  /* Naranja del logo con texto negro: el blanco sobre este naranja no llega
+     al contraste mínimo de lectura (4.5:1). */
+  --primary: var(--color-brand-500);
+  --primary-foreground: var(--color-ink);
+  --secondary: var(--color-gray-100);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-gray-100);
+  --muted-foreground: var(--color-gray-600);
+  --accent: var(--color-brand-50);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-red-700);
+
+  --border: var(--color-gray-200);
+  --input: var(--color-gray-300);
+  --ring: var(--color-brand-500);
+
+  /* Barra lateral negra, como el fondo del logo. */
+  --sidebar: var(--color-ink);
+  --sidebar-foreground: var(--color-gray-100);
+  --sidebar-primary: var(--color-brand-500);
+  --sidebar-primary-foreground: var(--color-ink);
+  --sidebar-accent: var(--color-gray-800);
+  --sidebar-accent-foreground: var(--color-white);
+  --sidebar-border: var(--color-gray-800);
+  --sidebar-ring: var(--color-brand-500);
+
+  /* Respuesta del revisor de QC en una tarea (PEN-18). */
+  --reply: var(--color-red-700);
+  --reply-surface: var(--color-red-50);
+}
+
+/* 3. Puente: papeles como utilidades de Tailwind ---------------------------- */
+@theme inline {
+  --font-heading: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-reply: var(--reply);
+  --color-reply-surface: var(--reply-surface);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }

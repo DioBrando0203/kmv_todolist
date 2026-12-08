@@ -12,13 +12,13 @@ Que el revisor de QC confirme que las pruebas se hicieron antes de que el trabaj
 
 1. Enviar: el diseñador envía el checklist a QC cuando quiera mientras lo edita. Nada es obligatorio: el revisor juzga lo tachado y lo comentado (PEN-18). Sólo lo bloquea un `not_applicable` sin motivo, que la pantalla ya no produce (MD-16). Pasa a `submitted` con `submitted_at`.
 2. Bandeja: `GET /api/review/inbox` lista al revisor los checklists `submitted`, del más antiguo al más nuevo, sin los suyos propios.
-3. Revisar: el revisor ve cada ítem con su estado, valor, evidencia, quién lo marcó, cuándo, y las alertas de SPEC-05. Puede marcar ítems como verificados en persona (muestreo, SPEC-05). Puede responder en cada tarea con texto o un archivo: queda en la lista de esa tarea, en rojo, y el diseñador lo ve si el checklist vuelve devuelto (SPEC-03 punto 5).
+3. Revisar: el revisor ve cada ítem con su estado, valor, evidencia, quién lo marcó, cuándo, y las alertas de SPEC-05. Puede marcar ítems como verificados en persona (muestreo, SPEC-05). Puede responder en cada tarea con texto o un archivo: queda en la lista de esa tarea con «Respuesta del revisor:», y el diseñador lo ve si el checklist vuelve devuelto (SPEC-03 punto 5).
 4. Aprobar: `decision = approved`. El checklist pasa a `approved` y queda de sólo lectura. El cierre de QC se registra en PostgreSQL. El estado operativo se sigue consultando en Smartsheet (SPEC-06).
 5. Devolver: `decision = returned` con comentarios obligatorios. El checklist pasa a `returned`, sube `review_round` y el diseñador vuelve a editar y reenvía.
 6. Cada decisión crea un `Review` (una por ronda) y un `audit.Event`.
 7. Propuestas: los ítems agregados que el diseñador propuso aparecen al revisor. Aceptar copia el ítem a un borrador de la plantilla (sin publicarlo); rechazar lo deja como estaba. Publicar sigue el flujo de SPEC-02.
 
-El revisor abre la bandeja desde **Revisión QC** en React. El detalle muestra tareas, evidencias e historial y permite aprobar o devolver con comentarios. Las propuestas se resuelven desde **Plantillas**.
+El revisor abre la bandeja desde **Revisión** en React. El detalle muestra tareas, evidencias e historial y permite aprobar o devolver con comentarios. Las propuestas se resuelven desde **Plantillas**.
 
 ## Criterios de aceptación
 - CA-01 Enviar con ítems `pending` funciona (cambiado el 2026-12-08 por PEN-18; antes fallaba con `CHECKLIST_NOT_SUBMITTABLE`).

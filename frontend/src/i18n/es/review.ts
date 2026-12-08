@@ -1,7 +1,7 @@
 export const reviewText = {
-  heading: 'Revisión de calidad',
-  pending: 'Checklists pendientes',
-  empty: 'No hay checklists pendientes de revisión.',
+  heading: 'Revisión',
+  pending: 'Listas pendientes',
+  empty: 'No hay listas pendientes de revisión.',
   project: 'Proyecto',
   assignee: 'Responsable',
   sent: 'Enviado',

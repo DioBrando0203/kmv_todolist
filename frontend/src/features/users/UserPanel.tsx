@@ -8,7 +8,7 @@ import { saveAccount, useUsers } from './queries'
 import { QueryState } from '../../ui/QueryState'
 
 function RoleFields({ roles = [] }: { roles?: string[] }) {
-  return <fieldset className="user-roles">
+  return <fieldset>
     <legend>{usersText.roles}</legend>
     <label><input type="checkbox" name="roles" value="Designer" defaultChecked={roles.includes('Designer')} /> {usersText.designer}</label>
     <label><input type="checkbox" name="roles" value="Reviewer" defaultChecked={roles.includes('Reviewer')} /> {usersText.reviewer}</label>
@@ -54,34 +54,34 @@ export function UserPanel({ onExpired }: { onExpired: () => void }) {
   }
 
   return <section>
-    <div className="page-heading">
-      <Link className="back-link" to={routes.jobs}>{appText.back}</Link>
+    <div>
+      <Link to={routes.jobs}>{appText.back}</Link>
       <h1>{usersText.title}</h1>
     </div>
-    {message && <p role="status" className="notice">{message}</p>}
+    {message && <p role="status">{message}</p>}
     {!result?.data ? <QueryState error={result?.error} retry={retry} /> : <>
-      <div className="actions"><button className="primary" disabled={saving} onClick={() => select('new')}>{usersText.new}</button></div>
+      <div><button disabled={saving} onClick={() => select('new')}>{usersText.new}</button></div>
       {(user || editing === 'new') && (
-        <form key={editing} className="surface filters users-form" onSubmit={save}>
+        <form key={editing} onSubmit={save}>
           <h2>{user ? usersText.editPrefix + user.username : usersText.create}</h2>
-          {!user && <div className="filter-grid">
+          {!user && <div>
             <label>{usersText.username}<input name="username" required maxLength={150} autoComplete="off" /></label>
             <label>{usersText.name}<input name="first_name" maxLength={150} /></label>
             <label>{usersText.lastName}<input name="last_name" maxLength={150} /></label>
           </div>}
           <RoleFields roles={user?.roles} />
-          {user && <label className="user-checkbox"><input name="active" type="checkbox" defaultChecked={user.is_active} /> {usersText.active}</label>}
+          {user && <label><input name="active" type="checkbox" defaultChecked={user.is_active} /> {usersText.active}</label>}
           <label>{user ? usersText.newPassword : usersText.initialPassword}
             <input name="password" type="password" autoComplete="new-password" maxLength={128} />
           </label>
-          {error && <p role="alert" className="notice error">{error}</p>}
-          <div className="actions">
-            <button className="primary" disabled={saving}>{saving ? usersText.saving : usersText.save}</button>
+          {error && <p role="alert">{error}</p>}
+          <div>
+            <button disabled={saving}>{saving ? usersText.saving : usersText.save}</button>
             <button type="button" disabled={saving} onClick={() => select(null)}>{usersText.cancel}</button>
           </div>
         </form>
       )}
-      <div className="surface table-wrap users-table" tabIndex={0} role="region" aria-label={usersText.local}>
+      <div tabIndex={0} role="region" aria-label={usersText.local}>
         <table>
           <thead><tr><th scope="col">{usersText.account}</th><th scope="col">{usersText.roles}</th><th scope="col">{usersText.access}</th><th scope="col">{usersText.actions}</th></tr></thead>
           <tbody>{result.data.map((account) => <tr key={account.id}>

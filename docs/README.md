@@ -34,6 +34,7 @@ Los docs son para IA y personas: listas e IDs citables (RQ-xx, AR-xx, MD-xx, PEN
 - [`tecnologias/README.md`](tecnologias/README.md): stack con versiones y criterio para agregar dependencias.
 - [`calidad/fallos-y-trampas.md`](calidad/fallos-y-trampas.md): errores conocidos y trampas (B-xx). Léelo antes de diagnosticar un fallo.
 - [`calidad/patrones-de-solucion.md`](calidad/patrones-de-solucion.md): método de trabajo, definición de terminado y recetas (P-xx).
+- [`calidad/kmv-todolist.postman_collection.json`](calidad/kmv-todolist.postman_collection.json): colección de Postman para probar la API en local.
 - [`despliegue/README.md`](despliegue/README.md): instalación en Windows, `.env`, comandos del día a día y despliegue en la oficina (IN-xx).
 - [`decisiones/README.md`](decisiones/README.md): índice de ADR y decisiones abiertas (DA-xx). El texto completo de cada ADR está en [`decisiones/ADR.md`](decisiones/ADR.md).
 - [`roadmap/README.md`](roadmap/README.md): pendientes priorizados (PEN-xx) con su estado.

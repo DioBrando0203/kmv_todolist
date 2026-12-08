@@ -23,9 +23,9 @@ Backend (DJ-xx), frontend (FE-xx) y generales (GEN-xx). Una regla se cambia aqu�
 - FE-02 Un único cliente HTTP en `src/api/` que envía cookies y `X-CSRFToken`; ningún componente llama a `fetch` directamente.
 - FE-03 pnpm, no npm: el lockfile es `pnpm-lock.yaml`.
 - FE-04 El frontend no decide permisos: oculta lo que no corresponde, pero la decisión es del backend.
-- FE-05 Una carpeta por función en `src/features/`; lo reutilizable y sin dominio en `src/ui/`.
+- FE-05 Una carpeta por función en `src/features/`; lo reutilizable y sin dominio en `src/ui/`. Ahí van también los componentes de shadcn/ui, en archivos en minúscula (`button.tsx`), que se dejan como los genera su CLI: sin comentario de cabecera (FE-12), sin el límite de 200 líneas (FE-01) y con la excepción de lint de `eslint.config.js` (ADR-17).
 - FE-06 Tipos del contrato de la API en `src/api/`, separados por tema y reexportados en `types.ts`, alineados con los esquemas de Ninja.
-- FE-07 Ningún color hexadecimal fuera de `src/styles/tokens.css`.
+- FE-07 Ningún color hexadecimal fuera de `src/styles/tokens.css`. Los componentes usan los papeles del tema (`bg-primary`, `text-muted-foreground`) y, si hace falta, la paleta (`brand-*`, `gray-*`).
 - FE-08 Ningún texto visible escrito dentro de un componente: todo va en `src/i18n/es/`.
 - FE-09 Los IDs de hoja y fila son cadenas, nunca `Number()`; en la URL se codifican con `encodeURIComponent`.
 - FE-10 Las fechas `AAAA-MM-DD` se formatean sin `new Date(texto)`.

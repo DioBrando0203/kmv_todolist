@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Literal
 
 from ninja import Schema
 
@@ -12,6 +13,7 @@ class JobFilters(Schema):
     status: str | None = None
     date_from: date | None = None
     date_to: date | None = None
+    qc: Literal["open", "sent", "returned"] | None = None
 
 
 class AssigneeOut(Schema):

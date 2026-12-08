@@ -91,11 +91,11 @@ Descartado por ahora: webhooks de Smartsheet, porque necesitan una dirección p�
 
 ## API (existente)
 
-Prefijo `/api/`. El contrato vigente se publica en `/api/docs` y `/api/openapi.json`; cada spec define el suyo.
+Prefijo `/api/`. El contrato vigente se publica en `/api/docs` y `/api/openapi.json`; cada spec define el suyo. Para probarla a mano: la colección de Postman [`calidad/kmv-todolist.postman_collection.json`](../calidad/kmv-todolist.postman_collection.json), con sesión y CSRF resueltos (ver su descripción).
 
 - Sesión: `GET /api/auth/csrf`, `POST /api/auth/login`, `POST /api/auth/logout` y `GET /api/auth/me` (SPEC-01).
 - Plantillas: `GET /api/templates`, `GET /api/templates/{id}/current`, `POST /api/templates`, `POST /api/templates/{id}/draft` y edición y publicación bajo `/api/templates/drafts/{version_id}` (SPEC-02).
-- Trabajos: `GET /api/jobs/page` (listado paginado con filtros), `GET /api/jobs` (listado anterior, sin paginación) y `GET /api/jobs/{sheet_id}/{row_id}` (detalle) (SPEC-06).
+- Trabajos: `GET /api/jobs/page` (listado paginado con filtros, entre ellos `qc=open|sent|returned`), `GET /api/jobs` (listado anterior, sin paginación) y `GET /api/jobs/{sheet_id}/{row_id}` (detalle) (SPEC-06).
 - Checklist: `POST /api/checklists`, `GET /api/checklists/{id}`, `PATCH /api/checklists/{id}/items/{item_id}`, `POST /api/checklists/{id}/items`, `POST /api/checklists/{id}/items/{item_id}/evidence`, `GET /api/checklists/{id}/evidence/{evidence_id}/file` y `POST /api/checklists/{id}/evidence/{evidence_id}/withdraw` (SPEC-03). El endpoint de evidencia recibe los comentarios y archivos del diseñador y, mientras el checklist está enviado, las respuestas del revisor de QC (PEN-18). La pantalla ya no usa el de retiro.
 - Revisión: `POST /api/checklists/{id}/submit`, `POST /api/checklists/{id}/review`, `GET /api/review/inbox` y `/inbox/page`, `GET /api/proposals`, `POST /api/proposals/{id}/promote` y `/reject` (SPEC-04).
 - Historial y señales: `GET /api/checklists/{id}/history` y `/history/page`, `GET /api/checklists/{id}/signals` y `POST /api/checklists/{id}/items/{item_id}/verify` (SPEC-05).

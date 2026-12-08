@@ -26,7 +26,7 @@ export function TemplateTaskForm({ path, task, sections, onExpired, onSaved }: {
       task ? fields : { ...fields, section_title: data.get('section') },
       () => { if (!task) form.reset(); onSaved() })
   }
-  return <form className="qc-form" onSubmit={save}>
+  return <form onSubmit={save}>
     {!task && <label>{templatesText.section}
       <input name="section" list="template-sections" maxLength={200} required />
       <datalist id="template-sections">{sections.map((title) => <option key={title} value={title} />)}</datalist>
@@ -34,6 +34,6 @@ export function TemplateTaskForm({ path, task, sections, onExpired, onSaved }: {
     <label>{templatesText.task}<input name="text" defaultValue={task?.text} maxLength={300} required /></label>
     <label>{templatesText.help}<textarea name="help_text" defaultValue={task?.help_text} /></label>
     <button disabled={action.pending}>{task ? templatesText.save : templatesText.addTask}</button>
-    {action.error && <p role="alert" className="notice error">{action.error}</p>}
+    {action.error && <p role="alert">{action.error}</p>}
   </form>
 }

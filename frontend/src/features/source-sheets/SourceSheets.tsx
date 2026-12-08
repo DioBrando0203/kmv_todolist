@@ -41,13 +41,13 @@ function SheetLinks({ sheet, users, onExpired }: {
 
   if (!data) return <QueryState error={result?.error} retry={retry} />
   return <>
-    {!data.items.length && <p className="muted">{sheetsText.noLinks}</p>}
-    {error && <p className="notice error" role="alert">{error}</p>}
+    {!data.items.length && <p>{sheetsText.noLinks}</p>}
+    {error && <p role="alert">{error}</p>}
     {data.items.map((link) => {
       const account = users.find((user) => user.id === link.user_id)
-      return <div className="source-link" key={link.id}>
+      return <div key={link.id}>
         <p><strong>{link.name}</strong>{link.column_id && <small>{sheetsText.column} {link.column_id}</small>}</p>
-        {link.confirmed ? <p className="muted">{sheetsText.linkedTo} {account?.full_name || account?.username || sheetsText.localAccount}</p> :
+        {link.confirmed ? <p>{sheetsText.linkedTo} {account?.full_name || account?.username || sheetsText.localAccount}</p> :
           <form onSubmit={(event) => void confirm(event, link.id)}>
             <label>{sheetsText.localAccountFor} {link.name}
               <select name="account" required defaultValue="" disabled={pending || !sheet.is_enabled}>
@@ -93,23 +93,23 @@ export function SourceSheets({ onExpired, assignees = false }: { onExpired: Call
   }
 
   return <section>
-    <div className="page-heading">
-      <Link className="back-link" to={routes.jobs}>{appText.back}</Link>
+    <div>
+      <Link to={routes.jobs}>{appText.back}</Link>
       <h1>{assignees ? appText.assignees : appText.sheets}</h1>
-      {assignees && <p className="muted">{sheetsText.instructions}</p>}
+      {assignees && <p>{sheetsText.instructions}</p>}
     </div>
-    {!assignees && <div className="actions"><Link to={routes.catalog}>{appText.catalog}</Link></div>}
-    {assignees && <div className="actions">
-      <button className="primary" onClick={() => void scan()} disabled={pending || !data?.sheets.some((sheet) => sheet.is_enabled)}>
+    {!assignees && <div><Link to={routes.catalog}>{appText.catalog}</Link></div>}
+    {assignees && <div>
+      <button onClick={() => void scan()} disabled={pending || !data?.sheets.some((sheet) => sheet.is_enabled)}>
         {pending ? sheetsText.processing : sheetsText.scan}
       </button>
     </div>}
-    {message && <p className="notice" role="status">{message}</p>}
-    {error && <p className="notice error" role="alert">{error}</p>}
+    {message && <p role="status">{message}</p>}
+    {error && <p role="alert">{error}</p>}
     {!data ? <QueryState error={result?.error} retry={retry} /> :
-      <div className="detail-grid">
-        {!data.sheets.length && <p className="empty">{sheetsText.noSheets}</p>}
-        {data.sheets.map((sheet) => <section className="surface detail-card" key={sheet.sheet_id}>
+      <div>
+        {!data.sheets.length && <p>{sheetsText.noSheets}</p>}
+        {data.sheets.map((sheet) => <section key={sheet.sheet_id}>
           <h2>{sheet.name}{!sheet.is_enabled && sheetsText.disabled}</h2>
           {!assignees && <Link to={routes.sheets + '/' + encodeURIComponent(sheet.sheet_id)}>{appText.configure}</Link>}
           {assignees && <button onClick={() => setParams(activeSheet === sheet.sheet_id ? {} : { sheet: sheet.sheet_id })}

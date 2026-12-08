@@ -1,7 +1,7 @@
 export const usersText = {
   roles: 'Roles',
   designer: 'Diseñador',
-  reviewer: 'Revisor de QC',
+  reviewer: 'Revisor',
   updated: 'Cuenta actualizada.',
   created: 'Cuenta creada.',
   invalid: 'Revisa los datos y elige una contraseña de al menos ocho caracteres, distinta al usuario y que no sea común.',

@@ -355,3 +355,80 @@ Estado: parcial
 Cambios: backend `checklists`: marcar `done` ya no exige evidencia; enviar ya no exige obligatorias ni evidencia (sólo bloquea un `not_applicable` sin motivo); `commentable_checklist` en `permissions.py` deja al revisor de QC agregar comentario o archivo mientras el checklist está `submitted`. Pruebas ajustadas: SPEC-03 CA-02 y CA-10, SPEC-04 CA-01, y nueva SPEC-04 CA-08. React: `TaskCard` y `EvidenceList` reescritos (casilla, ayuda, comentarios y archivos a la vista, campo de comentario y botón de adjuntar, respuesta de QC en rojo); agregar tarea pide sólo el nombre; vista previa de la plantilla sin requisitos; formulario de plantilla sin tipo, obligatoria ni evidencia; textos nuevos en `i18n/es/checklists.ts`; `--reply-text` y `--reply-surface` en `tokens.css`; comentario de cabecera en los componentes tocados (FE-12). Docs: SPEC-02, SPEC-03, SPEC-04, MD-11, MD-12, MD-16, contexto, guía del frontend, diagramas, API, E2E-03, DJ-05, B-14, libro, PEN-03, PEN-06, PEN-18 y §6 de tareas en curso.
 Evidencia: sintaxis de los cinco archivos Python tocados revisada con `ast.parse`. En una copia de `frontend` con instalación propia (B-14): `pnpm install --frozen-lockfile`, `pnpm lint` sin errores y `pnpm build` (incluye `tsc -b`) correcto. Búsquedas de reglas del frontend sin hallazgos. Sin ejecutar: pruebas de Django (B-12) y recorrido en navegador.
 Notas: sin modelos ni migraciones nuevas; comentarios y respuestas usan `Evidence`, y una entrada es respuesta de QC cuando no la subió el dueño del checklist. Por pedido del usuario no se borró lo que quedó sin uso (campos `required`, `evidence_required`, `kind`, `value` y `na_reason`, endpoint de retiro, textos y estilos). El libro conserva las reglas originales como historia. `tsc` corrido directo sobre la carpeta compartida da errores falsos de tipos (anotado en B-14).
+
+## 2026-12-08 15:10 -05:00 Tailwind y primer rediseño: marco de la app y checklist (PEN-16)
+
+Estado: parcial
+Cambios: `vite.config.ts` con `@tailwindcss/vite`; `src/styles/app.css` nuevo como archivo padre (Tailwind sin preflight, `tokens.css`, `base.css` en la capa `base` y clases `.container-page`, `.eyebrow`, `.btn`, `.btn-primary`, `.btn-secondary`, `.card` y `.field`); `tokens.css` con `@theme static`, paleta del logo (`brand`, `gray`, `ink`, `reply`), `--color-*: initial`, fuentes del sistema y variables de `:root` apuntando a la paleta; `main.tsx` importa sólo `app.css` y `App.tsx` deja de importar `shell.css`; `base.css` sin sombra en `.surface` (superficies planas). Migrados a Tailwind, con comentario de cabecera: `AppShell` (barra lateral negra con logo y sección activa en naranja), `JobDetail`, `ChecklistView`, `TaskCard` (tarea tachada al marcarla), `EvidenceList`, `ChecklistActions`, `StartChecklist`, `ReviewSignals` y `ChecklistHistory`. Docs: guía del frontend (estilos), P-11, tecnologías, ADR-16, DA-13, PEN-16, AGENTS y §3 de tareas en curso.
+Evidencia: en una copia de `frontend` (B-14) con `pnpm add -D tailwindcss @tailwindcss/vite` (4.3.5): `pnpm lint` sin errores y `pnpm build` correcto (CSS de 21 kB). En el CSS generado: capas en orden (theme, base, components, utilities), clases nuevas presentes y ninguna variable de la paleta por defecto. Búsquedas de reglas del frontend sin hallazgos. Sin ejecutar: instalación en Windows y vista en navegador.
+Notas: el usuario debe correr `pnpm add -D tailwindcss @tailwindcss/vite` en Windows antes de `pnpm dev`. `app/shell.css` y `features/checklists/checklist-layout.css` quedaron sin importar; no se borraron (sólo con pedido). DA-13 resuelta de forma provisional con fuentes del sistema para no sumar dependencias.
+
+## 2026-12-08 15:29 -05:00 Diseño del frontend borrado; shadcn/ui decidido (PEN-16, ADR-17)
+
+Estado: terminada
+Cambios: borrados `styles/base.css`, `app/shell.css` y `features/checklists/checklist-layout.css`; quitados los 211 atributos `className` de 23 componentes (sólo queda `sr-only`); `styles/app.css` queda como punto de entrada (Tailwind sin preflight y `tokens.css`, sin clases propias); `tokens.css` sin las variables de `:root`, con sólo la paleta del logo y las fuentes. Comentarios de cabecera de `AppShell`, `TaskCard`, `EvidenceList` y `JobDetail` sin menciones de diseño. Docs: guía del frontend (estilos y árbol), P-11, ADR-16, ADR-17 nuevo, DA-02, tecnologías, AGENTS, PEN-16, PEN-18, SPEC-03, SPEC-04, contexto, E2E-03 y §3 de tareas en curso.
+Evidencia: en una copia de `frontend` (B-14): `pnpm lint` sin errores, `pnpm build` correcto (CSS de 0,95 kB) y `node --test tests/queryState.test.ts` con 2 de 2. Búsquedas de reglas sin hallazgos. Sin vista en navegador.
+Notas: el usuario descartó el primer rediseño y pidió borrar todo el diseño porque el CSS estaba desordenado. La app queda con el aspecto por defecto del navegador y el logo no se ve sobre blanco hasta el nuevo diseño. La respuesta de QC conserva el prefijo «Respuesta de QC:»; el rojo vuelve con shadcn/ui. No se borró ningún componente: todos tienen lógica. Más temprano, el usuario reportó que ninguna cuenta tenía acceso; el código de sesión y roles no había cambiado y luego confirmó que funciona.
+
+## 2026-12-08 15:43 -05:00 shadcn/ui configurado (PEN-16, ADR-17)
+
+Estado: terminada; faltan las dependencias, que instala el usuario.
+Cambios: `frontend/components.json` (estilo `radix-nova`, componentes y `ui` en `@/ui`, `cn` en `@/lib/utils`); alias `@/` en `vite.config.ts`, `tsconfig.json` y `tsconfig.app.json`; `src/lib/utils.ts`; `app.css` con Tailwind completo, `tw-animate-css`, `shadcn/tailwind.css`, `tokens.css` y la base de shadcn; `tokens.css` en tres partes (paleta, tema de shadcn y puente); `eslint.config.js` sin `only-export-components` para `src/ui/` en minúscula. Docs: ADR-17, DA-02, FE-05, FE-07, guía del frontend, P-11, B-13, B-20 nueva, tecnologías, PEN-16, AGENTS y §3 de tareas en curso.
+Evidencia: en una copia de `frontend` (B-14) con las dependencias agregadas: `pnpm lint` y `pnpm build` correctos, `node --test tests/queryState.test.ts` con 2 de 2. Con 9 componentes de ejemplo (`button`, `card`, `checkbox`, `input`, `textarea`, `label`, `badge`, `separator`, `sidebar`): `shadcn add` los dejó en `src/ui/` sin tocar los CSS ni `package.json`, el build pasó y sus colores salieron del tema; el lint sólo falló en `use-mobile.ts` del `sidebar` (B-20). Los componentes de ejemplo no se copiaron al proyecto. Sin vista en navegador.
+Notas: el naranja del logo es el color principal con texto negro, porque el blanco sobre ese naranja no llega a 4.5:1. Se dejó fuera la fuente Geist del estilo por defecto (DA-13). Hasta que el usuario instale las dependencias, `pnpm dev` y `pnpm build` fallan en Windows. El usuario preguntó si el API está listo: se respondió con PEN-15, PEN-17, PEN-18 y los pendientes previos al uso real.
+
+## 2026-12-08 15:58 -05:00 Colección de Postman y checklist con shadcn/ui (PEN-16, PEN-18)
+
+Estado: terminada en código; falta que el usuario instale las dependencias de shadcn y lo vea en navegador.
+Cambios: `docs/calidad/kmv-todolist.postman_collection.json`, generada desde las rutas de Django Ninja: 9 carpetas y 52 peticiones; guarda el token CSRF de cada respuesta y lo envía en las escrituras; usuarios y contraseñas van vacíos en variables. Componentes de shadcn en `src/ui/` (`badge`, `button`, `card`, `checkbox`, `input`, `label`, `progress`, `separator`, `table`, `textarea`), copiados tal como los generó `shadcn add` en la copia temporal. Rehechos con ellos: `AppShell`, `Login`, `JobList`, `JobDetail`, `ChecklistView`, `TaskCard`, `EvidenceList`, `ChecklistActions`, `StartChecklist`, `ReviewSignals`, `ChecklistHistory`, `QueryState`, `Pagination`, `RouteStates` y `BrandLogo` (ahora recibe `className`). `useApiAction.run` devuelve si se guardó, para deshacer lo mostrado antes de tiempo. Textos nuevos en `i18n/es/checklists.ts`. Docs: SPEC-03 (punto 5 y CA-11, CA-12 nueva), guía del frontend, PEN-16, PEN-18, contexto, arquitectura (API), índice de docs, tecnologías, B-13 y §3 de tareas en curso.
+Evidencia: en una copia de `frontend` con las dependencias de shadcn (B-14): `pnpm lint` y `pnpm build` correctos, `node --test tests/queryState.test.ts` con 2 de 2; el CSS generado trae las clases del tema (`bg-reply-surface`, `text-reply`, `bg-sidebar-primary`). Búsquedas de reglas sin hallazgos. La colección se validó como JSON; no se importó en Postman ni se probó contra Django. Sin vista en navegador.
+Notas: el usuario pidió que comentario y archivo no necesiten botón de guardar y que todo sea dinámico. Como un comentario es una entrada nueva (no se edita), se guarda con Enter o al salir del campo, como un chat. La casilla se tacha al instante y se revierte si el guardado falla. Devolver un checklist sigue exigiendo comentario (backend), así que el botón Devolver se habilita al escribirlo. Tabla de trabajos con `<table>` propio dentro de la región desplazable, porque `Table` de shadcn trae su propio contenedor con scroll.
+
+## 2026-12-08 16:05 -05:00 Menú lateral con sidebar-03 (PEN-16)
+
+Estado: terminada en código; falta verlo en navegador.
+Cambios: `shadcn add sidebar-03` en la copia temporal; se copiaron a `src/ui/` `sidebar`, `sheet`, `tooltip` y `skeleton`, sin `breadcrumb` ni el `app-sidebar.tsx` de ejemplo. Nuevo `app/AppSidebar.tsx`, adaptado del bloque: logo arriba, sección Calidad (Proyectos y, para el revisor, Revisión QC, Propuestas y Plantillas) y sección Administración para el superusuario; marca la pantalla activa y en móvil cierra el panel al elegir. `AppShell` usa `SidebarProvider`, `SidebarInset` y `SidebarTrigger`. `src/lib/use-mobile.ts` reescrito con `useSyncExternalStore` (B-20). Texto nuevo `toggleSidebar`. Docs: guía del frontend, tecnologías, B-20 y §3 de tareas en curso.
+Evidencia: en la copia (B-14): `pnpm lint` y `pnpm build` correctos, `node --test tests/queryState.test.ts` con 2 de 2. Sin vista en navegador.
+Notas: el usuario dio el comando con `npx`; se usó `pnpm dlx` (FE-03). El bloque muestra rutas de migas en la barra superior; aquí va la persona con sus roles y el botón de salir, porque las rutas no tienen migas definidas. El panel móvil conserva un título oculto en inglés («Sidebar») que trae el componente.
+
+## 2026-12-08 16:08 -05:00 Textos de pantalla sin calidad ni QC (PEN-16)
+
+Estado: terminada en código; falta verla en navegador.
+Cambios: `i18n/es/` (`app`, `auth`, `jobs`, `checklists`, `review`, `users`, `templates`, `common`): la lista de un proyecto es «Lista de tareas», el rol «Revisor», la respuesta «Respuesta del revisor:», la bandeja «Revisión», la sección del menú «General» (clave `general` en vez de `quality`), el inicio de sesión «To-Do List», estados «Devuelta» y «Aprobada», y mensajes de error sin evidencia ni tareas obligatorias. `JobList` pierde la etiqueta «QC» sobre el título. Además se quitaron los íconos de botones con texto (salir, enviar, volver, paginación, descargar) y el encabezado de la tabla de trabajos tiene fondo suave, según las reglas de diseño del usuario; quedan el clip de Adjuntar y la flecha del historial. Docs: regla nueva en la guía del frontend y textos citados en SPEC-03, SPEC-04, contexto, PEN-18 y E2E-03.
+Evidencia: en la copia (B-14): `pnpm lint` y `pnpm build` correctos, `node --test tests/queryState.test.ts` con 2 de 2; ningún texto de `i18n/es/` dice calidad, QC ni checklist. Sin vista en navegador.
+Notas: el usuario pidió olvidar la palabra calidad: es un to-do list que se usa para QC. Código, rutas, modelos y docs conservan QC y checklist.
+
+## 2026-12-08 16:18 -05:00 Sin recarga al guardar y sin textos de ayuda obvios (PEN-16)
+
+Estado: terminada en código; el usuario la prueba en Windows.
+Cambios: `api/invalidations.ts` refresca sólo la lista tras cambios en `/checklists/{id}/items...` o `/evidence...`; `useJob` conserva el proyecto mientras se vuelve a leer (B-21). En `i18n/es/checklists.ts`, `newTask`, `comment`, `reply` y `commentsHint` quedan vacíos y los campos usan `newTaskLabel`, `commentLabel` y `replyLabel` como `aria-label`. Docs: B-21, regla en la guía del frontend y §3 de tareas en curso.
+Evidencia: en la copia (B-14): `pnpm lint` y `pnpm build` correctos, `node --test tests/queryState.test.ts` con 2 de 2; la regla nueva separa bien las rutas (8 casos revisados con node). Sin vista en navegador.
+Notas: el usuario vio que la pantalla se recargaba cada vez que llenaba algo. La causa era la relectura del proyecto de Smartsheet tras cada guardado. También pidió no agregar palabras ni comentarios obvios: las claves de texto quedan vacías.
+
+## 2026-12-08 16:34 -05:00 Botón «QC» del diseñador (PEN-16)
+
+Estado: terminada en código; el usuario la prueba en Windows.
+Cambios: `checklistText.submit` pasa a «QC». `DesignerActions` ya no es una tarjeta con pie: campo para agregar tarea, casilla de proponer y el botón «QC» suelto. El backend no cambia: tras «QC» la lista queda `submitted` y el diseñador no la modifica hasta que vuelva `returned`. Docs: guía del frontend (reglas del usuario), contexto y §3 de tareas en curso.
+Evidencia: en la copia (B-14): `pnpm lint` y `pnpm build` correctos, `node --test tests/queryState.test.ts` con 2 de 2. Sin vista en navegador.
+Notas: el usuario no quiere un paso de "guardar y cerrar": el diseñador llena, la barra avanza y un botón avisa que terminó. Primero respondió que siguiera modificando y enseguida corrigió que no pueda modificar, así que se mantuvo el bloqueo.
+
+## 2026-12-08 16:37 -05:00 Aclaración: el proyecto sigue visible tras «QC» (SPEC-03)
+
+Estado: terminada; sin cambios de código.
+Cambios: SPEC-03 punto 7 dice que tras «QC» el proyecto sigue en la lista principal del diseñador y se puede abrir en sólo lectura, y que vuelve a modificar cuando el revisor lo devuelve.
+Evidencia: lectura de `jobs/services.py`: `list_jobs` y `get_job` filtran sólo por «2. Design Process» y por responsable; el estado del checklist no interviene.
+Notas: el proyecto sólo desaparecería si en Smartsheet cambia su estado.
+
+## 2026-12-08 16:41 -05:00 Vistas del diseñador: Proyectos, Listos y Por corregir (SPEC-06)
+
+Estado: terminada en código; falta correr las pruebas del backend en Windows y verlo en navegador.
+Cambios: `JobFilters.qc` (`open`, `sent`, `returned`) y `_qc_view` en `jobs/services.py`, que filtra antes de paginar; prueba `test_designer_views_by_checklist_state` (CA-09). Frontend: rutas `/sent` y `/returned` con la misma página; `JobsPage` elige la vista (el diseñador ve `qc=open` en Proyectos; superusuario y administración, todos); `JobList` cambia título y mensaje vacío; el menú muestra Listos y Por corregir al diseñador. Postman: `qc` en la página de trabajos. Docs: SPEC-06 (punto 8, API y CA-09), SPEC-03 punto 7, rutas en la guía del frontend, API en arquitectura, contexto y §3 de tareas en curso.
+Evidencia: frontend en la copia (B-14): `pnpm lint` y `pnpm build` correctos, `node --test tests/queryState.test.ts` con 2 de 2. Backend: sintaxis revisada con `ast`; `manage.py test` no se corrió (B-12).
+Notas: el usuario fue afinando el pedido en tres mensajes; quedó en tres vistas con el orden que dio. Esto reemplaza la aclaración anterior de que el proyecto seguía en la vista principal tras «QC»: ahora pasa a Listos.
+
+## 2026-12-08 16:56 -05:00 Revisi?n del avance actual
+
+Estado: terminada
+Cambios: registro del pedido y de la revisi?n; sin cambios de aplicaci?n.
+Evidencia: lectura de documentaci?n, archivos principales y estado de Git; no se ejecutaron pruebas ni se inici? el servidor.
+Notas: las ?ltimas verificaciones y validaciones en navegador siguen pendientes seg?n el roadmap.

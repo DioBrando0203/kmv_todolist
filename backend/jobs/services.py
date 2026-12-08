@@ -102,6 +102,14 @@ def _matches(job: JobRow, filters) -> bool:
     return True
 
 
+def _qc_view(job: JobRow) -> str:
+    """Designer views (SPEC-06): open = no checklist or in progress; sent = submitted or approved."""
+    status = (job.qc or {}).get("status")
+    if status in ("submitted", "approved"):
+        return "sent"
+    return "returned" if status == "returned" else "open"
+
+
 def _attach_qc(jobs: list[JobRow]) -> None:
     summaries = qc_summaries({job.sheet_id for job in jobs}, {job.row_id for job in jobs})
     for job in jobs:
@@ -132,11 +140,14 @@ def list_jobs(user, filters, page_query=None, *, include_qc=True) -> dict:
                     job = to_job_row(sheet, row, resolver)
                     if (sees_all or user.id in job.user_ids) and _matches(job, filters):
                         jobs.append(job)
+    if filters.qc:
+        _attach_qc(jobs)
+        jobs = [job for job in jobs if _qc_view(job) == filters.qc]
     metadata = {}
     if page_query is not None:
         metadata = page_of(jobs, page_query)
         jobs = metadata.pop("items")
-    if include_qc and jobs:
+    if include_qc and jobs and not filters.qc:
         _attach_qc(jobs)
     return {"jobs": jobs, "unavailable_sheets": unavailable, **metadata}
 

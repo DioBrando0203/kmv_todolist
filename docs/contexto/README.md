@@ -23,16 +23,16 @@ Objetivo: que el revisor de QC pueda asegurarse de que cada diseñador hizo real
 
 Diseñador:
 
-1. Abre un proyecto asignado y pulsa **Iniciar checklist**. Si hay varias plantillas publicadas, elige una primero.
+1. Abre un proyecto asignado y pulsa **Empezar lista de tareas**. Si hay varias plantillas publicadas, elige una primero.
 2. Tacha cada tarea que revisó. Si quiere, escribe un comentario en la tarea o usa **Adjuntar captura o archivo** para subir una prueba.
 3. Si una tarea no aplica a su proyecto, la deja sin tachar y lo explica en el comentario. Si revisó algo que no está en la lista, lo escribe en **Nueva tarea que revisaste** y pulsa **Agregar tarea**.
-4. Cuando termina, pulsa **Enviar a revisión**. Nada es obligatorio: el revisor de QC decide.
-5. Si el checklist vuelve devuelto, lee en cada tarea la respuesta de QC (en rojo), corrige y lo envía otra vez.
+4. Cuando termina, pulsa **QC** para avisar. El proyecto pasa de **Proyectos** a **Listos** y no puede modificar la lista hasta que el revisor la devuelva; entonces aparece en **Por corregir**. Nada es obligatorio: el revisor de QC decide.
+5. Si el checklist vuelve devuelto, lee en cada tarea la respuesta de QC (en rojo, con «Respuesta del revisor:»), corrige y lo envía otra vez.
 
 Revisor de QC:
 
 1. En **Plantillas**, crea la plantilla, agrega al borrador cada tarea (sección, nombre y ayuda opcional) y publica la versión.
-2. En **Revisión QC**, abre un checklist enviado y lee los comentarios y archivos. Si hace falta, responde en la tarea: el texto sale en rojo y el archivo se adjunta a la misma lista. Después registra la decisión.
+2. En **Revisión**, abre un checklist enviado y lee los comentarios y archivos. Si hace falta, responde en la tarea: el texto y el archivo quedan en la misma lista, marcados como respuesta de QC. Después registra la decisión.
 3. Las propuestas aprobadas se agregan al borrador de la plantilla. El historial, las señales y el muestreo aparecen durante la revisión.
 
 Superusuario:

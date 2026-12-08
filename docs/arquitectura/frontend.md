@@ -10,10 +10,10 @@ src/
   app/            marco: App, router, guardas de sesión y rol, barra lateral, barra superior y pantallas del sistema
   api/            contrato con Django, sin componentes visuales
   features/       una carpeta por función: auth, jobs, checklists, review, templates, source-sheets, users
-  ui/             componentes de presentación sin dominio (BrandLogo, Pagination, QueryState)
-  styles/         tokens.css (único lugar con colores) y base.css
+  ui/             componentes sin dominio: los nuestros (BrandLogo, Pagination, QueryState) y los de shadcn/ui en minúscula (button.tsx)
+  styles/         app.css (entrada de Tailwind) y tokens.css (único lugar con colores)
   i18n/es/        todos los textos visibles y los mensajes por código de error, un archivo por función
-  lib/            utilidades sin dominio: rutas, fechas y estado en la URL
+  lib/            utilidades sin dominio: rutas, fechas, estado en la URL y cn de shadcn/ui (utils.ts)
   assets/         logo de KMV
 ```
 
@@ -34,7 +34,7 @@ src/
 Una sola tabla en `app/router.tsx`, con React Router en modo de datos (`createBrowserRouter`) y cada pantalla cargada a demanda. Rutas normales, sin `#`. El proxy de Vite reenvía `/api`, `/admin` y `/static` a Django.
 
 - Pública: `/login`.
-- Con sesión: `/` (redirige a `/jobs`), `/jobs`, `/jobs/:sheetId/:rowId`, `/checklists/:checklistId` y `/checklists/:checklistId/history`.
+- Con sesión: `/` (redirige a `/jobs`), `/jobs`, `/sent` y `/returned` (vistas Listos y Por corregir del diseñador, SPEC-06 punto 8), `/jobs/:sheetId/:rowId`, `/checklists/:checklistId` y `/checklists/:checklistId/history`.
 - Revisor: `/review`, `/review/:checklistId`, `/review/proposals`, `/templates` y `/templates/drafts/:versionId`.
 - Superusuario: `/workload`, `/settings/sheets`, `/settings/sheets/new`, `/settings/sheets/:sheetId`, `/settings/assignees` y `/settings/users`.
 - Del sistema: `*` (no encontrado). "Admin de Django" es un enlace a `/admin/`, no una ruta de React.
@@ -87,6 +87,9 @@ Decididas el 2026-12-08, tomadas del proyecto de referencia del usuario (ADR-16)
 - Referencia visual: el Figma "To-Do" que pasó el usuario, con barra lateral con íconos, panel blanco, tablas simples y botones naranjas.
 - La pantalla más importante es el checklist del diseñador: tareas claras, una casilla por fila y la evidencia a mano.
 - Nada que parezca adorno "hecho por IA". No agregues botones ni funciones que no se pidieron.
+- En pantalla es un to-do list, no una herramienta de "control de calidad": sin las palabras calidad, QC ni checklist, salvo el botón «QC» del diseñador, que pidió el usuario. La lista de un proyecto se llama «Lista de tareas»; el rol, «Revisor»; su respuesta, «Respuesta del revisor:»; la bandeja, «Revisión». Los docs y el código siguen hablando de QC y checklist (2026-12-08).
+- Sin pasos de "guardar y cerrar": el diseñador tacha y comenta (la barra de avance se llena sola) y al final pulsa «QC» para avisar que terminó. Es un botón suelto, sin tarjeta ni formulario. Desde ahí la lista espera al revisor y el diseñador no la modifica (2026-12-08).
+- Sin textos de ayuda obvios dentro de los campos (como «pulsa Enter»): la clave queda en `i18n/es/` con valor vacío y el campo conserva su `aria-label` para lectores de pantalla. Sin comentarios de código obvios (2026-12-08).
 
 ### Prioridad por rol
 
@@ -98,22 +101,25 @@ Decididas el 2026-12-08, tomadas del proyecto de referencia del usuario (ADR-16)
 
 - Un título principal, secciones cortas y una acción principal visible por paso. Las acciones secundarias usan borde y texto neutro.
 - En un checklist, el estado y el avance van arriba. Las tareas se agrupan por sección con divisores, una casilla por fila, la ayuda de la plantilla si existe, los comentarios y archivos de la tarea, el campo de comentario y el botón de adjuntar (PEN-18).
+- Siempre dinámico, sin pasos extra: no hay botón de guardar. La casilla tacha al instante (el nombre queda tachado y en gris) y se guarda sola; si falla, vuelve como estaba. El comentario se guarda con Enter o al salir del campo, y el archivo apenas se elige; lo que se está guardando aparece en la lista mientras tanto. Una tarea agregada también entra con Enter.
 - Sin menús desplegables en las tareas: todo queda a la vista. No se muestran tipo, «Obligatoria», «Requiere evidencia» ni «No aplica» (PEN-18).
-- La respuesta del revisor de QC va en la misma lista de la tarea, en rojo (`--reply-text` sobre `--reply-surface`) y con el prefijo «Respuesta de QC:», para no depender sólo del color. Una entrada es respuesta cuando no la subió el dueño del checklist.
+- La respuesta del revisor de QC va en la misma lista de la tarea, en rojo (`bg-reply-surface text-reply`) y con el prefijo «Respuesta del revisor:», para no depender sólo del color. Una entrada es respuesta cuando no la subió el dueño del checklist.
 - En escritorio, tareas en la columna principal y datos del proyecto en la lateral. En móvil, tareas primero y acciones apiladas si falta espacio.
 
-### Estilos (decidido, sin implementar)
+### Estilos (existente)
 
-Hoy los estilos son CSS propio: `styles/tokens.css` (variables), `styles/base.css` (elementos y clases comunes), `app/shell.css` y `features/checklists/checklist-layout.css`. ADR-16 decide pasar a Tailwind CSS v4 configurado desde CSS, como en el proyecto de referencia del usuario:
+El 2026-12-08 el usuario descartó el diseño propio y pidió borrarlo, porque el CSS estaba desordenado y el primer rediseño no le gustó. Se borraron `styles/base.css`, `app/shell.css`, `features/checklists/checklist-layout.css`, las clases reutilizables de `app.css` y todos los atributos `className` de los componentes. El mismo día se configuró shadcn/ui (ADR-17) y se rehicieron con sus componentes el marco (bloque `sidebar-03`: menú lateral negro con el logo, en `app/AppSidebar.tsx`, que se oculta con un botón y en móvil se abre como panel), el inicio de sesión, la lista y el detalle de trabajos, el checklist completo y los estados compartidos (`QueryState`, `Pagination`, `RouteStates`). Faltan bandeja de revisión, propuestas, plantillas, usuarios, hojas y pendientes por persona: se ven sin diseño hasta rehacerlas. Las dependencias las instala el usuario desde Windows.
 
-- Un archivo padre de estilos con `@theme` (paleta naranja, grises neutros y negro, fuentes y sombras) y las clases reutilizables hechas con `@apply`: `.btn`, `.btn-primary`, `.btn-secondary`, `.card`, `.eyebrow` y el contenedor de página.
-- Los componentes usan sólo las clases que generan esos tokens. Ningún color fuera de la paleta.
-- Un estilo que se repite en varias pantallas pasa a clase reutilizable; un estilo de un solo lugar se queda en el componente.
-- Se migra por pantallas, empezando por el checklist del diseñador, sin perder funciones.
+- `styles/app.css`: punto de entrada. Sólo importa Tailwind CSS v4 completo (ADR-16), las animaciones y variantes de shadcn/ui y `tokens.css`. No lleva clases propias.
+- `styles/tokens.css`: única fuente de colores, en tres partes. (1) Paleta del logo: `brand-50` a `brand-800` (con `brand-500` el naranja del logo), `gray-50` a `gray-800`, `ink`, `white`, `black` y `red-50`/`red-700`; `--color-*: initial` borra la paleta por defecto de Tailwind. (2) Tema de shadcn/ui: qué color de la paleta usa cada papel (`--primary` naranja con texto negro, `--muted`, `--border`, la barra lateral negra y `--reply` para la respuesta de QC). (3) Puente que vuelve cada papel una utilidad (`bg-primary`). Fuentes del sistema (DA-13).
+- `components.json` (en `frontend/`) dice a shadcn dónde poner cada cosa: componentes en `src/ui/` y `cn` en `src/lib/utils.ts`.
+- Un componente nuevo de shadcn se agrega con su CLI y queda en `src/ui/` como archivo propio. Las pantallas lo importan y le pasan utilidades de Tailwind; no se crean archivos CSS por pantalla ni por componente.
+- Sin modo oscuro: la variante `dark:` sólo aplica dentro de `.dark`, que la app no usa.
+- Las reglas de diseño de arriba son el objetivo del nuevo diseño (receta P-11). Trampas: B-20.
 
 ## Cómo verificar un cambio
 
 - `pnpm lint` y `pnpm build` desde `frontend`, en Windows.
 - Búsqueda de las reglas: archivos de más de 200 líneas, `fetch(` fuera de `client.ts` (`refetch(` no cuenta), colores hexadecimales fuera de `tokens.css` e importaciones entre funciones.
-- En navegador, escritorio y móvil con un checklist iniciado: selección de plantilla, foco con teclado, marcado, comentario, carga de archivo, respuesta del revisor en rojo y envío. Estados sin plantilla, con error, enviado y devuelto.
+- En navegador, escritorio y móvil con un checklist iniciado: selección de plantilla, foco con teclado, marcado, comentario, carga de archivo, respuesta del revisor y envío. Estados sin plantilla, con error, enviado y devuelto.
 - Los recorridos completos (E2E-01 a E2E-05) están en [patrones de solución](../calidad/patrones-de-solucion.md). Anota en la bitácora qué se vio en navegador y qué sólo por compilación.

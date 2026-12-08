@@ -3,7 +3,7 @@ export const templatesText = {
   newTask: 'Nueva tarea',
   publish: 'Publicar versión',
   openError: 'No se pudo abrir el borrador.',
-  title: 'Plantillas de QC',
+  title: 'Plantillas',
   published: 'Versión publicada.',
   back: 'Volver a plantillas',
   newTemplate: 'Nueva plantilla',

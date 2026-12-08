@@ -50,10 +50,10 @@ export function MappingForm({ sheetId, onExpired }: { sheetId: string; onExpired
     }
   }
 
-  return <form className="qc-form" onSubmit={submit}>
+  return <form onSubmit={submit}>
     <h3>{data.name}</h3>
     <label>{sheetsText.localName}<input name="name" maxLength={120} defaultValue={(current?.name ?? data.name).slice(0, 120)} required /></label>
-    <div className="filter-grid">{columns.map(([field, title, required]) => <label key={field}>{title}
+    <div>{columns.map(([field, title, required]) => <label key={field}>{title}
       <select name={field} required={required} defaultValue={current?.[field] ?? ''}>
         <option value="">{sheetsText.selectColumn}</option>
         {data.columns.map((column) => <option key={column.id} value={column.id}>{column.title}</option>)}
@@ -64,9 +64,9 @@ export function MappingForm({ sheetId, onExpired }: { sheetId: string; onExpired
         {data.columns.map((column) => <option key={column.id} value={column.id}>{column.title}</option>)}
       </select>
     </label>
-    <label className="user-checkbox"><input name="enabled" type="checkbox" defaultChecked={current?.is_enabled ?? true} /> {sheetsText.enable}</label>
-    <button className="primary" disabled={saving}>{sheetsText.save}</button>
-    {error && <p className="notice error" role="alert">{error}</p>}
+    <label><input name="enabled" type="checkbox" defaultChecked={current?.is_enabled ?? true} /> {sheetsText.enable}</label>
+    <button disabled={saving}>{sheetsText.save}</button>
+    {error && <p role="alert">{error}</p>}
   </form>
 }
 
@@ -82,12 +82,12 @@ export function SheetCatalog({ onExpired }: { onExpired: Callback }) {
     setParams(term ? { search: term } : {})
   }
   return <div>
-    <form className="qc-form" key={search} onSubmit={find}>
+    <form key={search} onSubmit={find}>
       <label>{sheetsText.remoteName}<input name="search" type="search" maxLength={120} defaultValue={search} /></label>
       <button>{sheetsText.search}</button>
     </form>
     {!data ? <QueryState error={result?.error} retry={retry} /> : <>
-      {!data.items.length && <p className="empty">{sheetsText.noMatches}</p>}
+      {!data.items.length && <p>{sheetsText.noMatches}</p>}
       <ul>{data.items.map((sheet) => <li key={sheet.sheet_id}>
         <Link to={routes.sheets + '/' + encodeURIComponent(sheet.sheet_id)}>{sheet.name} · {sheet.sheet_id}</Link>
         {sheet.configured && <small>{sheetsText.configured}</small>}

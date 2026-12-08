@@ -6,10 +6,13 @@ from django.test import TestCase
 from django.utils import timezone
 
 from accounts.roles import DESIGNER, REVIEWER
+from checklists import services as checklist_services
+from checklists.models import Checklist
 from common.testing import make_user
 from jobs.models import AssigneeLink
 from jobs.smartsheet.client import SmartsheetError
 from jobs.testing import SHEET_ID, make_row, make_sheet
+from qc_templates.testing import published_template
 
 ROWS = [
     make_row(1, contacts=["persona1"]),
@@ -54,6 +57,18 @@ class JobApiTests(TestCase):
         job = {job["row_id"]: job for job in self.jobs(self.admin)["jobs"]}["3"]
         unresolved = [person["name"] for person in job["assignees"] if person["user_id"] is None]
         self.assertEqual(unresolved, ["Persona Tres"])
+
+    def test_designer_views_by_checklist_state(self):  # SPEC-06 CA-09
+        template = published_template(self.admin)
+        checklist = checklist_services.start_checklist(self.designer, SHEET_ID, "2", template.id)
+        self.assertEqual(self.row_ids(self.designer, "?qc=open"), ["1", "2"])
+        Checklist.objects.filter(pk=checklist.pk).update(status=Checklist.Status.SUBMITTED)
+        self.assertEqual(self.row_ids(self.designer, "?qc=open"), ["1"])
+        self.assertEqual(self.row_ids(self.designer, "?qc=sent"), ["2"])
+        Checklist.objects.filter(pk=checklist.pk).update(status=Checklist.Status.RETURNED)
+        self.assertEqual(self.row_ids(self.designer, "?qc=returned"), ["2"])
+        self.assertEqual(self.row_ids(self.designer, "?qc=sent"), [])
+        self.assertEqual(self.row_ids(self.designer), ["1", "2"])
 
     def test_superuser_filters(self):  # CA-01
         self.assertEqual(self.row_ids(self.admin, "?project=0002"), ["2"])

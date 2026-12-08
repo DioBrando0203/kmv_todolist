@@ -12,12 +12,12 @@ export function ReviewInbox({ onExpired }: { onExpired: () => void }) {
   const data = result?.data
   const rows = data?.items
   return <section>
-    <div className="page-heading"><h1>{reviewText.heading}</h1></div>
+    <div><h1>{reviewText.heading}</h1></div>
     {!rows || !data ? <QueryState error={result?.error} retry={retry} /> :
-      <section className="surface results">
-        <div className="results-heading"><h2>{reviewText.pending}</h2><span>{data.total}</span></div>
-        {!rows.length ? <p className="empty">{reviewText.empty}</p> :
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={reviewText.pending}>
+      <section>
+        <div><h2>{reviewText.pending}</h2><span>{data.total}</span></div>
+        {!rows.length ? <p>{reviewText.empty}</p> :
+          <div tabIndex={0} role="region" aria-label={reviewText.pending}>
             <table>
               <thead><tr><th scope="col">{reviewText.project}</th><th scope="col">{reviewText.assignee}</th><th scope="col">{reviewText.sent}</th></tr></thead>
               <tbody>{rows.map((row) => <tr key={row.id}>

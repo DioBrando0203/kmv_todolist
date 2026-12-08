@@ -119,7 +119,7 @@ Solución: desde `/mnt/hgfs/Share/kmv_todolist` sólo se leen y editan archivos.
 
 Síntoma: un archivo editado aparece entero como cambiado en el diff.
 Causa: los archivos creados en Windows usan CRLF y un editor de Linux los guardó con LF.
-Solución: conservar el final de línea que ya tiene cada archivo (GEN-04). La mayoría de los docs y del código usan CRLF; algunos (`package.json`, `tsconfig*.json`, `vite.config.ts`, `eslint.config.js`, `main.tsx`, el `README.md` de la raíz, `REGLAS.md` y SPEC-02 a SPEC-05) usan LF.
+Solución: conservar el final de línea que ya tiene cada archivo (GEN-04). La mayoría de los docs y del código usan CRLF; algunos (`package.json`, `components.json`, los componentes de shadcn en `src/ui/`, `tsconfig*.json`, `vite.config.ts`, `eslint.config.js`, `main.tsx`, el `README.md` de la raíz, `REGLAS.md` y SPEC-02 a SPEC-05) usan LF.
 
 ### B-14 `node_modules` tiene binarios de Windows
 
@@ -132,3 +132,19 @@ Solución: no correr `pnpm install` ni `pnpm add` desde Linux sobre la carpeta c
 Síntoma: en los docs aparece "actualizaci?n", "s?lo" o "compilaci?n".
 Causa: una herramienta escribió el archivo con una codificación distinta de UTF-8.
 Solución: guardar siempre en UTF-8. Para encontrar el daño: `grep -rnE '[a-z]\?[a-z]' docs` (ignorando URLs con `?`). Se corrigieron los casos de la bitácora y del pendiente PEN-11 el 2026-12-08.
+
+## Pantallas de React
+
+### B-21 La pantalla se "recarga" al guardar
+
+Síntoma: al tachar, comentar o adjuntar en la lista de un proyecto, toda la pantalla pasa por «Cargando…» y el campo pierde lo escrito o el foco.
+Causa: tras guardar, `refreshAfterMutation` invalidaba `/jobs`; el detalle del proyecto se volvía a pedir (con lectura de Smartsheet) y `useJob` no conservaba el dato mientras llegaba, así que `JobDetail` desarmaba la lista.
+Solución: una consulta que envuelve a otra pantalla usa `keepPrevious` (tercer argumento de `useQuery`). Tras cambiar tareas o comentarios (`/checklists/{id}/items...` o `/evidence...`) sólo se refresca la lista; proyectos y bandeja se refrescan al empezar, enviar o revisar (2026-12-08).
+
+## shadcn/ui
+
+### B-20 shadcn/ui en este proyecto
+
+Síntoma: `shadcn init` pregunta un estilo y reescribe `components.json` y `app.css`; o `pnpm lint` falla con `only-export-components` o `set-state-in-effect` en un componente recién agregado.
+Causa: la configuración ya está hecha a mano (ADR-17); los componentes de shadcn exportan también sus variantes (`buttonVariants`); y el `sidebar` trae `src/lib/use-mobile.ts`, que llama a `setState` dentro de un efecto.
+Solución: no correr `shadcn init`; sólo `shadcn add <nombre>`, que no toca los CSS ni `package.json` si ya están las dependencias (probado el 2026-12-08). `eslint.config.js` apaga `only-export-components` para `src/ui/` en minúscula. `src/lib/use-mobile.ts` ya está reescrito con `useSyncExternalStore` (2026-12-08): si `shadcn add` lo vuelve a crear, no aceptes sobrescribirlo. El `sidebar` trae textos en inglés: los visibles se tapan con `aria-label` y `title` desde `AppSidebar` y `AppShell`; sólo queda el título oculto del panel móvil («Sidebar»). Un bloque (como `sidebar-03`) trae un `app-sidebar.tsx` de ejemplo: se adapta en `src/app/` y no se copia a `src/ui/`. Los comandos de la documentación de shadcn usan `npx`; aquí se usa `pnpm dlx` (FE-03). Desde Linux, el CLI necesita `pnpm` en el `PATH`; en la copia temporal basta un guion que llame a `corepack pnpm`.

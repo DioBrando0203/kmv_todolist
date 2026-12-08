@@ -5,14 +5,14 @@ import { useProposalActions, useProposals } from './queries'
 export function TemplateProposals({ onExpired }: { onExpired: () => void }) {
   const { result, retry } = useProposals(onExpired)
   const action = useProposalActions(onExpired, retry)
-  return <section className="surface detail-card">
+  return <section>
     <h2>{templatesText.proposals}</h2>
     {!result?.data ? <QueryState error={result?.error} retry={retry} /> :
-      !result.data.length ? <p className="muted">{templatesText.noProposals}</p> :
-        result.data.map((proposal) => <article className="qc-task" key={proposal.id}>
+      !result.data.length ? <p>{templatesText.noProposals}</p> :
+        result.data.map((proposal) => <article key={proposal.id}>
           <p><strong>{proposal.text}</strong></p>
-          <p className="muted">{proposal.section_title} · {proposal.proposed_by}</p>
-          <div className="actions">
+          <p>{proposal.section_title} · {proposal.proposed_by}</p>
+          <div>
             <button disabled={action.pending} onClick={() => void action.decide(proposal.id, true)}>
               {templatesText.approve}
             </button>
@@ -21,6 +21,6 @@ export function TemplateProposals({ onExpired }: { onExpired: () => void }) {
             </button>
           </div>
         </article>)}
-    {action.error && <p role="alert" className="notice error">{action.error}</p>}
+    {action.error && <p role="alert">{action.error}</p>}
   </section>
 }

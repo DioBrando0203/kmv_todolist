@@ -19,4 +19,10 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Componentes de shadcn/ui (archivos en minúscula de src/ui/): se dejan como
+    // los genera su CLI y exportan también sus variantes, como buttonVariants (ADR-17).
+    files: ['src/ui/[a-z]*.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])

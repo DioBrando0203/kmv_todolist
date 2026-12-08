@@ -7,15 +7,15 @@ export const apiMessages: Record<string, string> = {
   TEMPLATE_VERSION_EMPTY: 'Agrega al menos una tarea para publicar.',
   TEMPLATE_VERSION_LOCKED: 'Esta versión ya no está disponible para edición.',
   TEMPLATE_TEXT_REQUIRED: 'Escribe un nombre o texto para continuar.',
-  CHECKLIST_EXISTS: 'El checklist ya existe. Actualiza el proyecto para abrirlo.',
-  CHECKLIST_LOCKED: 'El checklist está bloqueado para edición.',
-  CHECKLIST_NOT_SUBMITTABLE: 'Completa las tareas obligatorias y revisa sus evidencias antes de enviar.',
-  EVIDENCE_REQUIRED: 'Agrega evidencia vigente antes de marcar esta tarea como completada.',
+  CHECKLIST_EXISTS: 'La lista ya existe. Actualiza el proyecto para abrirla.',
+  CHECKLIST_LOCKED: 'La lista está bloqueada para edición.',
+  CHECKLIST_NOT_SUBMITTABLE: 'Falta algo antes de enviar. Revisa las tareas.',
+  EVIDENCE_REQUIRED: 'Agrega un comentario o archivo antes de tachar esta tarea.',
   EVIDENCE_FILE_TOO_LARGE: 'El archivo supera el límite de 20 MiB.',
-  EVIDENCE_INVALID: 'Completa la evidencia con una nota, un enlace o un archivo.',
+  EVIDENCE_INVALID: 'Escribe un comentario o elige un archivo.',
   NA_REASON_REQUIRED: 'Indica por qué esta tarea no aplica.',
-  SELF_REVIEW_FORBIDDEN: 'Otro revisor debe revisar este checklist.',
-  REVIEW_COMMENTS_REQUIRED: 'Indica qué debe corregirse antes de devolver el checklist.',
+  SELF_REVIEW_FORBIDDEN: 'Otro revisor debe revisar esta lista.',
+  REVIEW_COMMENTS_REQUIRED: 'Escribe qué debe corregirse antes de devolver la lista.',
 }
 
 export const connectionError = 'No se pudo conectar con el servidor.'

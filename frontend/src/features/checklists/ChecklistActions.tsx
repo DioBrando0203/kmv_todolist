@@ -1,10 +1,17 @@
 // ============================================================================
 //  ChecklistActions  ·  Acciones al pie del checklist
-//  - Diseñador: agregar una tarea que revisó (sólo el nombre) y enviar a revisión.
-//  - Revisor de QC: aprobar o devolver con comentarios.
+//  - Diseñador: agregar una tarea (Enter) y avisar con «QC» que terminó; desde ahí
+//    la lista espera al revisor y el diseñador ya no la modifica.
+//  - Revisor de QC: aprobar o devolver; para devolver hace falta un comentario.
 // ============================================================================
-import { checklistText } from '../../i18n/es/checklists'
 import { useState, type FormEvent } from 'react'
+import { checklistText } from '../../i18n/es/checklists'
+import { Button } from '../../ui/button'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../../ui/card'
+import { Checkbox } from '../../ui/checkbox'
+import { Input } from '../../ui/input'
+import { Label } from '../../ui/label'
+import { Textarea } from '../../ui/textarea'
 import { useChecklistAction } from './queries'
 
 interface Props {
@@ -15,47 +22,52 @@ interface Props {
 
 export function DesignerActions({ path, onExpired, onSaved }: Props) {
   const action = useChecklistAction(onExpired, onSaved)
-  function add(event: FormEvent<HTMLFormElement>) {
+  const [task, setTask] = useState('')
+  const [propose, setPropose] = useState(false)
+
+  async function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = event.currentTarget
-    const data = new FormData(form)
-    void action.addTask(path, {
-      section_title: checklistText.addedSection, text: data.get('task'), propose: data.has('propose'),
-    }, () => { form.reset(); onSaved() })
+    const text = task.trim()
+    if (!text || action.pending) return
+    if (await action.addTask(path, { section_title: checklistText.addedSection, text, propose })) {
+      setTask('')
+      setPropose(false)
+    }
   }
 
-  return <section className="surface detail-card">
-    <form className="checklist-comment" onSubmit={add}>
-      <input className="checklist-comment-input" name="task" maxLength={300} required
-        aria-label={checklistText.newTask} placeholder={checklistText.newTask} />
-      <label className="user-checkbox"><input type="checkbox" name="propose" /> {checklistText.propose}</label>
-      <button disabled={action.pending}>{checklistText.addTask}</button>
+  return <div className="space-y-3">
+    <form onSubmit={(event) => void add(event)}>
+      <Input value={task} onChange={(event) => setTask(event.target.value)} maxLength={300}
+        aria-label={checklistText.newTaskLabel} placeholder={checklistText.newTask} />
     </form>
-    <div className="actions"><button className="primary" disabled={action.pending}
-      onClick={() => void action.submit(path)}>{checklistText.submit}</button></div>
-    {action.error && <p role="alert" className="notice error">{action.error}</p>}
-  </section>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-2 text-sm">
+        <Checkbox id="qc-propose" checked={propose} onCheckedChange={(value) => setPropose(value === true)} />
+        <label htmlFor="qc-propose" className="cursor-pointer">{checklistText.propose}</label>
+      </div>
+      <Button disabled={action.pending} onClick={() => void action.submit(path)}>{checklistText.submit}</Button>
+    </div>
+    {action.error && <p role="alert" className="text-sm text-destructive">{action.error}</p>}
+  </div>
 }
 
 export function ReviewerActions({ path, onExpired, onSaved }: Props) {
   const action = useChecklistAction(onExpired, onSaved)
-  const [decision, setDecision] = useState('approved')
+  const [comments, setComments] = useState('')
 
-  function review(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    void action.decide(path, decision, data.get('comments'))
-  }
-
-  return <section className="surface detail-card">
-    <h2>{checklistText.decisionTitle}</h2>
-    <form className="qc-form" onSubmit={review}>
-      <label>{checklistText.decision}<select value={decision} onChange={(event) => setDecision(event.target.value)}>
-        <option value="approved">{checklistText.approve}</option><option value="returned">{checklistText.returnForChanges}</option>
-      </select></label>
-      <label>{checklistText.comments}<textarea name="comments" required={decision === 'returned'} /></label>
-      <button className="primary" disabled={action.pending}>{decision === 'approved' ? checklistText.approveChecklist : checklistText.returnChecklist}</button>
-    </form>
-    {action.error && <p role="alert" className="notice error">{action.error}</p>}
-  </section>
+  return <Card>
+    <CardHeader><CardTitle><h2 className="font-semibold">{checklistText.decisionTitle}</h2></CardTitle></CardHeader>
+    <CardContent className="space-y-2">
+      <Label htmlFor="qc-comments">{checklistText.comments}</Label>
+      <Textarea id="qc-comments" value={comments} onChange={(event) => setComments(event.target.value)}
+        placeholder={checklistText.commentsHint} />
+      {action.error && <p role="alert" className="text-sm text-destructive">{action.error}</p>}
+    </CardContent>
+    <CardFooter className="flex-wrap justify-end gap-2">
+      <Button variant="outline" disabled={action.pending || !comments.trim()}
+        onClick={() => void action.decide(path, 'returned', comments)}>{checklistText.returnChecklist}</Button>
+      <Button disabled={action.pending}
+        onClick={() => void action.decide(path, 'approved', comments)}>{checklistText.approveChecklist}</Button>
+    </CardFooter>
+  </Card>
 }

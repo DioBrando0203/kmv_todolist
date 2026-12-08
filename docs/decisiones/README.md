@@ -19,12 +19,13 @@ Decisiones duraderas (ADR) y decisiones abiertas (DA). El texto completo de cada
 - ADR-13 Lectura directa de Smartsheet desde Django. Vigente.
 - ADR-14 HTTP sin cifrar dentro de la red de la oficina. Propuesta.
 - ADR-15 Backend con la estructura del libro. Vigente.
-- ADR-16 Estilos del frontend con Tailwind CSS v4 y convenciones del proyecto de referencia. Aceptada, sin implementar.
+- ADR-16 Estilos del frontend con Tailwind CSS v4 y convenciones del proyecto de referencia. Aceptada para Tailwind; las clases propias quedaron reemplazadas por ADR-17.
+- ADR-17 Componentes de interfaz con shadcn/ui. Aceptada y configurada; dependencias por instalar desde Windows.
 
 ## Decisiones abiertas
 
 - DA-01 Idioma de la interfaz. Resuelta: español, con todos los textos en `frontend/src/i18n/es/`.
-- DA-02 Librería de componentes del frontend. Resuelta por ADR-16: ninguna; Tailwind con clases propias.
+- DA-02 Librería de componentes del frontend. Resuelta por ADR-17: shadcn/ui sobre Tailwind (antes ADR-16 había elegido clases propias).
 - DA-03 Quién puede iniciar el checklist local de un trabajo ya asignado en Smartsheet y con qué acción.
 - DA-04 Si habrá varias plantillas (por tipo de trabajo o etapa) o una sola. Hoy React deja elegir cuando hay varias publicadas.
 - DA-05 Archivos de evidencia: tipos permitidos, tamaño máximo y carpeta en el equipo.
@@ -35,4 +36,4 @@ Decisiones duraderas (ADR) y decisiones abiertas (DA). El texto completo de cada
 - DA-10 Qué estados operativos cuentan como cerrados por hoja para calcular qué queda pendiente.
 - DA-11 De quién es el checklist cuando una fila tiene varios diseñadores: uno por fila que edita quien lo inicia, o uno por diseñador. También, si otro diseñador de la misma fila puede aprobarlo (RQ-09). Provisional en el libro: uno por fila.
 - DA-12 Staff y superusuarios ven los trabajos de las hojas habilitadas y los filtros de React; los demás ven sus trabajos asignados; el revisor conserva la bandeja de QC. Provisional.
-- DA-13 Fuentes del frontend: Geist y Poppins como el proyecto de referencia (requiere un paquete o carga externa) o fuentes del sistema (ADR-16).
+- DA-13 Fuentes del frontend: Geist y Poppins como el proyecto de referencia (requiere un paquete o carga externa) o fuentes del sistema (ADR-16). Resuelta de forma provisional el 2026-12-08: fuentes del sistema (Segoe UI en Windows), sin dependencias nuevas. Se cambia si el usuario pide las del proyecto de referencia.

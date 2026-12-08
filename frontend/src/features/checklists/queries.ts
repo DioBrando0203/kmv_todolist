@@ -34,15 +34,14 @@ export function useChecklistAction(onExpired: () => void, onSaved: () => void) {
     pending, error,
     start: (sheet_id: string, row_id: string, template_id: number) =>
       run('/checklists', 'POST', { sheet_id, row_id, template_id }),
-    mark: (itemPath: string, status: ChecklistItem['status'], fields: object, onSuccess: () => void) =>
-      run(itemPath, 'PATCH', { status, ...fields }, onSuccess),
+    mark: (itemPath: string, status: ChecklistItem['status'], fields: object = {}) =>
+      run(itemPath, 'PATCH', { status, ...fields }),
     verify: (itemPath: string) => run(itemPath + '/verify', 'POST'),
-    addTask: (path: string, fields: object, onSuccess: () => void) => run(path + '/items', 'POST', fields, onSuccess),
+    addTask: (path: string, fields: object) => run(path + '/items', 'POST', fields),
     submit: (path: string) => run(path + '/submit', 'POST'),
     decide: (path: string, decision: string, comments: FormDataEntryValue | null) =>
       run(path + '/review', 'POST', { decision, comments }),
-    attach: (itemPath: string, payload: FormData, onSuccess?: () => void) =>
-      run(itemPath + '/evidence', 'POST', payload, onSuccess),
+    attach: (itemPath: string, payload: FormData) => run(itemPath + '/evidence', 'POST', payload),
     withdraw: (path: string, id: number, reason: FormDataEntryValue | null) =>
       run(path + '/evidence/' + id + '/withdraw', 'POST', { reason }),
   }

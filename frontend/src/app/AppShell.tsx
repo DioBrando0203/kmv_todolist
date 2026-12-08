@@ -1,9 +1,18 @@
-import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router'
+// ============================================================================
+//  AppShell  ·  Marco de la app con sesión (bloque sidebar-03 de shadcn/ui)
+//  - Menú lateral negro con el logo (AppSidebar); se oculta con el botón de
+//    la barra superior y en móvil se abre como panel.
+//  - Barra superior con la persona, sus roles y el botón de salir.
+// ============================================================================
+import { Outlet, useNavigate, useNavigation } from 'react-router'
 import { hasRole } from '../api/session'
 import { useRouteSession } from '../api/sessionContext'
 import { appText, roleLabels } from '../i18n/es/app'
 import { routes } from '../lib/routes'
-import { BrandLogo } from '../ui/BrandLogo'
+import { Button } from '../ui/button'
+import { Separator } from '../ui/separator'
+import { SidebarInset, SidebarProvider, SidebarTrigger } from '../ui/sidebar'
+import { AppSidebar } from './AppSidebar'
 import { LoadingPage } from './RouteStates'
 
 export function AppShell() {
@@ -11,46 +20,31 @@ export function AppShell() {
   const navigate = useNavigate()
   const navigation = useNavigation()
   if (!session) return null
-  const canReview = hasRole(session, 'reviewer')
-  const isSuperuser = hasRole(session, 'superuser')
 
   async function signOut() {
     if (await logout()) void navigate(routes.login, { replace: true })
   }
 
-  return <div className="app-shell">
-    <aside className="app-sidebar">
-      <Link className="brand" to={routes.jobs}><BrandLogo decorative /><span>{appText.title}</span></Link>
-      <nav aria-label={appText.navigation}>
-        <NavLink to={routes.jobs}>{appText.jobs}</NavLink>
-        {canReview && <>
-          <NavLink to={routes.review} end>{appText.review}</NavLink>
-          <NavLink to={routes.proposals}>{appText.proposals}</NavLink>
-          <NavLink to={routes.templates}>{appText.templates}</NavLink>
-        </>}
-        {isSuperuser && <>
-          <NavLink to={routes.workload}>{appText.workload}</NavLink>
-          <NavLink to={routes.sheets}>{appText.sheets}</NavLink>
-          <NavLink to={routes.assignees}>{appText.assignees}</NavLink>
-          <NavLink to={routes.users}>{appText.users}</NavLink>
-          <a href="/admin/">{appText.django}</a>
-        </>}
-      </nav>
-    </aside>
-    <div className="app-content">
-      <header className="app-topbar">
-        <div><strong>{session.full_name || session.username}</strong><small>
-          {session.roles.map((role) => roleLabels[role] ?? role).join(' · ')}
-        </small></div>
-        <button onClick={() => void signOut()} disabled={loggingOut}>
+  return <SidebarProvider>
+    <AppSidebar isDesigner={hasRole(session, 'designer')} canReview={hasRole(session, 'reviewer')}
+      isSuperuser={hasRole(session, 'superuser')} />
+    <SidebarInset>
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+        <SidebarTrigger className="-ml-1" aria-label={appText.toggleSidebar} title={appText.toggleSidebar} />
+        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">{session.full_name || session.username}</p>
+          <p className="truncate text-xs text-muted-foreground">{session.roles.map((role) => roleLabels[role] ?? role).join(' · ')}</p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => void signOut()} disabled={loggingOut}>
           {loggingOut ? appText.loggingOut : appText.logout}
-        </button>
+        </Button>
       </header>
-      <main className="workspace">
-        {sessionError && <p className="notice error" role="alert">{sessionError}</p>}
-        {!session.roles.length ? <p className="notice error" role="alert">{appText.noAccess}</p> :
+      <div className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">
+        {sessionError && <p role="alert" className="mb-4 text-sm text-destructive">{sessionError}</p>}
+        {!session.roles.length ? <p role="alert" className="text-sm text-destructive">{appText.noAccess}</p> :
           navigation.state !== 'idle' ? <LoadingPage /> : <Outlet />}
-      </main>
-    </div>
-  </div>
+      </div>
+    </SidebarInset>
+  </SidebarProvider>
 }

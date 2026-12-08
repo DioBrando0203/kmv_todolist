@@ -2,7 +2,7 @@ import type { Job, JobList, PageMetadata } from '../../api/types'
 import { useQuery } from '../../api/useQuery'
 
 export function useJob(path: string, onExpired: () => void) {
-  return useQuery<Job>(path, onExpired)
+  return useQuery<Job>(path, onExpired, true)
 }
 
 export function useJobPage(filters: string, page: number, onExpired: () => void) {
