@@ -67,13 +67,20 @@ export const checklistText = {
   attachEvidence: 'Adjuntar evidencia',
   backToReview: 'Volver a revisión',
   evidenceCount: (count: number) => 'Evidencias (' + count + ')',
+  addedSection: 'Tareas agregadas',
+  newTask: 'Nueva tarea que revisaste',
+  comment: 'Escribe un comentario',
+  commentAction: 'Comentar',
+  reply: 'Responde al diseñador',
+  replyAction: 'Responder',
+  reviewerReply: 'Respuesta de QC:',
 }
 
 export const eventLabels: Record<string, string> = {
   created: 'Inició el checklist',
   item_marked: 'Actualizó una tarea',
   item_added: 'Agregó una tarea',
-  evidence_added: 'Adjuntó evidencia',
+  evidence_added: 'Comentó o adjuntó un archivo',
   evidence_withdrawn: 'Retiró evidencia',
   submitted: 'Envió a revisión',
   approved: 'Aprobó el checklist',

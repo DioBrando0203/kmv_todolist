@@ -4,8 +4,8 @@ Objetivo: montar Django Ninja en `/api/`, responder todos los errores con la mis
 
 ## Spec primero
 
-- Lee AR-01, AR-04 y la sección "API" de `docs/ARQUITECTURA.md`, y DJ-09 de `docs/reglas/REGLAS.md`.
-- El paquete `common/` es nuevo. Antes de crearlo, agrégalo al árbol de carpetas de `ARQUITECTURA.md` con una línea: `common/  errores de la API y ayudas para pruebas; no es app y no tiene modelos`.
+- Lee AR-01, AR-04 y la sección "API" de `docs/arquitectura/README.md`, y DJ-09 de `docs/reglas/REGLAS.md`.
+- El paquete `common/` es nuevo. Antes de crearlo, agrégalo al árbol de carpetas de `docs/arquitectura/README.md` con una línea: `common/  errores de la API y ayudas para pruebas; no es app y no tiene modelos`.
 
 ## Cómo se arma Django Ninja
 
@@ -184,5 +184,5 @@ Comandos útiles de prueba:
 
 - [ ] `/api/health` y `/api/docs` responden.
 - [ ] `python manage.py test` pasa.
-- [ ] `common/` figura en `ARQUITECTURA.md`.
+- [ ] `common/` figura en `docs/arquitectura/README.md`.
 - [ ] Bitácora con la evidencia y commit: `git add backend/common backend/config backend/accounts docs`.

@@ -60,7 +60,7 @@ python -m pip install -r requirements.txt
 
 La línea debe empezar con `(venv)`. Si no, revisa B-02.
 
-Crea `backend\.env` desde VS Code siguiendo IN-07 de `docs/ARRANQUE_WINDOWS.md`. Si ya tienes otra copia del proyecto con su `.env`, cópialo. Nunca lo pegues en un chat ni en un commit.
+Crea `backend\.env` desde VS Code siguiendo IN-07 de `docs/despliegue/README.md`. Si ya tienes otra copia del proyecto con su `.env`, cópialo. Nunca lo pegues en un chat ni en un commit.
 
 ## Paso 2: usuario propio de PostgreSQL con permiso para pruebas
 
@@ -131,7 +131,7 @@ git log --oneline -5
 ## Si algo falla
 
 1. Lee el último renglón del error: casi siempre dice el archivo y la línea.
-2. Busca el síntoma en `docs/bloqueos/BLOQUEOS.md`.
+2. Busca el síntoma en `docs/calidad/fallos-y-trampas.md`.
 3. Si es nuevo y lo resolviste, agrégalo como B-xx con síntoma, causa y solución.
 
 ## Terminado cuando
@@ -151,3 +151,15 @@ python manage.py create_staff_account revisor1 --role Reviewer
 ```
 
 El comando solicita la contraseña en la terminal y la valida antes de guardar su hash. Repite `--role` para una cuenta que diseña y revisa. Los grupos se crean con las migraciones; las cuentas individuales se crean con el comando o desde el admin.
+
+## Lista de diseñadores
+
+Edita `DESIGNER_USERNAMES` en `backend/accounts/management/commands/sync_designers.py`. La contraseña inicial se configura mediante `DESIGNER_INITIAL_PASSWORD` en `backend/.env`.
+
+Desde `backend`, con el entorno activado, ejecuta:
+
+```cmd
+python manage.py sync_designers
+```
+
+El comando crea las cuentas nuevas con el grupo Designer. Las cuentas ya existentes mantienen sus roles y contraseñas.

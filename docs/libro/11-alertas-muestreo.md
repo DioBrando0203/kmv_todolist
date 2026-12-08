@@ -394,4 +394,4 @@ Ahora corre todo: es el último capítulo de backend y nada de lo anterior debe 
 - [ ] Todas las pruebas del proyecto en verde.
 - [ ] En `/api/docs`, como `revisor1`: `GET /api/checklists/{id}/signals` y `POST .../verify` sobre un checklist enviado.
 - [ ] SPEC-05 (CA-01 y CA-04), DA-06 con los valores elegidos, PEN-08, bitácora y commit.
-- [ ] `python manage.py check`, `makemigrations --check --dry-run` y `test` pasan (definición de terminado de `GUIA_IA.md`).
+- [ ] `python manage.py check`, `makemigrations --check --dry-run` y `test` pasan (definición de terminado de `docs/calidad/patrones-de-solucion.md`).

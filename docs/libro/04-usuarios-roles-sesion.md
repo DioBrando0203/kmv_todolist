@@ -426,4 +426,4 @@ python manage.py test
 
 - [ ] Todas las pruebas pasan.
 - [ ] SPEC-01: estado "implementado" para grupos y API de sesión; CA-01, CA-03, CA-04 y CA-06 con prueba. CA-05 lo cubren los validadores de Django en `createsuperuser` y en el admin.
-- [ ] PEN-04 terminado en `REQUERIMIENTOS.md`, entrada en la bitácora y commit.
+- [ ] PEN-04 terminado en `docs/roadmap/README.md`, entrada en la bitácora y commit.

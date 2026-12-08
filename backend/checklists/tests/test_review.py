@@ -16,21 +16,19 @@ class ReviewTests(ChecklistTestMixin, TestCase):
             services.mark_item(self.designer, checklist.id, item.id, "done")
         return checklist
 
-    def test_submit_with_pending_items_lists_them(self):  # CA-01
+    def test_submit_with_pending_items(self):  # CA-01, PEN-18
         checklist = self.start()
-        error = self.assertApiError("CHECKLIST_NOT_SUBMITTABLE", review.submit, self.designer, checklist.id)
-        self.assertEqual([item["reason"] for item in error.details["items"]], ["pending"] * 3)
+        self.assertEqual(review.submit(self.designer, checklist.id).status, "submitted")
 
-    def test_withdrawn_evidence_blocks_submit(self):  # MD-16
+    def test_reviewer_replies_while_in_review(self):  # CA-08, PEN-18
         checklist = self.ready_checklist()
-        item = checklist.items.first()
-        evidence = services.add_evidence(self.designer, checklist.id, item.id, "note", note="Synthetic note")
-        services.withdraw_evidence(self.designer, checklist.id, evidence.id, "Synthetic: wrong capture")
-        # Simulate a persisted item from before withdrawal validation.
-        item.evidence_required = True
-        item.save()
-        error = self.assertApiError("CHECKLIST_NOT_SUBMITTABLE", review.submit, self.designer, checklist.id)
-        self.assertEqual(error.details["items"][0]["reason"], "evidence_missing")
+        args = (checklist.id, checklist.items.first().id, "note")
+        reply_early = (services.add_evidence, self.reviewer, *args)
+        self.assertApiError("CHECKLIST_NOT_SUBMITTED", *reply_early, note="Synthetic reply")
+        review.submit(self.designer, checklist.id)
+        reply = services.add_evidence(self.reviewer, *args, note="Synthetic reply")
+        self.assertEqual(reply.uploaded_by, self.reviewer)
+        self.assertApiError("CHECKLIST_LOCKED", services.add_evidence, self.designer, *args, note="Synthetic note")
 
     def test_reviewer_cannot_review_own_checklist(self):  # CA-02, DA-07
         self.designer.groups.add(Group.objects.get(name=REVIEWER))

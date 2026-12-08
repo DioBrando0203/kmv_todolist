@@ -261,8 +261,97 @@ Cambios: páginas acotadas de proyectos, bandeja, historial y vínculos. Índice
 Evidencia: SQL de las tres migraciones revisado y aplicado. Check, comprobación de migraciones, ESLint, TypeScript y build en verde. Se comprobaron páginas y límite, catálogo real, mapeo con transacción revertida, vínculos, carga y permisos.
 Notas: las plantillas y archivos de pruebas se conservaron. No se ejecutó la suite completa en esta tarea. La clasificación de cerrados y sin clasificar queda en DA-10.
 
+## 2026-12-05 09:16 -05:00 Primer corte de arquitectura de React
+
+Estado: parcial
+Cambios: en main, se separaron el marco, la sesión, los contratos, las consultas de proyectos, los textos compartidos, la bandeja y los tokens de estilo (PEN-11).
+Evidencia: ESLint, TypeScript y build de Vite aprobados con los ejecutables locales por NVM4306. Se revisaron límites de archivo, capas, fetch y colores. No se levantaron demos.
+Notas: faltan rutas sin hash, TanStack Query y completar las consultas y textos por feature según TRASPASO_CODEX.md.
+
+## 2026-12-05 09:27 -05:00 Rutas, caché y navegación por rol en React
+
+Estado: parcial
+Cambios: React Router y TanStack Query, rutas directas con carga a demanda, consultas por feature, textos en i18n y navegación lateral naranja sobre contenido blanco (PEN-11). Los filtros y páginas se conservan en la URL.
+Evidencia: pnpm install con lockfile congelado, lint y build aprobados mediante una distribución oficial verificada de pnpm; NVM4306 sigue afectando el comando del sistema. Se verificó fetch único y la separación de features y colores.
+Notas: queda la validación visual y operativa con las cuentas del equipo. No se inició una demo.
+
+## 2026-12-05 09:28 -05:00 Actualización de cuentas de diseño
+
+Estado: terminada
+Cambios: se actualizaron tres cuentas de diseño en PostgreSQL. Se conservó el nombre de usuario original de la cuenta corregida y sus vínculos con Smartsheet (PEN-01).
+Evidencia: login por API con CSRF devolvió 200 para las tres cuentas con rol Designer. Se confirmó el acceso de la cuenta corregida con su nombre definitivo.
+
+## 2026-12-05 09:30 -05:00 Cambio de acceso de diseñadores
+
+Estado: terminada
+Cambios: se actualizaron las contraseñas de tres cuentas de diseño en la base local (PEN-01).
+Evidencia: las tres cuentas iniciaron sesión por API con protección CSRF y rol Designer.
+
 ## 2026-12-05 09:32 -05:00 Contraseña inicial de diseñadores en migración
 
 Estado: terminada
 Cambios: migración opcional de contraseñas iniciales para cuentas de diseño sin contraseña, a partir de DESIGNER_INITIAL_PASSWORD en la configuración local (PEN-01, SPEC-01).
 Evidencia: migración aplicada y contraseñas existentes conservadas. Una base recién migrada con contraseña sintética inicializó las tres cuentas con hashes diferentes. Pasaron check, comprobación de migraciones y 80 pruebas.
+
+## 2026-12-08 09:35 -05:00 Lista reutilizable de diseñadores
+
+Estado: terminada
+Cambios: comando con lista editable para crear diseñadores, y corrección de una referencia indefinida en una migración local (PEN-01, SPEC-01).
+Evidencia: check y comprobación de migraciones sin cambios. Alta sintética y ejecución repetida verificadas en una transacción revertida.
+Notas: la contraseña inicial se lee de la configuración local. Las cuentas existentes no se modifican.
+
+## 2026-12-08 10:09 -05:00 Lectura concurrente de Smartsheet
+
+Estado: terminada
+Cambios: reutilización de conexión entre páginas, lectura paralela por hoja y una descarga concurrente por hoja y proceso (PEN-14, SPEC-06).
+Evidencia: check y makemigrations sin cambios; 82 pruebas aprobadas, incluidas concurrencia y reintento. Una consulta real tardó 4,10 s con caché vacía y 0,10 s con caché activa; ambas hojas respondieron.
+Notas: los procesos independientes mantienen sus propias cachés. Los tiempos son una medición puntual.
+
+## 2026-12-08 10:16 -05:00 Procesamiento de proyectos y carga en React
+
+Estado: terminada
+Cambios: la API omite la resolución de responsables en filas fuera de diseño. React conserva los datos de la consulta actual durante su actualización mediante lógica compartida en src/api (PEN-14, PEN-11).
+Evidencia: check y comprobación de migraciones sin cambios; 82 pruebas en verde y prueba adicional del descarte por estado aprobada. ESLint, TypeScript y compilación de Vite aprobados mediante ejecutables locales.
+Notas: queda validar la interacción en navegador con las cuentas del equipo.
+
+## 2026-12-08 10:23 -05:00 Consulta individual de proyectos
+
+Estado: terminada
+Cambios: el detalle usa la hoja en caché o solicita únicamente la fila requerida mediante rowIds (PEN-14, SPEC-06).
+Evidencia: check y comprobación de migraciones sin cambios; 85 pruebas de Django aprobadas. Se verificó el parámetro rowIds y una sola llamada con datos sintéticos.
+Notas: falta medir el tiempo del detalle contra las hojas de producción.
+
+## 2026-12-08 10:34 -05:00 Estados de carga y errores del frontend
+
+Estado: terminada
+Cambios: la lógica compartida conserva datos durante la actualización sólo cuando la consulta lo permite y muestra los errores aun si hay datos en caché; SPEC-07 y PEN-11 actualizados.
+Evidencia: dos pruebas de estado con node --test; ESLint, TypeScript y compilación de Vite ejecutados directamente con Node, todos exitosos. No se realizó recorrido en navegador.
+Notas: pnpm sigue bloqueado por NVM en este entorno; no se modificaron dependencias.
+
+## 2026-12-08 11:56 -05:00 Documentación reorganizada como el proyecto de referencia
+
+Estado: terminada
+Cambios: `docs/` pasa a carpetas por tema, como el proyecto de referencia del usuario: `contexto/` (qué es, roles, uso y RQ-xx), `arquitectura/` (`README.md`, `frontend.md` y `diagramas.md`), `_base_de_datos.md`, `tecnologias/`, `calidad/` (`fallos-y-trampas.md` y `patrones-de-solucion.md`), `despliegue/`, `decisiones/README.md` (índice y DA-xx), `roadmap/` (`README.md` con PEN-xx y `tareas-en-curso.md`) y esta bitácora como `README.md`. Se borraron por estar fusionados o vencidos: REQUERIMIENTOS, ARQUITECTURA, MODELO_DATOS, ARRANQUE_WINDOWS, DIAGRAMAS, GUIA_IA, GUIA_DJANGO, GUIA_FRONTEND, PLAN_PRUEBAS_FRONTEND, REFERENCIA_PROYECTO, TRASPASO_CODEX, AVISO_CAMBIO_ESTRUCTURA y `bloqueos/`. Nuevos: ADR-16 (Tailwind CSS v4 y convenciones del proyecto de referencia, aceptada sin implementar), DA-13, PEN-16, B-10 a B-18, P-01 a P-10, FE-07 a FE-12 y GEN-07. DA-01 y DA-02 resueltas. Estados vencidos de ADR-05, 06, 08, 09, 10 y 15 corregidos, igual que el orden del frontend, que todavía describía `App.tsx` con las vistas. Tildes dañadas corregidas en PEN-11 y en la entrada anterior. `AGENTS.md`, `README.md`, `frontend/README.md`, el libro y las specs apuntan a las rutas nuevas.
+Evidencia: búsqueda de enlaces relativos y anclas en todos los `.md` del repo sin problemas; los nombres de los archivos borrados sólo quedan en entradas anteriores de esta bitácora. Sólo Markdown: no se ejecutaron pruebas ni builds.
+Notas: se conservan todos los IDs (RQ, AR, MD, IN, B, DA, PEN). Las entradas anteriores nombran archivos que ya no existen: es historial y no se reescribe. El rediseño del frontend (PEN-16) queda en pausa por pedido del usuario. Pedidos en `docs/roadmap/tareas-en-curso.md`.
+
+## 2026-12-08 12:07 -05:00 Archivos innecesarios fuera de la documentación
+
+Estado: terminada
+Cambios: se borraron `backend/smartsheet/` y `backend/checklists/jobs/` (sólo `__pycache__` del piloto, B-11 resuelta), `frontend/src/assets/hero.png` y la carpeta `frontend/public/` (`icons.svg` y `favicon.svg`, restos de la plantilla de Vite).
+Evidencia: búsqueda sin referencias a esos archivos en `frontend/src`, `index.html` y la configuración de Vite, y sin importaciones de las carpetas del piloto en el backend. No se ejecutaron lint, build ni pruebas.
+Notas: se conserva `backend/kmv_antes_del_libro.dump`, respaldo de la base ignorado por git. La pestaña del navegador queda sin ícono propio hasta que el rediseño agregue el de KMV (PEN-16).
+
+## 2026-12-08 12:10 -05:00 Patrones de consumo de la API de Smartsheet
+
+Estado: terminada
+Cambios: en `docs/arquitectura/README.md`, sección "Consumo de la API de Smartsheet" con los patrones en uso (AR-10 a AR-20), los límites conocidos, las mejoras propuestas y lo descartado (webhooks y caché compartida). La sección de consultas y carga queda para React y PostgreSQL. Nuevos PEN-17 (lectura ante fallas y caché vencida) y B-19 (consultas encoladas durante una caída).
+Evidencia: lectura de `jobs/services.py`, `jobs/smartsheet/client.py`, `jobs/source_sheets.py`, `jobs/assignees.py`, `jobs/qc.py`, `test_sheet_cache.py` y `frontend/src/api/queryClient.ts`. B-19 se dedujo del código; no se reprodujo. Sólo Markdown: no se ejecutaron pruebas.
+Notas: el endpoint de versión de hoja de Smartsheet queda por confirmar en su documentación antes de implementar PEN-17.
+
+## 2026-12-08 12:58 -05:00 Checklist simple: casilla, comentario y archivo (PEN-18)
+
+Estado: parcial
+Cambios: backend `checklists`: marcar `done` ya no exige evidencia; enviar ya no exige obligatorias ni evidencia (sólo bloquea un `not_applicable` sin motivo); `commentable_checklist` en `permissions.py` deja al revisor de QC agregar comentario o archivo mientras el checklist está `submitted`. Pruebas ajustadas: SPEC-03 CA-02 y CA-10, SPEC-04 CA-01, y nueva SPEC-04 CA-08. React: `TaskCard` y `EvidenceList` reescritos (casilla, ayuda, comentarios y archivos a la vista, campo de comentario y botón de adjuntar, respuesta de QC en rojo); agregar tarea pide sólo el nombre; vista previa de la plantilla sin requisitos; formulario de plantilla sin tipo, obligatoria ni evidencia; textos nuevos en `i18n/es/checklists.ts`; `--reply-text` y `--reply-surface` en `tokens.css`; comentario de cabecera en los componentes tocados (FE-12). Docs: SPEC-02, SPEC-03, SPEC-04, MD-11, MD-12, MD-16, contexto, guía del frontend, diagramas, API, E2E-03, DJ-05, B-14, libro, PEN-03, PEN-06, PEN-18 y §6 de tareas en curso.
+Evidencia: sintaxis de los cinco archivos Python tocados revisada con `ast.parse`. En una copia de `frontend` con instalación propia (B-14): `pnpm install --frozen-lockfile`, `pnpm lint` sin errores y `pnpm build` (incluye `tsc -b`) correcto. Búsquedas de reglas del frontend sin hallazgos. Sin ejecutar: pruebas de Django (B-12) y recorrido en navegador.
+Notas: sin modelos ni migraciones nuevas; comentarios y respuestas usan `Evidence`, y una entrada es respuesta de QC cuando no la subió el dueño del checklist. Por pedido del usuario no se borró lo que quedó sin uso (campos `required`, `evidence_required`, `kind`, `value` y `na_reason`, endpoint de retiro, textos y estilos). El libro conserva las reglas originales como historia. `tsc` corrido directo sobre la carpeta compartida da errores falsos de tipos (anotado en B-14).

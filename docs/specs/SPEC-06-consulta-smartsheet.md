@@ -36,6 +36,15 @@ Consultar qué trabajos tiene asignados cada persona y en qué estado están. El
 
 La lista y el detalle sólo exponen filas cuyo estado de origen es `2. Design Process`, independientemente del rol. La comparación ignora mayúsculas y espacios exteriores. Los administradores (staff y superusuarios de Django) pueden consultar todas las filas habilitadas en ese estado. Las demás cuentas sólo pueden consultar sus propias asignaciones.
 
+## Eficiencia de lectura
+
+- Cada lectura de hoja reutiliza una conexión HTTP para sus páginas. El listado descarga hojas diferentes en paralelo, con un máximo de cuatro descargas por solicitud.
+- En un mismo proceso, las solicitudes simultáneas de la misma hoja esperan una única descarga y comparten el resultado en caché. Si falla, se informa la hoja no disponible y una solicitud posterior puede reintentar.
+- La caché se mantiene por proceso y respeta el tiempo configurado. En despliegues con varios procesos cada uno mantiene su propia descarga y caché.
+
+- El detalle reutiliza la hoja en caché; si no está disponible, pide sólo la fila indicada mediante `rowIds`, sin descargar el listado completo.
+- Antes de resolver responsables y construir respuestas, el listado descarta filas cuyo estado no corresponde a diseño en proceso. Los filtros y permisos siguen aplicándose en el servidor.
+
 ## Paginación de proyectos
 
 - React usa `GET /api/jobs/page?page=1&page_size=20`. Los permisos y filtros se aplican antes de paginar. Los metadatos locales de QC se consultan para la página devuelta.

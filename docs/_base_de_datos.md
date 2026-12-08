@@ -1,6 +1,6 @@
-# Modelo de datos
+# Base de datos
 
-Estado 2026-12-03: implementados según el libro hasta el capítulo 08 (ADR-15): `accounts.User`, `audit.Event`, `qc_templates` (`Template`, `TemplateVersion`, `TemplateSection`, `TemplateItem`) y `jobs` (`SourceSheet`, `AssigneeLink`, `Job`). Sus campos reales están en `backend/<app>/models.py`. El resto es diseño acordado (MD-xx); al implementarse, cada entidad confirma aquí sus campos reales.
+Estado 2026-12-08 (existente): PostgreSQL con los modelos del libro hasta el capítulo 11 (ADR-15): `accounts.User`, `audit.Event`, `qc_templates` (`Template`, `TemplateVersion`, `TemplateSection`, `TemplateItem`), `jobs` (`SourceSheet`, `AssigneeLink`, `Job`) y `checklists` (`Checklist`, `ChecklistItem`, `Evidence`, `Review`, `ItemProposal`). Los campos reales están en `backend/<app>/models.py`: si esta página no coincide, manda el código y se corrige aquí. Un MD-xx nuevo se agrega aquí antes de escribir el modelo (SDD).
 
 Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se diga otra cosa, `created_at` y `updated_at`.
 
@@ -36,7 +36,8 @@ Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se di
   - Los ítems que agrega el diseñador: `origin = added`, `added_by` = quien lo agregó, `source_item` vacío.
   - `status`: `pending`, `done`, `not_applicable`.
   - `value`: JSONB con la respuesta según `kind` (texto, número, enlace).
-- MD-12 `Evidence`: item, kind (`file`, `link`, `note`), file, url, note, uploaded_by, uploaded_at. Varias por ítem. No se borran: se marcan `is_withdrawn` con motivo.
+  - Desde PEN-18 `required`, `evidence_required`, `kind`, `value` y `na_reason` se conservan, pero la pantalla no los muestra y no bloquean nada. La pantalla sólo pasa `status` entre `pending` y `done`.
+- MD-12 `Evidence`: item, kind (`file`, `link`, `note`), file, url, note, uploaded_by, uploaded_at. Varias por ítem. No se borran: se marcan `is_withdrawn` con motivo. Desde PEN-18 guarda también los comentarios de cada tarea (`note`) y las respuestas del revisor de QC (texto o archivo), que se reconocen porque `uploaded_by` no es el `owner` del checklist.
 - MD-13 `Review`: checklist, reviewer, round, decision (`approved`, `returned`), comments, decided_at. Una por ronda.
 - MD-14 `ItemProposal`: checklist_item (de origen `added`), proposed_by, status (`pending`, `accepted`, `rejected`), decided_by, decided_at, target_template. Aceptar una propuesta copia el ítem a una versión `draft` de la plantilla; no cambia la versión publicada.
 
@@ -46,7 +47,7 @@ Nombres de modelos y campos en inglés. Toda tabla tiene `id` y, salvo que se di
 
 ## Reglas de integridad
 
-- MD-16 Un checklist sólo pasa a `submitted` si todos los ítems `required` están `done` o `not_applicable`, cada `not_applicable` tiene `na_reason` y cada ítem `evidence_required` marcado `done` tiene al menos una evidencia vigente.
+- MD-16 Nada es obligatorio para enviar (PEN-18, 2026-12-08): un checklist pasa a `submitted` desde `in_progress` o `returned` aunque tenga ítems `pending`. Sólo lo bloquea un `not_applicable` sin `na_reason`, que la pantalla ya no produce. Antes exigía los ítems `required` resueltos y evidencia vigente en los `evidence_required`.
 - MD-17 `reviewer` de un `Review` nunca es el `owner` del checklist (RQ-09).
 - MD-18 Un checklist `approved` es de sólo lectura para todos.
 - MD-19 Toda transición de estado y toda marca de ítem crea un `Event` en la misma transacción.

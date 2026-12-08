@@ -8,7 +8,7 @@ Backend (DJ-xx), frontend (FE-xx) y generales (GEN-xx). Una regla se cambia aqu�
 - DJ-02 Archivos Python de 300 líneas como máximo y funciones de 60. Si crece, se divide en módulos con una responsabilidad.
 - DJ-03 Migraciones: todo cambio de modelo pasa por `makemigrations`; se revisa el SQL con `sqlmigrate` antes de `migrate`. Nunca se edita una migración ya aplicada: se corrige con otra nueva.
 - DJ-04 Secretos sólo en `backend/.env`, leídos con `os.environ`. Nunca en `settings.py`, docs, logs, respuestas de la API ni commits.
-- DJ-05 Toda regla (no enviar con obligatorios pendientes, nadie aprueba lo suyo, aprobado es de sólo lectura) se valida en el backend aunque el frontend también la muestre.
+- DJ-05 Toda regla (nadie aprueba lo suyo, el revisor sólo responde en checklists enviados, aprobado es de sólo lectura) se valida en el backend aunque el frontend también la muestre.
 - DJ-06 Cada endpoint verifica rol y propiedad: un diseñador sólo accede a sus checklists; el revisor a todos.
 - DJ-07 Toda transición de estado y toda marca de ítem crea un `audit.Event` en la misma transacción (`transaction.atomic`).
 - DJ-08 Fechas con zona: la base guarda UTC (`USE_TZ = True`); se muestran en America/Lima. Usar `django.utils.timezone.now()`, nunca `datetime.now()`.
@@ -24,7 +24,13 @@ Backend (DJ-xx), frontend (FE-xx) y generales (GEN-xx). Una regla se cambia aqu�
 - FE-03 pnpm, no npm: el lockfile es `pnpm-lock.yaml`.
 - FE-04 El frontend no decide permisos: oculta lo que no corresponde, pero la decisión es del backend.
 - FE-05 Una carpeta por función en `src/features/`; lo reutilizable y sin dominio en `src/ui/`.
-- FE-06 Tipos del contrato de la API en `src/api/types.ts`, alineados con los esquemas de Ninja.
+- FE-06 Tipos del contrato de la API en `src/api/`, separados por tema y reexportados en `types.ts`, alineados con los esquemas de Ninja.
+- FE-07 Ningún color hexadecimal fuera de `src/styles/tokens.css`.
+- FE-08 Ningún texto visible escrito dentro de un componente: todo va en `src/i18n/es/`.
+- FE-09 Los IDs de hoja y fila son cadenas, nunca `Number()`; en la URL se codifican con `encodeURIComponent`.
+- FE-10 Las fechas `AAAA-MM-DD` se formatean sin `new Date(texto)`.
+- FE-11 Sin datos de la sesión ni de los trabajos en `localStorage`.
+- FE-12 Cada componente empieza con un comentario de cabecera que dice qué muestra (ADR-16). Se aplica al tocar cada componente.
 
 ## Generales
 
@@ -34,3 +40,4 @@ Backend (DJ-xx), frontend (FE-xx) y generales (GEN-xx). Una regla se cambia aqu�
 - GEN-04 Al editar archivos creados en Windows, conservar sus finales de línea CRLF.
 - GEN-05 Reutilizar antes de crear; un módulo, una responsabilidad.
 - GEN-06 Código, modelos, campos, grupos y rutas en inglés; docs y conversación en español.
+- GEN-07 Sin emojis en código, comentarios, textos visibles ni docs.

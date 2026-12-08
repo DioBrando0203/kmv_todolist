@@ -9,5 +9,5 @@ export function useJobPage(filters: string, page: number, onExpired: () => void)
   const params = new URLSearchParams(filters)
   params.set('page', String(page))
   params.set('page_size', '20')
-  return useQuery<JobList & PageMetadata>('/jobs/page?' + params, onExpired)
+  return useQuery<JobList & PageMetadata>('/jobs/page?' + params, onExpired, true)
 }

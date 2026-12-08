@@ -109,4 +109,4 @@ Entra a `http://127.0.0.1:8000/admin`:
 - [ ] Sabes qué hace cada bloque de `settings.py`.
 - [ ] Creaste, consultaste y borraste un usuario sintético en el shell.
 - [ ] Viste el SQL de `accounts 0001` con `sqlmigrate`.
-- [ ] PEN-01: en `docs/REQUERIMIENTOS.md`, cambia su estado a terminado y anota la evidencia en la bitácora.
+- [ ] PEN-01: en `docs/roadmap/README.md`, cambia su estado a terminado y anota la evidencia en la bitácora.

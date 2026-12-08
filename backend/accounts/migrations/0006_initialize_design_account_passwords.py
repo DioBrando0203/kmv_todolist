@@ -13,7 +13,7 @@ def initialize_design_account_passwords(apps, schema_editor):
     database = schema_editor.connection.alias
     User = apps.get_model("accounts", "User")
     designers = User.objects.using(database).filter(
-        username__in=("jhorlly", "jhon", "angel"),
+        username__in=("jhorlly", "jhon", "angel", "marko"),
         groups__name="Designer",
         is_active=True,
         is_staff=False,

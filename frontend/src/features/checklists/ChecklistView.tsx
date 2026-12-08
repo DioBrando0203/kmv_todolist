@@ -1,3 +1,8 @@
+// ============================================================================
+//  ChecklistView  ·  Checklist de un trabajo
+//  - Avance arriba y las tareas por sección: casilla, comentario y archivo.
+//  - El diseñador agrega tareas y envía; el revisor de QC responde, verifica y decide.
+// ============================================================================
 import { Link } from 'react-router'
 import { routes } from '../../lib/routes'
 import type { Session } from '../../api/types'
@@ -41,7 +46,7 @@ export function ChecklistView({ id, session, onExpired, review = false }: {
     {sections.map((section) => <section className="surface checklist-section" key={section}>
       <h2>{section}</h2>
       <ul className="checklist-tasks">{checklist.items.filter((item) => item.section_title === section).map((item) =>
-        <TaskCard key={item.id} item={item} editable={editable} canVerify={canReview} {...props} />)}</ul>
+        <TaskCard key={item.id} item={item} ownerId={checklist.owner_id} editable={editable} canVerify={canReview} {...props} />)}</ul>
     </section>)}
     {editable && <DesignerActions {...props} />}
     {canReview && <ReviewerActions {...props} />}

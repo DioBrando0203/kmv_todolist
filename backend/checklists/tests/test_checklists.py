@@ -33,13 +33,11 @@ class ChecklistServiceTests(ChecklistTestMixin, TestCase):
             "NA_REASON_REQUIRED", services.mark_item, self.designer, checklist.id, item.id, "not_applicable"
         )
 
-    def test_evidence_required_before_done(self):  # CA-02
+    def test_done_without_evidence(self):  # CA-02, PEN-18
         checklist = self.start()
         item = checklist.items.first()
         item.evidence_required = True
         item.save()
-        self.assertApiError("EVIDENCE_REQUIRED", services.mark_item, self.designer, checklist.id, item.id, "done")
-        services.add_evidence(self.designer, checklist.id, item.id, "link", url="https://example.com/capture")
         marked = services.mark_item(self.designer, checklist.id, item.id, "done")
         self.assertEqual(marked.status, "done")
 
@@ -133,8 +131,6 @@ class ChecklistApiTests(ChecklistTestMixin, TestCase):
         capture_path = f"{path}/items/{capture['id']}"
         done = {"status": "done"}
         self.assertEqual(self.client.patch(check_path, done, content_type="application/json").status_code, 200)
-        blocked = self.client.patch(capture_path, done, content_type="application/json")
-        self.assertEqual(blocked.json()["code"], "EVIDENCE_REQUIRED")
         upload = SimpleUploadedFile("capture.png", b"synthetic", content_type="image/png")
         self.assertEqual(
             self.client.post(capture_path + "/evidence", {"kind": "file", "file": upload}).status_code, 201

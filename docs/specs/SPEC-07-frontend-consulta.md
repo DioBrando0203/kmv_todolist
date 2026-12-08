@@ -47,5 +47,5 @@ El panel de superusuarios para agregar hojas y vincular responsables amplía est
 
 ## Decisiones abiertas
 
-- DA-01 define el idioma de la interfaz y DA-02 la biblioteca de componentes. El cliente HTTP, los tipos y el flujo de sesión pueden prepararse de forma independiente.
+- DA-01 y DA-02 quedaron resueltas: interfaz en español y sin librería de componentes (ADR-16).
 - DA-08 define las hojas y fechas de uso diario. La primera entrega se puede probar con la maestra del prototipo y su configuración actual.

@@ -4,7 +4,7 @@ Estado: implementados el usuario local, los grupos `Designer` y `Reviewer` y la 
 Código: `backend/accounts/`
 Relacionadas: ADR-06, ADR-07, ADR-08, MD-01 a MD-03, MD-20, PEN-04, SPEC-06
 
-Práctica para preparar el admin y crear los grupos en una migración de datos en [GUIA_DJANGO.md](../GUIA_DJANGO.md).
+Los grupos se crean en una migración de datos (capítulo 04 del libro).
 
 ## Objetivo
 
@@ -33,6 +33,8 @@ La sesión identifica como `admin` al personal de Django que no es superusuario.
 - Un superusuario puede listar y crear cuentas locales, asignar los grupos Designer y Reviewer, cambiar su estado activo y establecer una contraseña desde React.
 - La edición desde este panel se limita a cuentas sin privilegio de personal del admin o de superusuario. Las contraseñas se validan en el backend y se guardan como hash.
 - La migración inicial conserva las cuentas existentes. Para las cuentas de diseño aprovisionadas sin contraseña, la migración siguiente usa la variable opcional `DESIGNER_INITIAL_PASSWORD` de `backend/.env` si está definida antes de ejecutar `migrate`. Si no se define, un superusuario puede establecer la contraseña desde el panel. Las contraseñas existentes se conservan.
+
+El comando `sync_designers` crea las cuentas de la lista editable `DESIGNER_USERNAMES` con la contraseña inicial configurada localmente y el grupo Designer. Las cuentas existentes se conservan.
 
 ## Criterios de aceptación
 

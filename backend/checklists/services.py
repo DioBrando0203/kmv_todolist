@@ -11,7 +11,7 @@ from jobs.services import get_job
 from qc_templates.models import TemplateVersion
 
 from .models import Checklist, ChecklistItem, Evidence, ItemProposal
-from .permissions import own_checklist, visible_checklist
+from .permissions import commentable_checklist, own_checklist, visible_checklist
 
 ITEM = Event.Entity.CHECKLIST_ITEM
 EVIDENCE = Event.Entity.EVIDENCE
@@ -100,9 +100,6 @@ def mark_item(user, checklist_id: int, item_id: int, status: str, value=None, na
     na_reason = na_reason.strip()
     if status == Status.NOT_APPLICABLE and not na_reason:
         raise ApiError(400, "NA_REASON_REQUIRED", "Explain why this item does not apply.")
-    has_evidence = item.evidence.filter(is_withdrawn=False).exists()
-    if status == Status.DONE and item.evidence_required and not has_evidence:
-        raise ApiError(400, "EVIDENCE_REQUIRED", "Add evidence before marking this item as done.")
     before = item.status
     item.status = status
     item.value = value if status == Status.DONE else None
@@ -139,7 +136,7 @@ def add_item(user, checklist_id: int, section_title: str, text: str, required=Fa
 
 @transaction.atomic
 def add_evidence(user, checklist_id: int, item_id: int, kind: str, url="", note="", file=None):
-    checklist = own_checklist(user, checklist_id)
+    checklist = commentable_checklist(user, checklist_id)
     item = _item(checklist, item_id)
     fields = _evidence_fields(kind, url.strip(), note.strip(), file)
     evidence = Evidence.objects.create(item=item, kind=kind, uploaded_by=user, **fields)

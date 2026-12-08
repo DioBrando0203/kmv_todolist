@@ -1,8 +1,8 @@
-# Mapa visual de KMV To-Do List
+# Diagramas de KMV To-Do List
 
 El sistema consulta los trabajos asignados en Smartsheet y guarda su control de calidad (QC) en PostgreSQL. Los diagramas muestran qué corre hoy, cómo se conectarán las partes y cómo se recorrerá un trabajo desde la consulta hasta la aprobación.
 
-Para ubicar archivos y retomar mejoras, consulta la [referencia del proyecto](REFERENCIA_PROYECTO.md).
+Para ubicar archivos, consulta la [arquitectura](README.md); para el frontend, [frontend.md](frontend.md).
 
 ## 1. Arquitectura del sistema
 
@@ -34,35 +34,30 @@ flowchart LR
     client -->|"GET a la API oficial"| smart
 ```
 
-- El proxy de Vite reenvía `/api` a Django. React usa las rutas de sesión, consulta y QC. [Configuración de Vite](../frontend/vite.config.ts) · [Rutas de Django](../backend/config/urls.py)
-- La API autentica al navegador con la sesión de Django y usa el token en el backend para consultar directamente la hoja piloto. [Arquitectura](ARQUITECTURA.md) · [ADR-13](decisiones/ADR.md#adr-13-lectura-directa-de-smartsheet-desde-django)
+- El proxy de Vite reenvía `/api` a Django. React usa las rutas de sesión, consulta y QC. [Configuración de Vite](../../frontend/vite.config.ts) · [Rutas de Django](../../backend/config/urls.py)
+- La API autentica al navegador con la sesión de Django y usa el token en el backend para consultar directamente las hojas habilitadas. [Arquitectura](README.md) · [ADR-13](../decisiones/ADR.md#adr-13-lectura-directa-de-smartsheet-desde-django)
 
 ## Arquitectura y flujo de React
 
 ```mermaid
 flowchart LR
-    app["App · sesión y rutas"] --> auth["auth · inicio de sesión"]
+    app["app · router, guardas y menú por rol"] --> auth["auth · inicio de sesión"]
     app --> jobs["jobs · proyectos"]
-    jobs --> checks["checklists · tareas y evidencia"]
-    app --> review["checklists · bandeja de QC"]
-    review --> checks
+    app --> checks["checklists · tareas, evidencia e historial"]
+    app --> review["review · bandeja y propuestas"]
     app --> templates["templates · borradores y publicación"]
+    app --> users["users · cuentas"]
+    app --> sources["source-sheets · hojas y responsables"]
+    jobs -->|"index.ts"| checks
     templates -->|"Plantilla publicada"| checks
     checks -->|"Enviar"| review
-    app --> users["users · cuentas"]
-    app --> sources["source-sheets · responsables"]
-    auth --> client["api/client.ts"]
-    jobs --> client
-    checks --> client
-    templates --> client
-    users --> client
-    sources --> client
-    client --> django["Django Ninja"]
+    auth & jobs & checks & review & templates & users & sources --> api["api · useQuery, useApiAction y client.ts"]
+    api --> django["Django Ninja"]
 ```
 
-Ver [decisiones de interfaz](GUIA_FRONTEND.md) y [casos de verificación](PLAN_PRUEBAS_FRONTEND.md).
+Ver [decisiones de interfaz](frontend.md) y [casos de verificación](../calidad/patrones-de-solucion.md#recorridos-de-verificación).
 
-## 2. Clases que ya existen
+## 2. Usuario y grupos
 
 ```mermaid
 classDiagram
@@ -85,13 +80,13 @@ classDiagram
     UserAdmin ..> User : administra
 ```
 
-`accounts.User` es la clase propia. `AbstractUser`, `Group` y `UserAdmin` vienen de Django. La relación con `Group` se hereda. Los grupos concretos `Designer` y `Reviewer` se crean mediante la migración de PEN-04. [Modelo](../backend/accounts/models.py) · [Registro en el admin](../backend/accounts/admin.py) · [SPEC-01](specs/SPEC-01-usuarios-roles.md)
+`accounts.User` es la clase propia. `AbstractUser`, `Group` y `UserAdmin` vienen de Django. La relación con `Group` se hereda. Los grupos concretos `Designer` y `Reviewer` se crean mediante la migración de PEN-04. [Modelo](../../backend/accounts/models.py) · [Registro en el admin](../../backend/accounts/admin.py) · [SPEC-01](../specs/SPEC-01-usuarios-roles.md)
 
-Desde ADR-15 también existen `audit.Event`, las clases de `qc_templates`, `jobs.SourceSheet`, `jobs.AssigneeLink` y `jobs.Job`, con la estructura de los capítulos 05 a 08 del libro. El diagrama siguiente las muestra junto con las que faltan.
+Las demás clases del dominio están en el diagrama siguiente.
 
-## 3. Clases previstas para el QC
+## 3. Clases del QC
 
-Este diagrama muestra las relaciones del dominio y sus campos principales. Las clases, salvo `User`, pertenecen al diseño pendiente.
+Este diagrama muestra las relaciones del dominio y sus campos principales. Todas existen en el código (capítulos 05 a 11 del libro).
 
 ```mermaid
 classDiagram
@@ -167,13 +162,13 @@ classDiagram
     Event ..> Checklist : referencia por tipo e ID
 ```
 
-- `TemplateItem` define lo que se quiere comprobar. `ChecklistItem` guarda su copia y la respuesta de un trabajo concreto. Publicar otra versión afecta los checklists que se inicien con ella. [Plantillas](specs/SPEC-02-plantillas.md) · [Checklist](specs/SPEC-03-checklist-trabajo.md)
-- `Job` identifica el trabajo por el par de IDs de hoja y fila. `project_reference` agrupa trabajos que corresponden al mismo proyecto. La cantidad de checklists por trabajo queda ligada a DA-04. [Modelo de datos](MODELO_DATOS.md#trabajos-y-checklists-checklists)
-- `Review` registra una decisión por ronda. `Event` guarda las acciones de auditoría. La línea punteada desde `Event` ilustra la referencia genérica mediante `entity` y `entity_id`, que también sirve para identificar ítems, evidencias, revisiones y otros registros. [Modelo de datos](MODELO_DATOS.md#historial-audit)
+- `TemplateItem` define lo que se quiere comprobar. `ChecklistItem` guarda su copia y la respuesta de un trabajo concreto. Publicar otra versión afecta los checklists que se inicien con ella. [Plantillas](../specs/SPEC-02-plantillas.md) · [Checklist](../specs/SPEC-03-checklist-trabajo.md)
+- `Job` identifica el trabajo por el par de IDs de hoja y fila. `project_reference` agrupa trabajos que corresponden al mismo proyecto. La cantidad de checklists por trabajo queda ligada a DA-04. [Modelo de datos](../_base_de_datos.md#trabajos-y-checklists-checklists)
+- `Review` registra una decisión por ronda. `Event` guarda las acciones de auditoría. La línea punteada desde `Event` ilustra la referencia genérica mediante `entity` y `entity_id`, que también sirve para identificar ítems, evidencias, revisiones y otros registros. [Modelo de datos](../_base_de_datos.md#historial-audit)
 
 ## 4. Qué pasa al abrir el detalle de un trabajo
 
-Este flujo corresponde al endpoint `GET /api/jobs/{sheet_id}/{row_id}`. El backend comprueba el acceso aunque la persona llegue por una URL directa. La búsqueda del checklist indicada en el diagrama se agrega con SPEC-03.
+Este flujo corresponde al endpoint `GET /api/jobs/{sheet_id}/{row_id}`. El backend comprueba el acceso aunque la persona llegue por una URL directa.
 
 ```mermaid
 sequenceDiagram
@@ -204,7 +199,7 @@ sequenceDiagram
     end
 ```
 
-El paso de asignaciones usa el correo para los contactos estructurados y una correspondencia confirmada cuando el nombre viene como texto. La consulta sólo lee. En el detalle se distinguen el estado operativo de Smartsheet y el estado del QC guardado localmente. [SPEC-06](specs/SPEC-06-consulta-smartsheet.md)
+El paso de asignaciones usa el correo para los contactos estructurados y una correspondencia confirmada cuando el nombre viene como texto. La consulta sólo lee. En el detalle se distinguen el estado operativo de Smartsheet y el estado del QC guardado localmente. [SPEC-06](../specs/SPEC-06-consulta-smartsheet.md)
 
 ## 5. Ciclo de un checklist
 
@@ -223,14 +218,14 @@ stateDiagram-v2
     Approved --> [*]
 ```
 
-- **Preparar y enviar.** Antes de enviar se comprueba que los ítems obligatorios estén resueltos, que exista justificación cuando algo no aplica y que se haya adjuntado la evidencia exigida.
+- **Preparar y enviar.** El diseñador tacha, comenta y adjunta. Puede enviar en cualquier momento porque nada es obligatorio (PEN-18). Mientras revisa, el revisor de QC responde en cada tarea con texto o archivo.
 - **Revisar.** En `submitted` se bloquean las ediciones del diseñador. El revisor puede devolver con observaciones o aprobar. Ninguna cuenta puede aprobar su propio trabajo.
-- **Cerrar QC.** `approved` queda en sólo lectura. La transición y el evento de auditoría se guardan en la misma transacción. La aprobación se registra en PostgreSQL. [Revisión de QC](specs/SPEC-04-revision-qc.md) · [Historial](specs/SPEC-05-historial-alertas.md)
+- **Cerrar QC.** `approved` queda en sólo lectura. La transición y el evento de auditoría se guardan en la misma transacción. La aprobación se registra en PostgreSQL. [Revisión de QC](../specs/SPEC-04-revision-qc.md) · [Historial](../specs/SPEC-05-historial-alertas.md)
 
 ## 6. Dónde mirar al implementar
 
 - `config/` conecta las piezas. Carga la configuración, habilita el admin y monta los routers de sesión y trabajos en Django Ninja.
-- `accounts/` gestiona cuentas, grupos y sesión. [Guía de Django](GUIA_DJANGO.md)
-- `qc_templates/` gestionará borradores y publicación. `checklists/` gestionará el vínculo con el trabajo, las tareas y sus revisiones. `audit/` registrará los eventos que produce ese flujo. [Dependencias permitidas](ARQUITECTURA.md#carpetas)
+- `accounts/` gestiona cuentas, grupos y sesión.
+- `qc_templates/` gestiona borradores y publicación. `checklists/` gestiona el checklist del trabajo, las tareas, la evidencia y sus revisiones. `audit/` registra los eventos que produce ese flujo. [Dependencias permitidas](README.md#carpetas-existente)
 - `jobs/smartsheet/` lee y traduce la fuente. `jobs/` guarda las hojas habilitadas y los vínculos de responsables, aplica el acceso, filtra el listado y expone las rutas de trabajos (ADR-15).
-- En cada app, `api.py` recibe la petición, `schemas.py` define sus datos y `services.py` aplica las reglas de negocio. `models.py` define lo que se guarda. La interpretación de celdas de Smartsheet queda en el cliente de integración, de modo que las reglas de permisos se pueden probar con filas sintéticas. [Reglas de código](reglas/REGLAS.md)
+- En cada app, `api.py` recibe la petición, `schemas.py` define sus datos y `services.py` aplica las reglas de negocio. `models.py` define lo que se guarda. La interpretación de celdas de Smartsheet queda en el cliente de integración, de modo que las reglas de permisos se pueden probar con filas sintéticas. [Reglas de código](../reglas/REGLAS.md)

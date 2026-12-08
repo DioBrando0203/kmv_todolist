@@ -32,14 +32,14 @@ Consecuencias: instalar y respaldar PostgreSQL en el equipo local; agregar un ti
 
 ## ADR-05 Django Ninja para la API
 
-Fecha: 2026-12-01. Estado: implementado para la API de sesión.
+Fecha: 2026-12-01. Estado: vigente; toda la API usa Django Ninja.
 Contexto: el usuario conoce FastAPI; Django REST Framework es más verboso.
 Decisión: Django Ninja, con sintaxis tipo FastAPI y esquemas con tipos.
 Consecuencias: routers por app en `api.py` y esquemas en `schemas.py` (AR-04).
 
 ## ADR-06 Sesión de Django y mismo origen
 
-Fecha: 2026-12-01. Estado: sesión y CSRF implementados en Django. Cliente de React y despliegue pendientes.
+Fecha: 2026-12-01. Estado: sesión, CSRF y cliente de React implementados. Despliegue pendiente (PEN-12).
 Contexto: app interna con navegador; los tokens JWT en el navegador son más frágiles y complejos.
 Decisión: cookie de sesión httpOnly con CSRF. En desarrollo, el proxy de Vite; en despliegue, el build de React servido desde el mismo origen que la API.
 Consecuencias: sin CORS ni almacenamiento de tokens en el navegador. El frontend debe enviar `X-CSRFToken` en cada escritura.
@@ -53,20 +53,20 @@ Consecuencias: se le pueden agregar campos más adelante con una migración norm
 
 ## ADR-08 Roles con grupos de Django
 
-Fecha: 2026-12-01. Estado: grupos implementados y expuestos en la sesión. Permisos de trabajos y QC pendientes.
+Fecha: 2026-12-01. Estado: vigente; grupos expuestos en la sesión y aplicados en trabajos y QC.
 Decisión: grupos `Designer` y `Reviewer`; los permisos se asignan al grupo, no a la persona. El superusuario administra usuarios.
 Consecuencias: agregar un rol (por ejemplo, líder de equipo) es crear un grupo y ajustar las reglas de acceso.
 
 ## ADR-09 Plantillas versionadas con copia en cada checklist
 
-Fecha: 2026-12-01. Estado: aceptado, sin implementar.
+Fecha: 2026-12-01. Estado: vigente; implementado en `qc_templates` y `checklists` (capítulos 06 y 09 del libro).
 Contexto: la plantilla debe poder cambiar sin alterar lo que un diseñador ya está haciendo ni lo que ya se aprobó.
 Decisión: cada cambio publicado es una `TemplateVersion` nueva e inmutable; al crear un checklist se copian sus ítems (MD-05, MD-11).
 Consecuencias: duplicación de texto controlada; los checklists viejos se leen tal como fueron.
 
 ## ADR-10 Historial inmutable
 
-Fecha: 2026-12-01. Estado: aceptado, sin implementar.
+Fecha: 2026-12-01. Estado: vigente; implementado en `audit.Event` (capítulo 05 del libro).
 Contexto: el revisor necesita confiar en quién hizo qué y cuándo.
 Decisión: tabla `audit.Event` de sólo inserción, escrita en la misma transacción que el cambio (MD-15, MD-19).
 Consecuencias: nada se borra; las correcciones son eventos nuevos.
@@ -102,5 +102,13 @@ Consecuencias: `check --deploy` deja cuatro avisos aceptados (`security.W004`, `
 
 Fecha: 2026-12-03. Estado: vigente. Reemplaza la estructura del piloto de SPEC-06 (paquetes `smartsheet/` y `checklists/jobs/`, alias en `accounts`). ADR-13 sigue vigente.
 Contexto: el libro (`docs/libro`) y el piloto implementaron la sesión y la consulta de Smartsheet con estructuras distintas. Mantener las dos obligaba a elegir en cada cambio.
-Decisión: el backend sigue el libro. App `jobs` con el cliente en `jobs/smartsheet/`, hojas habilitadas en la base (`SourceSheet`, editable en el admin) y nombres vinculados en `AssigneeLink`. Paquete `common/` para errores y ayudas de prueba. El repo llega hasta el capítulo 08; lo demás se agrega siguiendo el libro.
-Consecuencias: las hojas ya no se configuran con `SMARTSHEET_SHEETS`. Las migraciones aplicadas del piloto se conservan (DJ-03): `jobs.0003` copia los alias y `accounts.0004` elimina su tabla. Cambia el contrato de la API (CSRF con cuerpo, listado sin paginación, detalle por `sheet_id` y `row_id`), reflejado en SPEC-01, SPEC-06 y SPEC-07. Detalle en `docs/AVISO_CAMBIO_ESTRUCTURA.md`.
+Decisión: el backend sigue el libro. App `jobs` con el cliente en `jobs/smartsheet/`, hojas habilitadas en la base (`SourceSheet`, editable en el admin) y nombres vinculados en `AssigneeLink`. Paquete `common/` para errores y ayudas de prueba. El repo llegó al capítulo 08 con esta decisión y hoy está en el capítulo 11; lo demás se agrega siguiendo el libro.
+Consecuencias: las hojas ya no se configuran con `SMARTSHEET_SHEETS`. Las migraciones aplicadas del piloto se conservan (DJ-03): `jobs.0003` copia los alias y `accounts.0004` elimina su tabla. Cambia el contrato de la API (CSRF con cuerpo, listado sin paginación, detalle por `sheet_id` y `row_id`), reflejado en SPEC-01, SPEC-06 y SPEC-07. Detalle en la bitácora del 2026-12-03 15:09 y en B-10 de `docs/calidad/fallos-y-trampas.md`.
+
+## ADR-16 Estilos del frontend con Tailwind CSS v4 y convenciones del proyecto de referencia
+
+Fecha: 2026-12-08. Estado: aceptada, sin implementar. Resuelve DA-02.
+Contexto: el usuario considera que el frontend se ve mal. Los estilos son CSS propio repartido en cuatro archivos, con nombres de clase sueltos y sin un sistema común de botones y paneles. El usuario pidió seguir las mismas instrucciones de código de su proyecto `landing-atlas` (Next.js con Tailwind CSS v4 configurado desde CSS; repositorio privado, copia local en `Share\landing-atlas-main`). Las reglas anteriores prohibían Tailwind sin preguntar; el usuario lo aprobó el 2026-12-08.
+Decisión: Tailwind CSS v4 con `@tailwindcss/vite`, sin `tailwind.config.js`. Un archivo padre de estilos define en `@theme` la paleta tomada del logo de KMV (naranja y blanco, grises neutros y negro para resaltar o para un futuro modo oscuro), las fuentes y las sombras, y compone con `@apply` las clases reutilizables (`.btn`, `.btn-primary`, `.btn-secondary`, `.card`, `.eyebrow` y el contenedor de página). Los colores siguen viviendo sólo en `styles/tokens.css`. De ese proyecto también se toman el comentario de cabecera en cada componente, la regla de no usar emojis y la de no reestructurar sin pedido. Se conservan Vite, pnpm, las capas de `src/` y los textos en `i18n/es/`, que cumplen el papel de su archivo de contenido.
+Alternativas: mantener el CSS propio (no tiene un sistema común); una librería de componentes como Fluent 2, propuesta en DA-02 (contradice la regla de no usar librerías de interfaz y el estilo propio del usuario); CSS Modules (duplica lo que Tailwind resuelve).
+Consecuencias: dos dependencias de desarrollo nuevas (`tailwindcss` y `@tailwindcss/vite`), instaladas desde Windows (B-14). Cambiar la marca es cambiar tokens en un solo archivo. Las clases propias deben ir dentro de `@layer components`, o una utilidad no podrá cambiar lo que fijan. La migración va por pantallas, empezando por el checklist del diseñador. Las fuentes quedan en DA-13.

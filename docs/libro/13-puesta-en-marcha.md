@@ -4,7 +4,7 @@ Objetivo: dejar la app lista para el uso real en un equipo Windows de la oficina
 
 ## Spec primero
 
-- Lee AR-07, AR-08 y la sección "Configuración" de `docs/ARQUITECTURA.md`, y ADR-01, ADR-06 y ADR-14 de `docs/decisiones/ADR.md`.
+- Lee AR-07, AR-08 y la sección "Configuración" de `docs/despliegue/README.md`, y ADR-01, ADR-06 y ADR-14 de `docs/decisiones/ADR.md`.
 - ADR-14 está en estado "propuesta": HTTP sin cifrar dentro de la red de la oficina. Confírmala con quien administre la red antes de exponer la app; si piden HTTPS, el Paso 1 explica qué cambia.
 - Haz este capítulo cuando exista el build del frontend (`frontend/dist`, libro del frontend). Funciona también con la plantilla de Vite: sirve para practicar.
 - Todo lo de este capítulo se hace en el equipo que va a servir la app, con `(venv)` y desde `backend` salvo que se diga otra cosa.
@@ -131,7 +131,7 @@ WHITENOISE_ROOT = FRONTEND_DIST if FRONTEND_DIST.exists() else None
 ```
 
 - `STATIC_ROOT`: adonde `collectstatic` copia el CSS y el JS del admin.
-- `WHITENOISE_ROOT`: WhiteNoise sirve en la raíz los archivos de `frontend/dist` (`/assets/index-abc123.js`, `/favicon.svg`).
+- `WHITENOISE_ROOT`: WhiteNoise sirve en la raíz los archivos de `frontend/dist` (por ejemplo `/assets/index-abc123.js` y los archivos que haya en `frontend/public`).
 - WhiteNoise lee la lista de archivos al arrancar. Tras cada `pnpm build`, reinicia waitress.
 
 En `.gitignore` (raíz) agrega:
@@ -299,7 +299,7 @@ Aprende: un respaldo que nunca se restauró es una esperanza, no un respaldo. Se
 
 Los respaldos los hace un comando de `manage.py`. Así lee la contraseña del `.env` (DJ-04) y se la pasa a `pg_dump` en una variable de entorno: nunca queda escrita en un script ni en la línea de comandos, que el Administrador de tareas muestra.
 
-Agrega `"common",` en `INSTALLED_APPS`, debajo de `"checklists",`. Un comando de `manage.py` sólo se encuentra dentro de una app instalada; `common` no tiene modelos, así que no hay migración. En el árbol de `ARQUITECTURA.md` (capítulo 03) corrige la línea de `common/`: ahora es app, sin modelos.
+Agrega `"common",` en `INSTALLED_APPS`, debajo de `"checklists",`. Un comando de `manage.py` sólo se encuentra dentro de una app instalada; `common` no tiene modelos, así que no hay migración. En el árbol de `docs/arquitectura/README.md` (capítulo 03) corrige la línea de `common/`: ahora es app, sin modelos.
 
 ```cmd
 mkdir common\management\commands

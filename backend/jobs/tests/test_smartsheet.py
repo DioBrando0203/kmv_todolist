@@ -12,7 +12,7 @@ def fake_response(data, status=200):
 
 @override_settings(SMARTSHEET_ACCESS_TOKEN="test-token", SMARTSHEET_API_URL="https://api.test/2.0")
 class ClientTests(SimpleTestCase):
-    @patch("jobs.smartsheet.client.httpx.get")
+    @patch("jobs.smartsheet.client.httpx.Client.get")
     def test_asks_only_for_configured_columns(self, http_get):  # CA-06
         http_get.return_value = fake_response({"rows": [{"id": 1}], "totalRowCount": 1})
         self.assertEqual(client.get_rows("1001", ["11", "15"]), [{"id": 1}])
@@ -20,7 +20,7 @@ class ClientTests(SimpleTestCase):
         self.assertEqual(params["columnIds"], "11,15")
         self.assertEqual(params["include"], "objectValue")
 
-    @patch("jobs.smartsheet.client.httpx.get")
+    @patch("jobs.smartsheet.client.httpx.Client.get")
     def test_reads_every_page(self, http_get):
         http_get.side_effect = [
             fake_response({"rows": [{"id": 1}], "totalRowCount": 2}),
@@ -28,8 +28,15 @@ class ClientTests(SimpleTestCase):
         ]
         self.assertEqual(len(client.get_rows("1001", ["11"])), 2)
 
+    @patch("jobs.smartsheet.client.httpx.Client.get")
+    def test_single_row_is_requested_without_fetching_the_sheet(self, http_get):
+        http_get.return_value = fake_response({"rows": [{"id": 1}], "totalRowCount": 1000})
+        self.assertEqual(client.get_rows("1001", ["11"], row_id="1"), [{"id": 1}])
+        self.assertEqual(http_get.call_count, 1)
+        self.assertEqual(http_get.call_args.kwargs["params"]["rowIds"], "1")
+
     @patch("jobs.smartsheet.client.time.sleep")
-    @patch("jobs.smartsheet.client.httpx.get")
+    @patch("jobs.smartsheet.client.httpx.Client.get")
     def test_retries_server_errors_then_fails(self, http_get, sleep):
         http_get.return_value = fake_response({}, status=503)
         with self.assertLogs("jobs.smartsheet.client", "WARNING") as logs, self.assertRaises(client.SmartsheetError):

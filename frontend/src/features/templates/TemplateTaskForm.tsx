@@ -1,3 +1,7 @@
+// ============================================================================
+//  TemplateTaskForm  ·  Agregar o editar una tarea de la plantilla
+//  - Sólo sección, nombre de la tarea y ayuda opcional: sin tipo, obligatoria ni evidencia (PEN-18).
+// ============================================================================
 import { templatesText } from '../../i18n/es/templates'
 import type { FormEvent } from 'react'
 import type { TemplateTask } from '../../api/types'
@@ -16,8 +20,7 @@ export function TemplateTaskForm({ path, task, sections, onExpired, onSaved }: {
     const form = event.currentTarget
     const data = new FormData(form)
     const fields = {
-      text: data.get('text'), help_text: data.get('help_text'), kind: data.get('kind'),
-      required: data.has('required'), evidence_required: data.has('evidence_required'),
+      text: data.get('text'), help_text: data.get('help_text'),
     }
     void action.saveTask(path, task?.id,
       task ? fields : { ...fields, section_title: data.get('section') },
@@ -30,12 +33,6 @@ export function TemplateTaskForm({ path, task, sections, onExpired, onSaved }: {
     </label>}
     <label>{templatesText.task}<input name="text" defaultValue={task?.text} maxLength={300} required /></label>
     <label>{templatesText.help}<textarea name="help_text" defaultValue={task?.help_text} /></label>
-    <label>{templatesText.kind}<select name="kind" defaultValue={task?.kind ?? 'check'}>
-      <option value="check">{templatesText.check}</option><option value="text">{templatesText.text}</option><option value="number">{templatesText.number}</option>
-      <option value="file">{templatesText.file}</option><option value="link">{templatesText.link}</option>
-    </select></label>
-    <label className="user-checkbox"><input name="required" type="checkbox" defaultChecked={task?.required ?? true} /> {templatesText.required}</label>
-    <label className="user-checkbox"><input name="evidence_required" type="checkbox" defaultChecked={task?.evidence_required} /> {templatesText.evidence}</label>
     <button disabled={action.pending}>{task ? templatesText.save : templatesText.addTask}</button>
     {action.error && <p role="alert" className="notice error">{action.error}</p>}
   </form>

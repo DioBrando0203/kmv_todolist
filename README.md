@@ -6,7 +6,7 @@ Checklist de control de calidad (QC) para el equipo de diseño:
 - Cada diseñador marca lo que hizo, agrega lo que faltó y adjunta evidencia.
 - El revisor de QC revisa, aprueba o devuelve antes de que el trabajo se dé por terminado.
 
-Corre de forma local en un equipo Windows de la oficina. La API de Django ya consulta los trabajos asignados y su estado en la hoja piloto de Smartsheet con acceso de sólo lectura. Las pantallas y el checklist de QC siguen pendientes. [SPEC-06](docs/specs/SPEC-06-consulta-smartsheet.md)
+Corre de forma local en un equipo Windows de la oficina. Django consulta en sólo lectura los trabajos asignados en Smartsheet y guarda el checklist, la revisión y el historial en PostgreSQL. React ofrece proyectos, checklist, revisión, plantillas, usuarios y hojas. Qué es, roles y uso: [contexto](docs/contexto/README.md).
 
 ## Stack
 
@@ -36,9 +36,10 @@ pnpm dev
 
 Interfaz en `http://127.0.0.1:5173`.
 
-Instalación desde cero, `.env` y problemas conocidos: `docs/ARRANQUE_WINDOWS.md`.
+Instalación desde cero y `.env`: `docs/despliegue/README.md`. Problemas conocidos: `docs/calidad/fallos-y-trampas.md`.
 
 ## Documentación
 
 - `AGENTS.md`: guía breve para retomar el proyecto (personas y agentes IA).
-- `docs/README.md`: orden de lectura y mapa.
+- `docs/README.md`: índice, orden de lectura y mapa.
+- `docs/roadmap/README.md`: qué falta, por prioridad.

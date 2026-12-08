@@ -84,6 +84,11 @@ class JobApiTests(TestCase):
         response = self.client.get(f"/api/jobs/{SHEET_ID}/1")
         self.assertEqual(response.json()["sheet_name"], "Synthetic sheet")
 
+    def test_cold_detail_only_requests_one_row(self):
+        self.client.force_login(self.designer)
+        self.assertEqual(self.client.get(f"/api/jobs/{SHEET_ID}/1").status_code, 200)
+        self.assertEqual(self.get_rows.call_args.kwargs["row_id"], "1")
+
     def test_smartsheet_failure_is_reported(self):  # CA-07
         self.get_rows.side_effect = SmartsheetError("down")
         data = self.jobs(self.designer)
@@ -99,6 +104,17 @@ class JobApiTests(TestCase):
         self.assertEqual(self.row_ids(self.designer), ["1"])
         self.assertEqual(self.row_ids(self.admin, "?status=DESIGN%20COMPLETED"), [])
         self.assertEqual(self.client.get(f"/api/jobs/{SHEET_ID}/2").status_code, 404)
+
+    def test_inactive_rows_skip_assignee_resolution(self):
+        self.get_rows.return_value = [
+            make_row(1, contacts=["persona1"], status="2. Design Process"),
+            make_row(2, contacts=["persona1"], status="COMPLETE"),
+        ]
+        from jobs.services import to_job_row
+
+        with patch("jobs.services.to_job_row", wraps=to_job_row) as convert:
+            self.assertEqual(self.row_ids(self.designer), ["1"])
+        self.assertEqual(convert.call_count, 1)
 
     def test_rows_are_cached(self):
         self.jobs(self.designer)

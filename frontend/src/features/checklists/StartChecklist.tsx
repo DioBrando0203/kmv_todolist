@@ -1,3 +1,7 @@
+// ============================================================================
+//  StartChecklist  ·  Vista previa de la plantilla publicada e inicio del checklist
+//  - Muestra sólo los nombres de las tareas por sección, sin requisitos (PEN-18).
+// ============================================================================
 import { checklistText } from '../../i18n/es/checklists'
 import { useState } from 'react'
 import type { Job, TemplateSummary } from '../../api/types'
@@ -27,9 +31,6 @@ function PublishedChecklist({ template, job, onExpired, onStarted }: Props & { t
         {section.items.map((item) => <li key={item.id}>
           {item.text}
           {item.help_text && <small>{item.help_text}</small>}
-          {(item.required || item.evidence_required) && <small>
-            {[item.required && checklistText.required, item.evidence_required && checklistText.requiresEvidence].filter(Boolean).join(' · ')}
-          </small>}
         </li>)}
       </ul>
     </div>)}

@@ -5,7 +5,7 @@ Objetivo: configurar qué hojas y columnas se leen, escribir un cliente HTTP de 
 ## Spec primero
 
 - Lee SPEC-06 completa y ADR-13.
-- SPEC-06 no dice en qué app vive. Antes de crearla, registra en `ARQUITECTURA.md`:
+- SPEC-06 no dice en qué app vive. Antes de crearla, registra en `docs/arquitectura/README.md`:
   - En el árbol: `jobs/  hojas habilitadas, cliente de Smartsheet, vínculos de responsables y vínculo local del trabajo`.
   - En AR-05: `checklists` usa `jobs`; `jobs` sólo usa `accounts`.
   - En MD-08: `Job` vive en `jobs` (no en `checklists`), porque es el puente entre la fila de Smartsheet y el checklist.
@@ -428,4 +428,4 @@ python manage.py test jobs
 - [ ] Listaste las columnas de una hoja en el shell y registraste una hoja habilitada en el admin.
 - [ ] Pruebas en verde.
 - [ ] `backend\logs\kmv.log` existe y `backend/logs/` está en `.gitignore`.
-- [ ] `ARQUITECTURA.md`, MD-08 y SPEC-06 actualizados, bitácora y commit (incluye `requirements.txt`).
+- [ ] `docs/arquitectura/README.md`, MD-08 y SPEC-06 actualizados, bitácora y commit (incluye `requirements.txt`).

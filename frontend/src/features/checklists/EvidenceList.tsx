@@ -1,5 +1,11 @@
+// ============================================================================
+//  EvidenceList  ·  Comentarios y archivos de una tarea
+//  - El diseñador comenta o adjunta mientras puede editar.
+//  - El revisor de QC responde con el mismo campo mientras el checklist está en revisión;
+//    lo que no subió el diseñador se muestra resaltado como respuesta de QC (PEN-18).
+// ============================================================================
 import { checklistText } from '../../i18n/es/checklists'
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
 import type { Evidence } from '../../api/types'
 import { useChecklistAction } from './queries'
 
@@ -12,24 +18,26 @@ function safeLink(value: string) {
   }
 }
 
-export function EvidenceList({ entries, path, itemPath, editable, quickFile, onExpired, onSaved }: {
+export function EvidenceList({ entries, path, itemPath, ownerId, canWrite, reply, onExpired, onSaved }: {
   entries: Evidence[]
   path: string
   itemPath: string
-  editable: boolean
-  quickFile: boolean
+  ownerId: number
+  canWrite: boolean
+  reply: boolean
   onExpired: () => void
   onSaved: () => void
 }) {
-  const [kind, setKind] = useState('note')
   const action = useChecklistAction(onExpired, onSaved)
+  const shown = entries.filter((entry) => !entry.is_withdrawn)
 
-  function attach(event: FormEvent<HTMLFormElement>) {
+  function comment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    void action.attach(itemPath, new FormData(form), () => {
+    const payload = new FormData(form)
+    payload.set('kind', 'note')
+    void action.attach(itemPath, payload, () => {
       form.reset()
-      setKind('note')
       onSaved()
     })
   }
@@ -45,49 +53,27 @@ export function EvidenceList({ entries, path, itemPath, editable, quickFile, onE
     void action.attach(itemPath, payload)
   }
 
-  function withdraw(event: FormEvent<HTMLFormElement>, entryId: number) {
-    event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    void action.withdraw(path, entryId, data.get('reason'))
-  }
-
-  if (!editable && !entries.length) return null
-  const count = entries.filter((entry) => !entry.is_withdrawn).length
+  if (!canWrite && !shown.length) return null
+  const placeholder = reply ? checklistText.reply : checklistText.comment
   return <div className="checklist-evidence">
-    {editable && quickFile && <label className="checklist-upload">
-      <input className="sr-only" type="file" onChange={uploadFile} disabled={action.pending} />
-      <span>{action.pending ? checklistText.uploading : checklistText.attachFile}</span>
-    </label>}
-    <details className="qc-evidence">
-      <summary>{count || !editable || quickFile ? checklistText.evidenceCount(count) : checklistText.addEvidence}</summary>
-      {entries.map((entry) => {
-        const link = safeLink(entry.url)
-        return <div key={entry.id} className="qc-entry">
-          {entry.is_withdrawn && <p className="muted">{checklistText.withdrawn} {entry.withdrawn_reason}</p>}
-          {entry.note && <p>{entry.note}</p>}
-          {link && <a href={link} target="_blank" rel="noreferrer">{checklistText.openLink}</a>}
-          {entry.has_file && <a href={'/api' + path + '/evidence/' + entry.id + '/file'}>{checklistText.download}</a>}
-          {editable && !entry.is_withdrawn && <details>
-            <summary>{checklistText.withdraw}</summary>
-            <form className="qc-form" onSubmit={(event) => withdraw(event, entry.id)}>
-              <label>{checklistText.reason}<input name="reason" required /></label>
-              <button disabled={action.pending}>{checklistText.confirmWithdraw}</button>
-            </form>
-          </details>}
-        </div>
-      })}
-      {editable && <form className="qc-form" onSubmit={attach}>
-        <label>{checklistText.evidenceKind}
-          <select name="kind" value={kind} onChange={(event) => setKind(event.target.value)}>
-            <option value="note">{checklistText.note}</option><option value="file">{checklistText.photoOrFile}</option><option value="link">{checklistText.link}</option>
-          </select>
-        </label>
-        {kind === 'file' && <label>{checklistText.fileLimit}<input name="file" type="file" required /></label>}
-        {kind === 'link' && <label>{checklistText.link}<input name="url" type="url" required /></label>}
-        <label>{checklistText.note}<textarea name="note" required={kind === 'note'} /></label>
-        <button disabled={action.pending}>{checklistText.attachEvidence}</button>
-      </form>}
-    </details>
+    {shown.length > 0 && <ul className="checklist-notes">{shown.map((entry) => {
+      const link = safeLink(entry.url)
+      const fromReviewer = entry.uploaded_by_id !== ownerId
+      return <li key={entry.id} className={fromReviewer ? 'checklist-reply' : undefined}>
+        {fromReviewer && <strong>{checklistText.reviewerReply} </strong>}
+        {entry.note}
+        {link && <a href={link} target="_blank" rel="noreferrer">{checklistText.openLink}</a>}
+        {entry.has_file && <a href={'/api' + path + '/evidence/' + entry.id + '/file'}>{checklistText.download}</a>}
+      </li>
+    })}</ul>}
+    {canWrite && <form className="checklist-comment" onSubmit={comment}>
+      <input className="checklist-comment-input" name="note" required aria-label={placeholder} placeholder={placeholder} />
+      <button disabled={action.pending}>{reply ? checklistText.replyAction : checklistText.commentAction}</button>
+      <label className="checklist-upload">
+        <input className="sr-only" type="file" onChange={uploadFile} disabled={action.pending} />
+        <span>{action.pending ? checklistText.uploading : checklistText.attachFile}</span>
+      </label>
+    </form>}
     {action.error && <p role="alert" className="notice error">{action.error}</p>}
   </div>
 }

@@ -11,14 +11,14 @@ Una lista común de pruebas de calidad que el revisor mantiene y mejora, sin alt
 ## Comportamiento
 
 1. Una plantilla (`Template`) tiene versiones numeradas; una versión tiene secciones ordenadas y cada sección, ítems ordenados.
-2. Cada ítem define: texto, ayuda opcional, tipo (`check`, `text`, `number`, `file`, `link`), si es obligatorio, si exige evidencia y su configuración (JSONB).
+2. Cada ítem define: texto, ayuda opcional, tipo (`check`, `text`, `number`, `file`, `link`), si es obligatorio, si exige evidencia y su configuración (JSONB). Desde PEN-18 la pantalla pide sólo sección, texto y ayuda, porque el checklist es una lista simple: tipo, obligatoria y evidencia ya no tienen efecto. Al guardar desde la pantalla toman sus valores por defecto. El admin y `import_template` todavía los aceptan.
 3. Editar: sólo se edita una versión `draft`. Para cambiar la plantilla publicada se crea un borrador copiando la versión vigente.
 4. Publicar: el borrador pasa a `published` con `published_at` y `published_by`; la versión anterior pasa a `retired`. Siempre hay como máximo una publicada por plantilla.
 5. Una versión publicada o retirada no se edita ni se borra.
 6. El revisor de QC puede crear plantillas, agregar o editar tareas de un borrador y publicar desde React. La administración de Django sigue disponible.
 7. `GET /api/templates` lista las plantillas activas con su versión publicada; `GET /api/templates/{id}/current` devuelve la versión publicada completa.
 
-La migración de datos incluye una plantilla publicada de prueba con dos tareas obligatorias. Si ya existe una plantilla de prueba con el mismo nombre, conserva sus versiones y tareas.
+La migración de datos incluye una plantilla publicada de prueba con dos tareas (marcadas obligatorias y la segunda con evidencia exigida; sin efecto desde PEN-18). Si ya existe una plantilla de prueba con el mismo nombre, conserva sus versiones y tareas.
 
 ## Criterios de aceptación
 

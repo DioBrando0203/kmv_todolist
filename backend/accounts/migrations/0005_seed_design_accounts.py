@@ -7,7 +7,7 @@ def seed_design_accounts(apps, schema_editor):
     User = apps.get_model("accounts", "User")
     Group = apps.get_model("auth", "Group")
     designer = Group.objects.using(database).get(name="Designer")
-    for username in ("jhorlly", "jhon", "angel"):
+    for username in ("jhorlly", "jhon", "angel", "marko"):
         user, created = User.objects.using(database).get_or_create(
             username=username,
             defaults={"password": make_password(None)},

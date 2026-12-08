@@ -1,5 +1,8 @@
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date
+from threading import Lock
+from weakref import WeakValueDictionary
 
 from django.conf import settings
 from django.core.cache import cache
@@ -43,13 +46,23 @@ def can_see_all_jobs(user) -> bool:
     return can_manage_project_view(user)
 
 
+_sheet_locks: WeakValueDictionary[str, Lock] = WeakValueDictionary()
+_sheet_locks_guard = Lock()
+
+
 def sheet_rows(sheet: SourceSheet) -> list[dict]:
     """Rows from Smartsheet, cached a short time so each click does not call the API."""
     key = f"smartsheet:{sheet.sheet_id}:{sheet.updated_at.timestamp()}"
     rows = cache.get(key)
-    if rows is None:
-        rows = client.get_rows(sheet.sheet_id, sheet.column_ids())
-        cache.set(key, rows, settings.SMARTSHEET_CACHE_SECONDS)
+    if rows is not None:
+        return rows
+    with _sheet_locks_guard:
+        lock = _sheet_locks.setdefault(key, Lock())
+    with lock:
+        rows = cache.get(key)
+        if rows is None:
+            rows = client.get_rows(sheet.sheet_id, sheet.column_ids())
+            cache.set(key, rows, settings.SMARTSHEET_CACHE_SECONDS)
     return rows
 
 
@@ -102,16 +115,23 @@ def list_jobs(user, filters, page_query=None, *, include_qc=True) -> dict:
     if filters.sheet_id:
         sheets = sheets.filter(sheet_id=filters.sheet_id)
     jobs, unavailable = [], []
-    for sheet in sheets:
-        try:
-            rows = sheet_rows(sheet)
-        except client.SmartsheetError:
-            unavailable.append(sheet.name)
-            continue
-        for row in rows:
-            job = to_job_row(sheet, row, resolver)
-            if (sees_all or user.id in job.user_ids) and _matches(job, filters):
-                jobs.append(job)
+    sheets = list(sheets)
+    if sheets:
+        with ThreadPoolExecutor(max_workers=min(len(sheets), 4)) as executor:
+            futures = [executor.submit(sheet_rows, sheet) for sheet in sheets]
+            for sheet, future in zip(sheets, futures):
+                try:
+                    rows = future.result()
+                except client.SmartsheetError:
+                    unavailable.append(sheet.name)
+                    continue
+                for row in rows:
+                    status_cell = cells_by_column(row).get(sheet.status_column_id)
+                    if cell_text(status_cell).strip().casefold() != "2. design process":
+                        continue
+                    job = to_job_row(sheet, row, resolver)
+                    if (sees_all or user.id in job.user_ids) and _matches(job, filters):
+                        jobs.append(job)
     metadata = {}
     if page_query is not None:
         metadata = page_of(jobs, page_query)
@@ -124,12 +144,15 @@ def list_jobs(user, filters, page_query=None, *, include_qc=True) -> dict:
 def get_job(user, sheet_id: str, row_id: str) -> JobRow:
     """Same 404 for "does not exist" and "not yours": we never reveal other jobs (CA-02)."""
     sheet = SourceSheet.objects.filter(sheet_id=sheet_id, is_enabled=True).first()
-    if sheet is None:
+    if sheet is None or not row_id.isascii() or not row_id.isdecimal():
         raise ApiError(404, "JOB_NOT_FOUND", "Job not found.")
-    try:
-        rows = sheet_rows(sheet)
-    except client.SmartsheetError:
-        raise ApiError(503, "SOURCE_UNAVAILABLE", "Smartsheet is not available.", {"sheet": sheet.name}) from None
+    key = f"smartsheet:{sheet.sheet_id}:{sheet.updated_at.timestamp()}"
+    rows = cache.get(key)
+    if rows is None:
+        try:
+            rows = client.get_rows(sheet.sheet_id, sheet.column_ids(), row_id=row_id)
+        except client.SmartsheetError:
+            raise ApiError(503, "SOURCE_UNAVAILABLE", "Smartsheet is not available.", {"sheet": sheet.name}) from None
     row = next((row for row in rows if str(row["id"]) == row_id), None)
     if row is not None:
         job = to_job_row(sheet, row, AssigneeResolver())

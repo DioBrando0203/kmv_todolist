@@ -13,20 +13,11 @@ Status = ChecklistItem.Status
 
 
 def missing_for_submit(checklist: Checklist) -> list[dict]:
-    """Items that block the submission (MD-16)."""
+    """Items that block the submission (MD-16). Nothing is mandatory: the reviewer judges (PEN-18)."""
     missing = []
-    for item in checklist.items.prefetch_related("evidence"):
-        if item.required and item.status == Status.PENDING:
-            reason = "pending"
-        elif item.status == Status.NOT_APPLICABLE and not item.na_reason:
-            reason = "na_reason_missing"
-        elif item.status == Status.DONE and item.evidence_required and all(
-            evidence.is_withdrawn for evidence in item.evidence.all()
-        ):
-            reason = "evidence_missing"
-        else:
-            continue
-        missing.append({"item_id": item.id, "text": item.text, "reason": reason})
+    for item in checklist.items.all():
+        if item.status == Status.NOT_APPLICABLE and not item.na_reason:
+            missing.append({"item_id": item.id, "text": item.text, "reason": "na_reason_missing"})
     return missing
 
 

@@ -4,7 +4,9 @@ Guía paso a paso para construir el backend que describen las specs mientras apr
 
 El código del libro se probó completo el 2026-12-03 en una copia aparte, sobre PostgreSQL 17: `check`, `makemigrations --check`, 74 pruebas en verde, `ruff check` y `ruff format --check` sin cambios, y `check --deploy` con sólo los cuatro avisos que explica el capítulo 13. Esa copia partió del backend inicial, con sólo `accounts`.
 
-Estado del repo: `backend/` ya tiene el backend de los capítulos 00 a 11. El capítulo 12 cubre Ruff y la guía del frontend está en `frontend/README.md`. Ojo: además de las migraciones del libro, `accounts` tiene la 0003 y la 0004 y `jobs` la 0003. Vienen del piloto anterior y no se borran (`docs/AVISO_CAMBIO_ESTRUCTURA.md`).
+Estado del repo: `backend/` ya tiene el backend de los capítulos 00 a 11. El capítulo 12 cubre Ruff y la guía del frontend está en `docs/arquitectura/frontend.md`. Ojo: además de las migraciones del libro, `accounts` tiene la 0003 y la 0004 y `jobs` la 0003. Vienen del piloto anterior y no se borran (B-10 en `docs/calidad/fallos-y-trampas.md`).
+
+Desde PEN-18 (2026-12-08) el checklist ya no exige tareas obligatorias ni evidencia, y el revisor de QC responde en cada tarea. Los capítulos 06, 09 y 10 enseñan las reglas originales; el comportamiento vigente está en SPEC-02, SPEC-03 y SPEC-04.
 
 ## Cómo usarlo
 

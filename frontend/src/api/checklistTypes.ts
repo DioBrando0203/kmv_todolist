@@ -3,6 +3,7 @@ export interface Evidence {
   url: string
   note: string
   has_file: boolean
+  uploaded_by_id: number
   is_withdrawn: boolean
   withdrawn_reason: string
 }

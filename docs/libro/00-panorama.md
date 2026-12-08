@@ -109,4 +109,4 @@ Las specs dejan preguntas abiertas. El libro elige una opción simple y la marca
 - DA-11: un checklist por fila. Su dueño es quien lo inicia; los demás diseñadores de la fila no lo editan.
 - DA-12: los superusuarios y los revisores ven todas las hojas habilitadas (`jobs/services.py`, `can_see_all_jobs`).
 - Las plantillas las editan los superusuarios en el admin. El capítulo 06 explica cómo darle ese acceso al grupo `Reviewer`.
-- La app `jobs` y el paquete `common/` no figuran todavía en `ARQUITECTURA.md`. Los capítulos 03 y 07 te piden registrarlos antes de crearlos (SDD).
+- La app `jobs` y el paquete `common/` no figuran todavía en `docs/arquitectura/README.md`. Los capítulos 03 y 07 te piden registrarlos antes de crearlos (SDD).
