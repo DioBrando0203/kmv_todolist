@@ -7,7 +7,7 @@
       muted, border...). Los componentes de src/ui/ sólo usan papeles: para
       cambiar el aspecto de la app, cambia aquí el color de un papel.
    3. Puente: vuelve cada papel una utilidad (bg-primary, text-muted-foreground).
-   - Sin modo oscuro. Fuentes del sistema: Segoe UI en Windows (DA-13).
+   - Temas claro y oscuro (ADR-18). Fuentes del sistema: Segoe UI (DA-13).
    ========================================================================== */
 
 /* 1. Paleta ---------------------------------------------------------------- */
@@ -39,6 +39,8 @@
 
   --color-red-50: #fef3f2;
   --color-red-700: #b42318;
+  --color-red-300: #ffb4ad;
+  --color-red-900: #44211f;
 
   --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
@@ -83,6 +85,39 @@
   /* Respuesta del revisor de QC en una tarea (PEN-18). */
   --reply: var(--color-red-700);
   --reply-surface: var(--color-red-50);
+}
+
+/* Tema oscuro de shadcn, adaptado a los colores de KMV (ADR-18). */
+.dark {
+  color-scheme: dark;
+  --background: var(--color-ink);
+  --foreground: var(--color-gray-100);
+  --card: var(--color-gray-800);
+  --card-foreground: var(--color-gray-100);
+  --popover: var(--color-gray-800);
+  --popover-foreground: var(--color-gray-100);
+  --primary: var(--color-brand-500);
+  --primary-foreground: var(--color-ink);
+  --secondary: var(--color-gray-700);
+  --secondary-foreground: var(--color-gray-100);
+  --muted: var(--color-gray-800);
+  --muted-foreground: var(--color-gray-300);
+  --accent: var(--color-gray-700);
+  --accent-foreground: var(--color-white);
+  --destructive: var(--color-red-300);
+  --border: var(--color-gray-600);
+  --input: var(--color-gray-500);
+  --ring: var(--color-brand-400);
+  --sidebar: var(--color-black);
+  --sidebar-foreground: var(--color-gray-100);
+  --sidebar-primary: var(--color-brand-500);
+  --sidebar-primary-foreground: var(--color-ink);
+  --sidebar-accent: var(--color-gray-800);
+  --sidebar-accent-foreground: var(--color-white);
+  --sidebar-border: var(--color-gray-700);
+  --sidebar-ring: var(--color-brand-400);
+  --reply: var(--color-red-300);
+  --reply-surface: var(--color-red-900);
 }
 
 /* 3. Puente: papeles como utilidades de Tailwind ---------------------------- */

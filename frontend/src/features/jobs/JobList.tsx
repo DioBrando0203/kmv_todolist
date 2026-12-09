@@ -80,19 +80,19 @@ export function JobList({ canFilter, qc, onExpired }: {
               <div role="region" aria-label={jobsText.table} tabIndex={0} className="overflow-x-auto outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
                 <table className="w-full caption-bottom text-sm">
                   <TableHeader className="bg-muted/50"><TableRow>
-                    <TableHead scope="col" className="pl-4">{jobsText.project}</TableHead><TableHead scope="col">{jobsText.sheet}</TableHead>
+                    <TableHead scope="col" className="w-2/5 pl-4">{jobsText.project}</TableHead><TableHead scope="col">{jobsText.sheet}</TableHead>
                     <TableHead scope="col">{jobsText.assignees}</TableHead><TableHead scope="col">{jobsText.date}</TableHead>
                     <TableHead scope="col" className="pr-4">{jobsText.status}</TableHead>
                   </TableRow></TableHeader>
                   <TableBody>{jobs.map((job) => {
                     const key = projectRoute(job.sheet_id, job.row_id)
                     return <TableRow key={key}>
-                      <TableCell className="pl-4">
+                      <TableCell className="min-w-48 pl-4 whitespace-normal break-words">
                         <Link to={key} className="font-medium hover:underline">{job.title || jobsText.untitled}</Link>
                         <span className="block text-xs text-muted-foreground">{job.project}</span>
                       </TableCell>
-                      <TableCell>{job.sheet_name}</TableCell>
-                      <TableCell>{job.assignees.map((person) => person.name || person.email).filter(Boolean).join(', ') || jobsText.missing}</TableCell>
+                      <TableCell className="whitespace-normal break-words">{job.sheet_name}</TableCell>
+                      <TableCell className="whitespace-normal break-words">{job.assignees.map((person) => person.name || person.email).filter(Boolean).join(', ') || jobsText.missing}</TableCell>
                       <TableCell>{jobDate(job.job_date)}</TableCell>
                       <TableCell className="pr-4">{job.status ? <Badge variant="outline">{job.status}</Badge> : jobsText.missing}</TableCell>
                     </TableRow>

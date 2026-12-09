@@ -28,7 +28,7 @@ export const jobsText = {
   partialEmpty: 'Las hojas consultadas no devolvieron trabajos.',
   noMatches: 'No hay trabajos que coincidan con la consulta.',
   noPending: 'No tienes proyectos pendientes.',
-  back: '← Volver a trabajos',
+  back: 'Volver a proyectos',
   trackingFallback: 'TRABAJO',
   details: 'Datos del trabajo',
   checklist: 'Lista de tareas',

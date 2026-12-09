@@ -1,12 +1,16 @@
 // TemplateAssignmentsPage - Asignaciones de plantillas por alcance.
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Unlink } from 'lucide-react'
+import { ActionTooltip } from '../../ui/ActionTooltip'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useRouteSession } from '../../api/sessionContext'
 import { useQuery } from '../../api/useQuery'
 import { useApiAction } from '../../api/useApiAction'
 import { templatesText as text } from '../../i18n/es/templates'
 import { routes } from '../../lib/routes'
 import { Button } from '../../ui/button'
+import { BackLink } from '../../ui/BackLink'
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table'
 import { Input } from '../../ui/input'
 import { QueryState } from '../../ui/QueryState'
 import { useTemplates } from './queries'
@@ -16,6 +20,9 @@ type Sheet = { sheet_id: string; name: string }
 
 export default function TemplateAssignmentsPage() {
   const { onExpired } = useRouteSession()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const newAssignment = location.pathname === routes.templates + '/assignments/new'
   const assignments = useQuery<Assignment[]>('/templates/assignments', onExpired)
   const sheets = useQuery<Sheet[]>('/templates/assignment-sheets', onExpired)
   const templates = useTemplates(onExpired)
@@ -39,13 +46,13 @@ export default function TemplateAssignmentsPage() {
     void action.run('/templates/assignments', 'POST', {
       template_id: Number(template), sheet_id: scope === 'all' ? '' : sheet,
       project_reference: scope === 'project' ? project.trim() : '',
-    })
+    }, () => { assignments.retry(); void navigate(routes.templates + '/assignments') })
   }
 
   return <section className="space-y-6">
-    <Link className="font-medium hover:underline" to={routes.templates}>{text.back}</Link>
-    <h1 className="text-2xl font-semibold tracking-tight">{text.assignments}</h1>
-    <form onSubmit={save} className="max-w-lg space-y-4">
+    <BackLink to={newAssignment ? routes.templates + '/assignments' : routes.templates} label={newAssignment ? text.backAssignments : text.back} />
+    <h1 className="text-2xl font-semibold tracking-tight">{newAssignment ? text.newAssignment : text.assignments}</h1>
+    {newAssignment ? <form onSubmit={save} className="max-w-lg space-y-4">
       <label className="grid gap-1.5 text-sm font-medium">{text.template}
         <select className={selectStyle} value={template} onChange={(event) => setTemplate(event.target.value)} required>
           <option value="">{text.selectTemplate}</option>
@@ -69,16 +76,21 @@ export default function TemplateAssignmentsPage() {
       {existing && (scope !== 'project' || project.trim()) && <p role="status" className="text-sm text-muted-foreground">{text.replaceAssignment} {existing.template_name}</p>}
       <Button disabled={action.pending || !template || (scope === 'project' && !project.trim())}>{text.assign}</Button>
       {action.error && <p role="alert" className="text-destructive">{action.error}</p>}
-    </form>
-    <section className="space-y-3"><h2 className="text-lg font-semibold">{text.currentAssignments}</h2>
+    </form> : <section className="space-y-3">
+      <Button asChild><Link to={routes.templates + '/assignments/new'}>{text.newAssignment}</Link></Button>
+      <h2 className="text-lg font-semibold">{text.currentAssignments}</h2>
+      {action.error && <p role="alert" className="text-destructive">{action.error}</p>}
       {!assignments.result.data.length && <p className="text-sm text-muted-foreground">{text.noAssignments}</p>}
-      <ul>{assignments.result.data.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-t py-3">
-        <div><p className="font-medium">{item.template_name}</p><p className="text-sm text-muted-foreground">
-          {item.sheet_id ? (sheetRows.find((row) => row.sheet_id === item.sheet_id)?.name ?? item.sheet_id) : text.allProjects}
-          {item.project_reference && ' ? ' + item.project_reference}
-        </p></div>
-        <Button variant="outline" disabled={action.pending} onClick={() => void action.run('/templates/assignments/' + item.id + '/remove', 'POST')}>{text.removeAssignment}</Button>
-      </li>)}</ul>
-    </section>
+      {assignments.result.data.length > 0 && <div role="region" aria-label={text.currentAssignments} tabIndex={0} className="overflow-x-auto rounded-lg border focus-visible:ring-3 focus-visible:ring-ring/50">
+        <table className="w-full text-sm">
+          <TableHeader className="bg-muted/50"><TableRow><TableHead scope="col" className="pl-4">{text.template}</TableHead><TableHead scope="col">{text.assignmentScope}</TableHead><TableHead scope="col">{text.actions}</TableHead></TableRow></TableHeader>
+          <TableBody>{assignments.result.data.map((item) => <TableRow key={item.id}>
+            <TableCell className="pl-4 font-medium whitespace-normal">{item.template_name}</TableCell>
+            <TableCell className="whitespace-normal">{item.sheet_id ? (sheetRows.find((row) => row.sheet_id === item.sheet_id)?.name ?? item.sheet_id) : text.allProjects}{item.project_reference && ' \u00b7 ' + item.project_reference}</TableCell>
+            <TableCell><ActionTooltip label={text.removeAssignment}><Button size="icon-sm" variant="outline" aria-label={text.removeAssignment + ': ' + item.template_name} disabled={action.pending} onClick={() => void action.run('/templates/assignments/' + item.id + '/remove', 'POST')}><Unlink aria-hidden /></Button></ActionTooltip></TableCell>
+          </TableRow>)}</TableBody>
+        </table>
+      </div>}
+    </section>}
   </section>
 }

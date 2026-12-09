@@ -1,8 +1,12 @@
 // TemplatePanel - Plantillas y sus borradores.
-import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
+import { ArrowDown, ArrowUp, FolderOpen, Pencil, Plus } from 'lucide-react'
+import { ActionTooltip } from '../../ui/ActionTooltip'
 import { Textarea } from '../../ui/textarea'
 import { Input } from '../../ui/input'
 import { Button } from '../../ui/button'
+import { BackLink } from '../../ui/BackLink'
+import { Badge } from '../../ui/badge'
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table'
 import { templatesText } from '../../i18n/es/templates'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { numericId, routes } from '../../lib/routes'
@@ -13,7 +17,7 @@ import { QueryState } from '../../ui/QueryState'
 import { openTemplateDraft, useDraft, useTemplateActions, useTemplates } from './queries'
 import { TemplateTaskForm } from './TemplateTaskForm'
 
-function Draft({ id, onExpired, onPublished }: { id: number; onExpired: () => void; onPublished: () => void }) {
+function Draft({ id, templates, onExpired, onPublished }: { id: number; templates: TemplateSummary[]; onExpired: () => void; onPublished: () => void }) {
   const { itemId } = useParams()
   const navigate = useNavigate()
   const path = '/templates/drafts/' + id
@@ -25,9 +29,8 @@ function Draft({ id, onExpired, onPublished }: { id: number; onExpired: () => vo
   if (!draft) return <QueryState error={result?.error} retry={retry} />
   const item = draft.sections.flatMap((section) => section.items).find((task) => task.id === numericId(itemId))
   if (itemId && itemId !== 'new' && !item) throw new Response(null, { status: 404 })
-  if (itemId) return <section className="space-y-4">
-    <Link className="font-medium hover:underline" to={path}>{templatesText.backDraft}</Link>
-    <h2 className="text-lg font-semibold">{item ? item.text : templatesText.newTask}</h2>
+  if (itemId) return <section className="max-w-xl space-y-6">
+    <BackLink to={path} label={templatesText.backDraft} />
     <TemplateTaskForm path={path} task={item} sections={draft.sections.map((section) => section.title)} onExpired={onExpired} onSaved={() => void navigate(path)} />
   </section>
   const items = draft.sections.flatMap((section) => section.items)
@@ -41,18 +44,27 @@ function Draft({ id, onExpired, onPublished }: { id: number; onExpired: () => vo
   function move(index: number, offset: number) {
     const ids = items.map((item) => item.id)
     const other = index + offset
-    ;[ids[index], ids[other]] = [ids[other], ids[index]]
+      ;[ids[index], ids[other]] = [ids[other], ids[index]]
     void taskAction.reorder(path, ids)
   }
   return <section className="space-y-5">
-    <h2 className="text-lg font-semibold">{templatesText.draft} {draft.number}</h2>
-    <ul>{items.map((item, index) => <li className="flex items-center justify-between gap-3 border-t py-2" key={item.id}>
-      <Link className="font-medium hover:underline" to={path + '/items/' + item.id}>{item.text}</Link>
-      <div className="flex shrink-0 gap-1">
-        <Button size="icon" variant="ghost" aria-label={templatesText.moveUp + ': ' + item.text} disabled={taskAction.pending || index === 0} onClick={() => move(index, -1)}><ArrowUp aria-hidden /></Button>
-        <Button size="icon" variant="ghost" aria-label={templatesText.moveDown + ': ' + item.text} disabled={taskAction.pending || index === items.length - 1} onClick={() => move(index, 1)}><ArrowDown aria-hidden /></Button>
+    <div className="flex items-start gap-2">
+      <BackLink to={routes.templates} label={templatesText.back} />
+      <div className="min-w-0 space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight break-words">{templates.find((template) => template.id === draft.template_id)?.name ?? templatesText.title}</h1>
+        <p className="text-sm text-muted-foreground">{templatesText.draft} {draft.number}</p>
       </div>
-    </li>)}</ul>
+    </div>
+    <div role="region" aria-label={templatesText.task} tabIndex={0} className="overflow-x-auto rounded-lg border focus-visible:ring-3 focus-visible:ring-ring/50">
+      <table className="w-full text-sm">
+        <TableHeader className="bg-muted/50"><TableRow><TableHead scope="col" className="pl-4">{templatesText.task}</TableHead><TableHead scope="col">{templatesText.order}</TableHead></TableRow></TableHeader>
+        <TableBody>{items.map((item, index) => <TableRow key={item.id}>
+      <TableCell className="pl-4 whitespace-normal"><Link className="font-medium hover:underline" to={path + '/items/' + item.id}>{item.text}</Link></TableCell>
+      <TableCell><div className="flex gap-1">
+        <ActionTooltip label={templatesText.moveUp}><Button size="icon" variant="ghost" aria-label={templatesText.moveUp + ': ' + item.text} disabled={taskAction.pending || index === 0} onClick={() => move(index, -1)}><ArrowUp aria-hidden /></Button></ActionTooltip>
+        <ActionTooltip label={templatesText.moveDown}><Button size="icon" variant="ghost" aria-label={templatesText.moveDown + ': ' + item.text} disabled={taskAction.pending || index === items.length - 1} onClick={() => move(index, 1)}><ArrowDown aria-hidden /></Button></ActionTooltip>
+      </div></TableCell>
+    </TableRow>)}</TableBody></table></div>
     <form onSubmit={(event) => void addTask(event)} className="flex gap-2">
       <Input value={newTask} onChange={(event) => setNewTask(event.target.value)} maxLength={300} aria-label={templatesText.newTask} />
       <Button size="icon" variant="outline" aria-label={templatesText.addTask} disabled={taskAction.pending || !newTask.trim()}><Plus aria-hidden /></Button>
@@ -67,7 +79,7 @@ function Draft({ id, onExpired, onPublished }: { id: number; onExpired: () => vo
 export function TemplatePanel({ onExpired }: { onExpired: () => void }) {
   const { result, retry } = useTemplates(onExpired)
   const create = useTemplateActions(onExpired, retry)
-  const { versionId } = useParams()
+  const { versionId, itemId } = useParams()
   const draftId = numericId(versionId)
   const navigate = useNavigate()
   const location = useLocation()
@@ -81,7 +93,7 @@ export function TemplatePanel({ onExpired }: { onExpired: () => void }) {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
-    void create.create( { name: data.get('name'), description: data.get('description') },
+    void create.create({ name: data.get('name'), description: data.get('description') },
       () => { form.reset(); retry(); void navigate(routes.templates) })
   }
 
@@ -100,17 +112,15 @@ export function TemplatePanel({ onExpired }: { onExpired: () => void }) {
   }
 
   return <section className="space-y-6">
-    <div><h1 className="text-2xl font-semibold tracking-tight">{templatesText.title}</h1></div>
+    {(!draftId || itemId) && <h1 className="text-2xl font-semibold tracking-tight">{itemId ? (itemId === 'new' ? templatesText.newTask : templatesText.editTask) : templatesText.title}</h1>}
     {published && <p role="status" className="text-sm text-muted-foreground">{templatesText.published}</p>}
     {draftId ? <>
-      <Link className="font-medium hover:underline" to={routes.templates}>{templatesText.back}</Link>
-      {location.state?.templateName && <h2 className="text-lg font-semibold">{location.state.templateName}</h2>}
-      <Draft key={draftId} id={draftId} onExpired={onExpired} onPublished={() => {
+      <Draft key={draftId} id={draftId} templates={result?.data ?? []} onExpired={onExpired} onPublished={() => {
         retry()
         void navigate(routes.templates, { replace: true, state: { published: true } })
       }} />
     </> : isNew ? <>
-      <Link className="font-medium hover:underline" to={routes.templates}>{templatesText.back}</Link>
+      <BackLink to={routes.templates} label={templatesText.back} />
       <form className="space-y-4" onSubmit={add}>
         <h2 className="text-lg font-semibold">{templatesText.newTemplate}</h2>
         <label className="grid gap-1.5 text-sm font-medium">{templatesText.name}<Input name="name" maxLength={120} required /></label>
@@ -124,17 +134,20 @@ export function TemplatePanel({ onExpired }: { onExpired: () => void }) {
         <Button asChild variant="outline"><Link to={routes.templates + '/assignments'}>{templatesText.assignments}</Link></Button>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      {!result?.data ? <QueryState error={result?.error} retry={retry} /> : <div>
-        {result.data.map((template) => <section className="space-y-3 border-t py-4" key={template.id}>
-          <div><h2 className="text-lg font-semibold">{template.name}</h2><p>
-            {template.current_version ? templatesText.version + template.current_version : templatesText.unpublished}
-          </p></div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" disabled={pending} onClick={() => void open(template)}>{templatesText.open}</Button>
-            <Button asChild variant="outline"><Link to={routes.templates + '/' + template.id + '/edit'}>{templatesText.editTemplate}</Link></Button>
-          </div>
-        </section>)}
-      </div>}
+      {!result?.data ? <QueryState error={result?.error} retry={retry} /> : !result.data.length ? <p className="text-sm text-muted-foreground">{templatesText.noTemplates}</p> :
+        <div role="region" aria-label={templatesText.title} tabIndex={0} className="overflow-x-auto rounded-lg border focus-visible:ring-3 focus-visible:ring-ring/50">
+          <table className="w-full text-sm">
+            <TableHeader className="bg-muted/50"><TableRow><TableHead scope="col" className="pl-4">{templatesText.template}</TableHead><TableHead scope="col">{templatesText.status}</TableHead><TableHead scope="col">{templatesText.actions}</TableHead></TableRow></TableHeader>
+            <TableBody>{result.data.map((template) => <TableRow key={template.id}>
+              <TableCell className="pl-4 font-medium whitespace-normal">{template.name}</TableCell>
+              <TableCell><Badge variant="secondary">{template.current_version ? templatesText.version + template.current_version : templatesText.unpublished}</Badge></TableCell>
+              <TableCell><div className="flex flex-wrap gap-2">
+                <ActionTooltip label={templatesText.open}><Button size="icon-sm" variant="outline" aria-label={templatesText.open + ': ' + template.name} disabled={pending} onClick={() => void open(template)}><FolderOpen aria-hidden /></Button></ActionTooltip>
+                <ActionTooltip label={templatesText.editTemplate}><Button asChild size="icon-sm" variant="outline"><Link aria-label={templatesText.editTemplate + ': ' + template.name} to={routes.templates + '/' + template.id + '/edit'}><Pencil aria-hidden /></Link></Button></ActionTooltip>
+              </div></TableCell>
+            </TableRow>)}</TableBody>
+          </table>
+        </div>}
     </>}
   </section>
 }

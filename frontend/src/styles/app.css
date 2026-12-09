@@ -5,8 +5,7 @@
    - Orden: Tailwind completo (con su reseteo base), animaciones y variantes
      de shadcn/ui, y al final los tokens (paleta y tema).
    - Los componentes de shadcn/ui viven en src/ui/ (components.json).
-   - Sin modo oscuro: la variante dark: sólo aplica dentro de .dark, que la
-     app no usa, así el modo oscuro del sistema no cambia nada.
+   - La variante dark: usa la clase .dark y los tokens de ADR-18.
    - Aquí no se agregan clases propias. Colores: sólo en tokens.css.
    ========================================================================== */
 

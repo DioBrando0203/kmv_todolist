@@ -4,13 +4,13 @@
 //    tachar, comentario y archivo.
 //  - El diseñador agrega tareas y envía; el revisor de QC responde, verifica y decide.
 // ============================================================================
-import { Link } from 'react-router'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { routes } from '../../lib/routes'
 import type { Session } from '../../api/types'
 import { QueryState } from '../../ui/QueryState'
 import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
+import { BackLink } from '../../ui/BackLink'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '../../ui/card'
 import { Progress } from '../../ui/progress'
 import { checklistText, qcLabels } from '../../i18n/es/checklists'
@@ -49,9 +49,7 @@ export function ChecklistView({ id, session, onExpired, review = false }: {
   const props = { path, onExpired, onSaved: retry }
 
   return <div className="space-y-6">
-    {review && <Button asChild variant="ghost" size="sm" className="-ml-2">
-      <Link to={routes.review}>{checklistText.backToReview}</Link>
-    </Button>}
+    {review && <BackLink to={routes.review} label={checklistText.backToReview} />}
     <Card>
       <CardHeader>
         <CardTitle><h2 className="text-lg font-semibold">

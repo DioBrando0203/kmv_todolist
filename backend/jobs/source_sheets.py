@@ -69,6 +69,20 @@ def confirm(user, link_id, user_id):
     return confirm_link(link, user)
 
 
+@transaction.atomic
+def change_assignee(user, link_id, user_id):
+    require_superuser(user)
+    link = AssigneeLink.objects.select_for_update().filter(pk=link_id).first()
+    if link is None or not SourceSheet.objects.filter(sheet_id=link.sheet_id, is_enabled=True).exists():
+        raise ApiError(404, "LINK_NOT_FOUND", "The link is unavailable.")
+    if not link.user_id or not link.confirmed_at:
+        raise ApiError(409, "LINK_NOT_CONFIRMED", "Confirm the link before changing it.")
+    if user_id is not None and not eligible_users().filter(pk=user_id).exists():
+        raise ApiError(400, "USER_NOT_ELIGIBLE", "Choose an active designer or reviewer.")
+    link.user_id = user_id
+    return confirm_link(link, user)
+
+
 def _source_metadata(key, fetch):
     data = cache.get(key)
     if data is None:

@@ -1,11 +1,12 @@
 // TemplateEditPage - Edición y baja de una plantilla.
 import { type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { useRouteSession } from '../../api/sessionContext'
 import { useApiAction } from '../../api/useApiAction'
 import { templatesText } from '../../i18n/es/templates'
 import { numericId, routes } from '../../lib/routes'
 import { Button } from '../../ui/button'
+import { BackLink } from '../../ui/BackLink'
 import { Input } from '../../ui/input'
 import { Textarea } from '../../ui/textarea'
 import { QueryState } from '../../ui/QueryState'
@@ -31,7 +32,7 @@ export default function TemplateEditPage() {
     if (window.confirm(templatesText.confirmDelete)) void action.run('/templates/' + id + '/archive', 'POST')
   }
   return <section className="max-w-lg space-y-6">
-    <Link className="font-medium hover:underline" to={routes.templates}>{templatesText.back}</Link>
+    <BackLink to={routes.templates} label={templatesText.back} />
     <h1 className="text-2xl font-semibold tracking-tight">{templatesText.editTemplate}</h1>
     <form className="space-y-4" onSubmit={save}>
       <label className="grid gap-1.5 text-sm font-medium">{templatesText.name}<Input name="name" maxLength={120} defaultValue={template.name} required /></label>

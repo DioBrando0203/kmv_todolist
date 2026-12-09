@@ -45,8 +45,8 @@ export function useScanAssignees() {
 
 export function useConfirmAssignee() {
   const cache = useQueryClient()
-  return async (linkId: number, userId: number) => {
-    await request('/source-sheets/links/' + linkId + '/confirm', {
+  return async (linkId: number, userId: number | null, confirmed: boolean) => {
+    await request('/source-sheets/links/' + linkId + (confirmed ? '/change' : '/confirm'), {
       method: 'POST', body: JSON.stringify({ user_id: userId }),
     })
     void refreshResources(cache, ['/source-sheets', '/jobs'])

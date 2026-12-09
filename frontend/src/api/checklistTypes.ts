@@ -64,6 +64,7 @@ export interface TemplateTask {
 
 export interface TemplateVersion {
   id: number
+  template_id: number
   number: number
   sections: { id: number; title: string; items: TemplateTask[] }[]
 }

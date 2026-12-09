@@ -9,6 +9,8 @@ Las cuentas superusuario pueden elegir qué hojas consulta KMV To-Do List, confi
 
 ## Alta y activación de hojas
 
+En la configuración se eligen las columnas de responsables mediante casillas; debe quedar seleccionada al menos una.
+
 1. **Agregar manualmente.** El superusuario puede introducir el ID de una hoja. Django comprueba que el token del backend tenga acceso y devuelve el nombre y las columnas disponibles para configurarla.
 2. **Buscar hojas disponibles.** El panel trae las hojas que el token puede leer mediante `GET /2.0/sheets`. Permite buscar por nombre y seleccionar una hoja para agregarla. El nombre sirve para buscar y el ID identifica la hoja, incluso cuando varias tienen el mismo nombre. Django pagina el catálogo. [API de listado de hojas](https://developers.smartsheet.com/api/smartsheet/openapi/sheets/list-sheets)
 3. **Configurar la lectura.** En cada hoja elegida se seleccionan, por ID de columna, el proyecto, título, fecha, estado y una o más columnas de responsables. Para cada columna de responsable se indica si contiene contactos o texto. El superusuario puede previsualizar las columnas seleccionadas antes de habilitar la hoja.
@@ -16,6 +18,10 @@ Las cuentas superusuario pueden elegir qué hojas consulta KMV To-Do List, confi
 5. **Aplicar sin reiniciar.** PostgreSQL guarda las hojas y sus mapeos activos. `GET /api/jobs` consulta ese catálogo. La configuración del piloto se incorporará una sola vez al catálogo para conservar su mapeo. El token sigue en `backend/.env`. Desactivar una hoja la retira de la vista de trabajos activos y conserva sus vínculos, checklists e historial locales.
 
 ## Vincular personas y consultar carga
+
+La vista de carga por hoja se conserva disponible por URL, pero no aparece en el menú por pedido del usuario.
+
+El listado de hojas abre los responsables de cada hoja en una vista con URL propia. La confirmación o edición de un vínculo tiene su propia vista y regresa al detalle de la hoja. Un superusuario puede cambiar la cuenta local de un vínculo confirmado de una hoja habilitada; el nuevo usuario debe estar activo y tener rol de diseño o revisión. También puede dejar la cuenta vacía para regresar el vínculo a pendiente, sin borrar el registro. El cambio afecta la correspondencia futura de ese nombre, hoja y columna; no modifica checklists existentes. Siguen aplicándose otras correspondencias más generales cuando existan.
 
 1. Si un responsable viene de una celda de contacto y su correo coincide con una sola cuenta local activa, la asociación se aplica automáticamente según SPEC-06.
 2. Si la celda trae un nombre en texto, el panel muestra ese nombre, la hoja y la columna. El superusuario selecciona la cuenta local por su nombre de usuario y confirma la correspondencia. Una coincidencia única de nombre puede sugerir una cuenta. Las coincidencias ambiguas y los casos sin candidato quedan pendientes. El vínculo confirmado se guarda con el alcance de MD-20 y se aplica automáticamente a las filas que coincidan.
@@ -34,6 +40,7 @@ Las cuentas superusuario pueden elegir qué hojas consulta KMV To-Do List, confi
 
 - `GET /api/source-sheets/catalog` busca por nombre en las hojas accesibles y pagina el resultado.
 - `GET /api/source-sheets/catalog/{sheet_id}` devuelve las columnas disponibles y el mapeo almacenado, si existe.
+- `POST /api/source-sheets/links/{link_id}/change` cambia o quita la cuenta (`user_id: null`) de un vínculo confirmado; requiere superusuario y hoja habilitada; la cuenta elegida debe ser elegible.
 - `GET /api/source-sheets/overview` devuelve hojas y usuarios. Los vínculos se piden por hoja a `GET /api/source-sheets/{sheet_id}/links/page`.
 - `GET /api/source-sheets/workload` pagina las asignaciones pendientes por persona y hoja y reporta hojas inaccesibles.
 - `PUT /api/source-sheets/catalog/{sheet_id}` valida los IDs contra Smartsheet y guarda la configuración en PostgreSQL. Las tres rutas se reservan a superusuarios.

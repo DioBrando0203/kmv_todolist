@@ -3,11 +3,10 @@
 //  - El checklist o, si no existe, la plantilla para iniciarlo.
 //  - Datos de Smartsheet como contexto: a la derecha en escritorio, debajo en móvil.
 // ============================================================================
-import { Link } from 'react-router'
 import { routes } from '../../lib/routes'
 import type { Session } from '../../api/types'
 import { QueryState } from '../../ui/QueryState'
-import { Button } from '../../ui/button'
+import { BackLink } from '../../ui/BackLink'
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card'
 import { jobDate } from '../../lib/jobDate'
 import { useJob } from './queries'
@@ -27,9 +26,7 @@ export function JobDetail({ path, session, onExpired }: Props) {
   const canStart = session.roles.includes('designer') && job?.assignees.some((person) => person.user_id === session.id)
   return (
     <section className="space-y-6">
-      <Button asChild variant="ghost" size="sm" className="-ml-2">
-        <Link to={routes.jobs}>{jobsText.back}</Link>
-      </Button>
+      <BackLink to={routes.jobs} label={jobsText.back} />
       {job ? <>
         <div className="space-y-1">
           <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{job.project || jobsText.trackingFallback}</p>

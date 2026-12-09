@@ -12,6 +12,30 @@ Cuando llega un pedido nuevo:
 
 ## Pedidos, tal como llegaron
 
+- **2026-12-09:** "hay un atributo required q no me permite guardar y dejar en seleccionar responsable com si hubiera regresado a lo anterior" (PEN-15; ver §29).
+
+- **2026-12-09:** "no hay opcion de editar responsables" (vínculo ya confirmado; PEN-15, ver §28).
+
+- **2026-12-09:** "las tablas deberian ser dinamicas porque hay batasnte espacio y talbla es pequeña y no muestra todo cuando hay bastante espacio en proyectos" (PEN-16; ver §27).
+
+- **2026-12-09:** "importa el modo oscuro q tenia o tiene shadcn ademas de adaptarlo correctamente para los colores q usamos" (PEN-16; ver §26).
+
+- **2026-12-09:** "con tanto espacio layout y otras cosas no se estaran rompiedo cosas de ui ux?" (capturas de plantillas y configuración de hoja; PEN-16, ver §25).
+
+- **2026-12-09:** "no me sirve q sea por hoja si ya existe por tracking en proyectos" (PEN-15; ver §24).
+
+- **2026-12-09:** "detecto varias vistas q dicen volver volver volver, en ves de un icono o flecha" (PEN-16; ver §23).
+
+- **2026-12-09:** "y en acciones no pongas botones on palabras sino iconos ya ve de donde importas, y al pasar el mouse sale la palabra" (PEN-16; ver §22).
+
+- **2026-12-09:** "al ver responsables , salen tablas y luego ocualtar porque no hay detalles ahi debe abrir una vista detalles ya te dije hace rato q trabajes con detalles" (PEN-16; ver §21).
+
+- **2026-12-09:** "cambia el diseno de planitllas hojas y responsabels y responsables xq veo filas sin color sin agrupar porq no usaste tablas? o implementa herramientas de shadc importa nucas" (PEN-16; ver §20).
+
+- **2026-12-09:** "eso te parce listo?" (captura de edición de tarea; PEN-16, ver §19).
+
+- **2026-12-09:** "q faltaba del diseno puedes continuar ?" (PEN-16; ver §18).
+
 - **2026-12-08:** "http://localhost:5173/review/proposals ya te dije q propuestas no existen, solo son listas o cosas q los diseñadores van agregando pocoo a poco no es necesario q se administre solo q se quede en su detalle de cada uno" (ver §17; PEN-18).
 
 - **2026-12-08:** "no olvides lo de editar y eliminar plantillas sigue siendo crud, la vista carga de trabajo no se entiende para q sirve?" (ver §16; PEN-05).
@@ -184,7 +208,7 @@ Cuando llega un pedido nuevo:
 
 ### §16 CRUD de plantillas y carga de trabajo
 
-- [~] Completar edición y eliminación de plantillas y tareas del borrador sin afectar listas existentes.
+- [x] Completar edición y eliminación de plantillas y tareas del borrador sin afectar listas existentes; verificación de backend y frontend realizada el 2026-12-08.
 - [x] Explicar qué muestra actualmente la carga de trabajo.
 - [ ] Verificar cambios y recorrido en navegador.
 
@@ -194,3 +218,74 @@ Cuando llega un pedido nuevo:
 - [x] SPEC-01, SPEC-04, contexto, guía del frontend y PEN-18 sin propuestas.
 - [x] `pnpm lint` y `pnpm build` correctos en una copia de `frontend` (B-14).
 - Sin borrar en el backend: endpoints `/api/proposals`, modelo `ItemProposal` y su admin, y el campo `propose`, que ya no crea nada. Se quitan sólo si el usuario lo pide.
+
+### §18 Continuar el diseño (PEN-16)
+
+- [x] Separar el listado de asignaciones del formulario de nueva asignación y corregir su separador de texto.
+- [x] Verificar lint, compilación y búsquedas de reglas.
+- [ ] Validar las pantallas en navegador, escritorio, móvil y teclado.
+
+### §19 Ajustar edición de tarea (PEN-16)
+
+- [x] Una sola navegación de retorno, título de acción y formulario de ancho contenido.
+- [x] Lint y compilación correctos.
+- [ ] Comprobar el resultado en navegador.
+
+### §20 Tablas de plantillas, hojas y responsables (PEN-16)
+
+- [x] Aplicar tablas y estados de shadcn existentes a plantillas, tareas del borrador, asignaciones, hojas y catálogo; agrupar responsables por hoja.
+- [x] `pnpm lint`, `pnpm build` y búsquedas de reglas.
+- [ ] Comprobar escritorio y móvil en navegador.
+
+### §21 Detalle de responsables por hoja (PEN-16)
+
+- [x] Abrir los responsables de cada hoja en una vista con URL propia; la confirmación vuelve a esa vista y conserva la página.
+- [x] `pnpm lint`, `pnpm build` y búsquedas de reglas correctos.
+- [ ] Validar en navegador con el usuario.
+
+### §22 Iconos en acciones de tablas (PEN-16)
+
+- [x] Usar iconos de Lucide y tooltip de shadcn para acciones en tablas de plantillas, asignaciones, hojas, responsables y usuarios; conservar nombre accesible.
+- [x] `pnpm lint`, `pnpm build` y búsquedas de reglas correctos.
+- [ ] Verificar con ratón y teclado en navegador.
+
+### §23 Flecha de regreso (PEN-16)
+
+- [x] Sustituir los enlaces de regreso por una flecha con tooltip y nombre accesible, conservando el destino de cada vista.
+- [x] La edición de usuarios regresa a Usuarios.
+- [x] `pnpm lint`, `pnpm build` y búsquedas de reglas correctos.
+- [ ] Validar la navegación en navegador y con teclado.
+
+### §24 Carga de trabajo (PEN-15)
+
+- [x] Quitar Carga de trabajo del menú, como indicó el usuario; conservar la ruta y el backend. `pnpm lint` y `pnpm build` correctos.
+
+### §25 Distribución y configuración de hoja (PEN-16)
+
+- [x] Alinear el contenido al inicio del panel con ancho limitado y reducir la separación del encabezado del borrador.
+- [x] Seleccionar columnas de responsables mediante casillas, conservando la selección múltiple y validando al menos una.
+- [x] `pnpm lint`, `pnpm build` y búsquedas de reglas.
+- [ ] Comprobar vistas, selección y teclado en navegador.
+
+### §26 Modo oscuro con paleta KMV (PEN-16)
+
+- [x] Incorporar tema claro y oscuro con tokens de shadcn y controles accesibles; conservar la preferencia visual.
+- [x] Lint, build, pruebas de preferencia y contrastes principales verificados.
+- [ ] Verificar ambos temas en navegador, escritorio, móvil y teclado.
+
+### §27 Ancho de tabla de proyectos (PEN-16)
+
+- [x] Usar el ancho disponible en Proyectos, Listos y Por corregir y permitir que el texto largo se ajuste.
+- [x] Conservar 20 filas por página, según aclaración del usuario. `pnpm lint` y `pnpm build` correctos.
+- [ ] Verificar en navegador en pantallas amplias y estrechas.
+
+### §28 Editar responsable vinculado (PEN-15)
+
+- [x] Permitir al superusuario cambiar el usuario de un vínculo confirmado en su vista de detalle.
+- [x] Verificar permisos y efectos en proyectos; lint, build y pruebas de backend correctos.
+- [ ] Validar el flujo en navegador.
+
+### §29 Dejar responsable sin vincular (PEN-15)
+
+- [~] Permitir que el superusuario quite la cuenta de un vínculo confirmado y vuelva a estado pendiente, sin borrar el registro.
+- [ ] Comprobar permisos, resolución y recorrido en navegador.

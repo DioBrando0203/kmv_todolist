@@ -7,6 +7,7 @@ export const usersText = {
   invalid: 'Revisa los datos y elige una contraseña de al menos ocho caracteres, distinta al usuario y que no sea común.',
   saveError: 'No se pudo guardar la cuenta.',
   title: 'Usuarios',
+  back: 'Volver a usuarios',
   new: 'Nueva cuenta',
   editPrefix: 'Editar ',
   create: 'Crear cuenta local',

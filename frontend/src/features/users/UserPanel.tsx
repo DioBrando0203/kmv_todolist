@@ -1,9 +1,12 @@
 // UserPanel - Cuentas y roles del equipo.
+import { Pencil } from 'lucide-react'
+import { ActionTooltip } from '../../ui/ActionTooltip'
 import { Input } from '../../ui/input'
 import { Button } from '../../ui/button'
+import { BackLink } from '../../ui/BackLink'
 import { usersText } from '../../i18n/es/users'
 import { appText } from '../../i18n/es/app'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { numericId, routes } from '../../lib/routes'
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '../../api/client'
@@ -62,7 +65,7 @@ export function UserPanel({ onExpired }: { onExpired: () => void }) {
 
   return <section className="space-y-6">
     <div className="space-y-2">
-      <Link className="font-medium hover:underline" to={routes.jobs}>{appText.back}</Link>
+      <BackLink to={editing ? routes.users : routes.jobs} label={editing ? usersText.back : appText.back} />
       <h1 className="text-2xl font-semibold tracking-tight">{usersText.title}</h1>
     </div>
     {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
@@ -97,7 +100,7 @@ export function UserPanel({ onExpired }: { onExpired: () => void }) {
               role === 'Designer' ? usersText.designer : usersText.reviewer)].join(' · ') || usersText.noRole}</td>
             <td className="px-4 py-3 align-top">{!account.is_active ? usersText.disabled : account.has_password ? usersText.enabled : usersText.pendingPassword}</td>
             <td className="px-4 py-3 align-top">{account.protected ? usersText.adminOnly :
-              <Button variant="outline" size="sm" disabled={saving} onClick={() => select(account.id)}>{usersText.editPrefix}<span className="sr-only">{account.username}</span></Button>}</td>
+              <ActionTooltip label={usersText.editPrefix.trim()}><Button variant="outline" size="icon-sm" aria-label={usersText.editPrefix + account.username} disabled={saving} onClick={() => select(account.id)}><Pencil aria-hidden /></Button></ActionTooltip>}</td>
           </tr>)}</tbody>
         </table>
       </div>}

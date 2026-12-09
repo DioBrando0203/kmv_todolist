@@ -12,10 +12,10 @@ export default function SourcePage() {
   const workload = useMatch(routes.workload)
   const catalog = useMatch(routes.catalog)
   const assignees = useMatch(routes.assignees + '/*')
-  const { sheetId, linkId } = useParams()
+  const { sheetId } = useParams()
   if (workload) return <section className="space-y-6"><h1 className="text-2xl font-semibold tracking-tight">{appText.workload}</h1><PendingWorkload onExpired={onExpired} /></section>
   if (catalog) return <section className="space-y-6"><h1 className="text-2xl font-semibold tracking-tight">{appText.sheets}</h1><SheetCatalog onExpired={onExpired} /></section>
-  if (linkId) return <SourceSheets onExpired={onExpired} assignees />
+  if (assignees) return <SourceSheets onExpired={onExpired} assignees />
   if (sheetId) return <section className="space-y-6"><h1 className="text-2xl font-semibold tracking-tight">{appText.sheets}</h1><MappingForm key={sheetId} sheetId={sheetId} onExpired={onExpired} /></section>
   return <SourceSheets onExpired={onExpired} assignees={Boolean(assignees)} />
 }

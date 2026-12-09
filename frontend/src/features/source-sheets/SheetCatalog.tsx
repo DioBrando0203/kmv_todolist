@@ -1,6 +1,8 @@
 // SheetCatalog - Catalogo y configuracion de hojas.
 import { Input } from '../../ui/input'
 import { Button } from '../../ui/button'
+import { Badge } from '../../ui/badge'
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table'
 import { sheetsText } from '../../i18n/es/sheets'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { numericId, routes } from '../../lib/routes'
@@ -31,6 +33,11 @@ export function MappingForm({ sheetId, onExpired }: { sheetId: string; onExpired
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
+    const assigneeColumns = form.getAll('assignee_column_ids').map(String)
+    if (!assigneeColumns.length) {
+      setError(sheetsText.selectAssigneeColumn)
+      return
+    }
     const payload: SheetMapping = {
       name: String(form.get('name') ?? ''),
       is_enabled: form.has('enabled'),
@@ -38,7 +45,7 @@ export function MappingForm({ sheetId, onExpired }: { sheetId: string; onExpired
       title_column_id: String(form.get('title_column_id') ?? ''),
       status_column_id: String(form.get('status_column_id') ?? ''),
       date_column_id: String(form.get('date_column_id') ?? ''),
-      assignee_column_ids: form.getAll('assignee_column_ids').map(String),
+      assignee_column_ids: assigneeColumns,
     }
     setError('')
     setSaving(true)
@@ -62,14 +69,18 @@ export function MappingForm({ sheetId, onExpired }: { sheetId: string; onExpired
         {data.columns.map((column) => <option key={column.id} value={column.id}>{column.title}</option>)}
       </select>
     </label>)}</div>
-    <label className="grid gap-1.5 text-sm font-medium">{sheetsText.assigneeColumns}
-      <select className="min-h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50" name="assignee_column_ids" multiple size={6} required defaultValue={current?.assignee_column_ids ?? []}>
-        {data.columns.map((column) => <option key={column.id} value={column.id}>{column.title}</option>)}
-      </select>
-    </label>
+    <fieldset className="space-y-2" aria-describedby={error ? 'sheet-mapping-error' : undefined}>
+      <legend className="text-sm font-medium">{sheetsText.assigneeColumns}</legend>
+      <div className="grid max-h-48 gap-1 overflow-y-auto rounded-md border border-input p-3 sm:grid-cols-2">
+        {data.columns.map((column) => <label className="flex items-start gap-2 py-1 text-sm" key={column.id}>
+          <input type="checkbox" name="assignee_column_ids" value={column.id} defaultChecked={current?.assignee_column_ids.includes(column.id) ?? false} />
+          <span className="break-words">{column.title}</span>
+        </label>)}
+      </div>
+    </fieldset>
     <label className="flex items-center gap-2 text-sm font-medium"><input name="enabled" type="checkbox" defaultChecked={current?.is_enabled ?? true} /> {sheetsText.enable}</label>
     <Button disabled={saving}>{sheetsText.save}</Button>
-    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    {error && <p id="sheet-mapping-error" role="alert" className="text-sm text-destructive">{error}</p>}
   </form>
 }
 
@@ -91,10 +102,15 @@ export function SheetCatalog({ onExpired }: { onExpired: Callback }) {
     </form>
     {!data ? <QueryState error={result?.error} retry={retry} /> : <>
       {!data.items.length && <p>{sheetsText.noMatches}</p>}
-      <ul className="divide-y">{data.items.map((sheet) => <li className="py-3" key={sheet.sheet_id}>
-        <Link className="font-medium hover:underline" to={routes.sheets + '/' + encodeURIComponent(sheet.sheet_id)}>{sheet.name} · {sheet.sheet_id}</Link>
-        {sheet.configured && <small className="block text-xs text-muted-foreground">{sheetsText.configured}</small>}
-      </li>)}</ul>
+      {data.items.length > 0 && <div role="region" aria-label={sheetsText.remoteName} tabIndex={0} className="overflow-x-auto rounded-lg border focus-visible:ring-3 focus-visible:ring-ring/50">
+        <table className="w-full text-sm">
+          <TableHeader className="bg-muted/50"><TableRow><TableHead scope="col" className="pl-4">{sheetsText.sheet}</TableHead><TableHead scope="col">{sheetsText.status}</TableHead></TableRow></TableHeader>
+          <TableBody>{data.items.map((sheet) => <TableRow key={sheet.sheet_id}>
+            <TableCell className="pl-4 whitespace-normal"><Link className="font-medium hover:underline" to={routes.sheets + '/' + encodeURIComponent(sheet.sheet_id)}>{sheet.name}</Link><span className="block text-xs text-muted-foreground">{sheet.sheet_id}</span></TableCell>
+            <TableCell><Badge variant="secondary">{sheet.configured ? sheetsText.configured : sheetsText.notConfigured}</Badge></TableCell>
+          </TableRow>)}</TableBody>
+        </table>
+      </div>}
       <Pagination data={data} onPage={(next) => setParams({ search, page: String(next) })} />
     </>}
   </div>

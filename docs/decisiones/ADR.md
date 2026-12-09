@@ -120,8 +120,15 @@ Contexto: el primer rediseño con clases propias de Tailwind no le gustó al usu
 Decisión: el diseño se arma con componentes de shadcn/ui 4 (estilo `radix-nova`) sobre Tailwind CSS v4. shadcn copia el código de cada componente al proyecto, un archivo por componente, y usa Radix para el comportamiento accesible.
 - Componentes en `src/ui/`, junto a los nuestros sin dominio (FE-05). Los de shadcn se reconocen por el nombre en minúscula (`button.tsx`).
 - `components.json` en `frontend/` dice dónde va cada cosa. Alias `@/` hacia `src/` en `vite.config.ts` y en `tsconfig.json` y `tsconfig.app.json`. Nuestro código sigue con rutas relativas.
-- Tema en `tokens.css`: cada papel de shadcn (`--primary`, `--muted`, `--border`...) toma un color de la paleta del logo. El principal es el naranja del logo con texto negro, porque el blanco sobre ese naranja no llega al contraste mínimo. Barra lateral negra. Sin modo oscuro.
+- Tema en `tokens.css`: cada papel de shadcn (`--primary`, `--muted`, `--border`...) toma un color de la paleta del logo. El principal es el naranja del logo con texto negro, porque el blanco sobre ese naranja no llega al contraste mínimo. Barra lateral negra. La decisión inicial sin modo oscuro se reemplazó por ADR-18.
 - Fuentes del sistema (DA-13): no se instala Geist, la fuente que trae el estilo por defecto.
 - `app.css` sólo importa: Tailwind completo (con preflight), `tw-animate-css`, `shadcn/tailwind.css` y `tokens.css`. Sin archivos CSS por pantalla: cada componente lleva sus utilidades.
 Alternativas: clases propias con `@apply` (descartadas por el usuario el 2026-12-08); CSS propio por archivos (el estado anterior, desordenado).
 Consecuencias: dependencias `radix-ui`, `class-variance-authority`, `cn` (une clases; reemplaza a `clsx` y `tailwind-merge` desde shadcn 4), `lucide-react` (íconos), `tw-animate-css` y `shadcn` (aporta `shadcn/tailwind.css`). Se instalan desde Windows (B-14). Hasta entonces `pnpm dev` y `pnpm build` fallan, porque `app.css` ya las importa. Con preflight, el HTML que aún no usa componentes pierde los bordes y márgenes del navegador hasta que se rehaga cada pantalla. Trampas de shadcn en este proyecto: B-20.
+
+## ADR-18 Tema claro y oscuro de shadcn con paleta KMV
+
+Fecha: 2026-12-09. Estado: aceptada por pedido del usuario. Modifica la parte sin modo oscuro de ADR-17.
+Contexto: el usuario pide adaptar el modo oscuro de shadcn a los colores de KMV.
+Decisión: usar la clase `.dark` y los tokens semánticos existentes de shadcn en `tokens.css`, con acento naranja y superficies neutras. Permitir alternar desde la sesión y el inicio de sesión; guardar sólo la preferencia visual en el navegador y usar el tema del sistema si no existe preferencia.
+Consecuencias: no se agregan dependencias. El modo oscuro se debe validar junto con el claro, también en móvil y con teclado. No se almacenan datos de sesión ni de trabajos (FE-11).

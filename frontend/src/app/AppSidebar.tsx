@@ -67,7 +67,6 @@ export function AppSidebar({ isDesigner, canReview, isSuperuser }: {
               </>}
             </Section>
             {isSuperuser && <Section title={appText.administration}>
-              <NavItem to={routes.workload}>{appText.workload}</NavItem>
               <NavItem to={routes.sheets}>{appText.sheets}</NavItem>
               <NavItem to={routes.assignees}>{appText.assignees}</NavItem>
               <NavItem to={routes.users}>{appText.users}</NavItem>

@@ -55,6 +55,10 @@ class ConfirmIn(Schema):
     user_id: int
 
 
+class ChangeIn(Schema):
+    user_id: int | None
+
+
 @router.get("", response=PanelOut)
 def panel(request):
     return source_sheets.panel(request.user)
@@ -78,6 +82,11 @@ def scan(request):
 @router.post("/links/{link_id}/confirm", response=LinkOut)
 def confirm(request, link_id: int, payload: ConfirmIn):
     return source_sheets.confirm(request.user, link_id, payload.user_id)
+
+
+@router.post("/links/{link_id}/change", response=LinkOut)
+def change_assignee(request, link_id: int, payload: ChangeIn):
+    return source_sheets.change_assignee(request.user, link_id, payload.user_id)
 
 
 class CatalogQuery(PageQuery):

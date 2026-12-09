@@ -1,5 +1,10 @@
 // SourceSheets - Hojas y vinculacion de responsables.
+import { Eye, Link2, Pencil, Settings2 } from 'lucide-react'
+import { ActionTooltip } from '../../ui/ActionTooltip'
 import { Button } from '../../ui/button'
+import { BackLink } from '../../ui/BackLink'
+import { Badge } from '../../ui/badge'
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table'
 import { sheetsText } from '../../i18n/es/sheets'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { appText } from '../../i18n/es/app'
@@ -28,14 +33,15 @@ function SheetLinks({ sheet, users, onExpired }: {
   const { result, retry } = useSheetLinks(sheet.sheet_id, page, onExpired)
   const data = result?.data
 
-  async function confirm(event: FormEvent<HTMLFormElement>, linkId: number) {
+  async function confirm(event: FormEvent<HTMLFormElement>, linkId: number, confirmed: boolean) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
     setPending(true)
     setError('')
     try {
-      await confirmAssignee(linkId, Number(fields.get('account')))
-      void navigate(routes.assignees + '?sheet=' + encodeURIComponent(sheet.sheet_id))
+      const value = String(fields.get('account') ?? '')
+      await confirmAssignee(linkId, value ? Number(value) : null, confirmed)
+      void navigate(routes.assignees + '/' + encodeURIComponent(sheet.sheet_id) + '?page=' + page)
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) onExpired()
       else setError(sheetsText.linkError)
@@ -45,42 +51,50 @@ function SheetLinks({ sheet, users, onExpired }: {
   }
 
   if (!data) return <QueryState error={result?.error} retry={retry} />
-  if (linkId && !data.items.some((link) => link.id === numericId(linkId) && !link.confirmed)) throw new Response(null, { status: 404 })
+  if (linkId && !data.items.some((link) => link.id === numericId(linkId))) throw new Response(null, { status: 404 })
   return <>
     {!data.items.length && <p>{sheetsText.noLinks}</p>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {data.items.filter((link) => !linkId || link.id === numericId(linkId)).map((link) => {
-      const account = users.find((user) => user.id === link.user_id)
-      return <div className="space-y-3 border-t py-4" key={link.id}>
-        <p><strong>{link.name}</strong>{link.column_id && <small className="block text-xs text-muted-foreground">{sheetsText.column} {link.column_id}</small>}</p>
-        {!linkId && !link.confirmed ? <Link className="font-medium hover:underline" to={routes.assignees + '/' + encodeURIComponent(sheet.sheet_id) + '/' + link.id + '?page=' + page}>{sheetsText.confirm}</Link> : link.confirmed ? <p>{sheetsText.linkedTo} {account?.username || sheetsText.localAccount}</p> :
-          <form className="space-y-4" onSubmit={(event) => void confirm(event, link.id)}>
-            <label className="grid gap-1.5 text-sm font-medium">{sheetsText.localAccountFor} {link.name}
-              <select className="min-h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50" name="account" required defaultValue="" disabled={pending || !sheet.is_enabled}>
-                <option value="">{sheetsText.selectAccount}</option>
-                {users.map((user) => <option key={user.id} value={user.id}>
-                  {user.username}
-                </option>)}
-              </select>
-            </label>
-            <Button disabled={pending || !sheet.is_enabled || !users.length}>{sheetsText.confirm}</Button>
-          </form>}
-      </div>
-    })}
-    {!linkId && <Pagination data={data} onPage={(next) => setParams({ sheet: sheet.sheet_id, page: String(next) })} />}
+    {linkId ? data.items.filter((link) => link.id === numericId(linkId)).map((link) => <form className="space-y-4 p-4" key={link.id} onSubmit={(event) => void confirm(event, link.id, link.confirmed)}>
+      <p className="font-medium">{link.name}</p>
+      <label className="grid gap-1.5 text-sm font-medium">{sheetsText.localAccountFor} {link.name}
+        <select className="min-h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50" name="account" required={!link.confirmed} defaultValue={link.user_id ?? ''} disabled={pending || !sheet.is_enabled}>
+          <option value="">{sheetsText.selectAccount}</option>
+          {users.map((user) => <option key={user.id} value={user.id}>{user.username}</option>)}
+        </select>
+      </label>
+      <Button disabled={pending || !sheet.is_enabled || (!users.length && !link.confirmed)}>{link.confirmed ? sheetsText.saveAssignee : sheetsText.confirm}</Button>
+    </form>) : data.items.length > 0 && <div role="region" aria-label={sheetsText.seeAssignees} tabIndex={0} className="overflow-x-auto focus-visible:ring-3 focus-visible:ring-ring/50">
+      <table className="w-full text-sm">
+        <TableHeader className="bg-muted/50"><TableRow><TableHead scope="col" className="pl-4">{sheetsText.assignee}</TableHead><TableHead scope="col">{sheetsText.column}</TableHead><TableHead scope="col">{sheetsText.account}</TableHead><TableHead scope="col">{sheetsText.actions}</TableHead></TableRow></TableHeader>
+        <TableBody>{data.items.map((link) => {
+          const account = users.find((user) => user.id === link.user_id)
+          return <TableRow key={link.id}>
+            <TableCell className="pl-4 font-medium whitespace-normal">{link.name}</TableCell>
+            <TableCell>{link.column_id || '\u2014'}</TableCell>
+            <TableCell>{link.confirmed ? account?.username || sheetsText.localAccount : '\u2014'}</TableCell>
+            <TableCell><ActionTooltip label={link.confirmed ? sheetsText.editAssignee : sheetsText.confirm}><Button asChild size="icon-sm" variant="outline"><Link aria-label={(link.confirmed ? sheetsText.editAssignee : sheetsText.confirm) + ': ' + link.name} to={routes.assignees + '/' + encodeURIComponent(sheet.sheet_id) + '/' + link.id + '?page=' + page}>{link.confirmed ? <Pencil aria-hidden /> : <Link2 aria-hidden />}</Link></Button></ActionTooltip></TableCell>
+          </TableRow>
+        })}</TableBody>
+      </table>
+    </div>}
+    {!linkId && <Pagination data={data} onPage={(next) => setParams({ page: String(next) })} />}
   </>
 }
 
 export function SourceSheets({ onExpired, assignees = false }: { onExpired: Callback; assignees?: boolean }) {
   const { result, retry } = useSourceOverview(onExpired)
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const { sheetId, linkId } = useParams()
-  const activeSheet = sheetId ?? params.get('sheet') ?? ''
+  const activeSheet = assignees ? sheetId ?? '' : ''
   const scanAssignees = useScanAssignees()
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const data = result?.data
+  if (assignees && sheetId && data && !data.sheets.some((sheet) => sheet.sheet_id === sheetId)) {
+    throw new Response(null, { status: 404 })
+  }
 
   async function scan() {
     setPending(true)
@@ -101,13 +115,12 @@ export function SourceSheets({ onExpired, assignees = false }: { onExpired: Call
 
   return <section className="space-y-6">
     <div className="space-y-2">
-      <Link className="font-medium hover:underline" to={routes.jobs}>{appText.back}</Link>
+      <BackLink to={linkId ? routes.assignees + '/' + encodeURIComponent(activeSheet) + '?page=' + (params.get('page') ?? '1') : assignees && sheetId ? routes.assignees : routes.jobs} label={linkId ? sheetsText.backSheetAssignees : assignees && sheetId ? sheetsText.backAssignees : appText.back} />
       <h1 className="text-2xl font-semibold tracking-tight">{assignees ? appText.assignees : appText.sheets}</h1>
-      {assignees && <p>{sheetsText.instructions}</p>}
+      {assignees && !sheetId && <p>{sheetsText.instructions}</p>}
     </div>
-    {linkId && <Link className="font-medium hover:underline" to={routes.assignees + '?sheet=' + encodeURIComponent(activeSheet)}>{appText.back}</Link>}
     {!assignees && <div><Link className="font-medium hover:underline" to={routes.catalog}>{appText.catalog}</Link></div>}
-    {assignees && !linkId && <div>
+    {assignees && !sheetId && <div>
       <Button onClick={() => void scan()} disabled={pending || !data?.sheets.some((sheet) => sheet.is_enabled)}>
         {pending ? sheetsText.processing : sheetsText.scan}
       </Button>
@@ -115,17 +128,33 @@ export function SourceSheets({ onExpired, assignees = false }: { onExpired: Call
     {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {!data ? <QueryState error={result?.error} retry={retry} /> :
-      <div>
-        {!data.sheets.length && <p>{sheetsText.noSheets}</p>}
-        {data.sheets.filter((sheet) => !linkId || sheet.sheet_id === activeSheet).map((sheet) => <section className="space-y-3 border-t py-4" key={sheet.sheet_id}>
+      <div className="space-y-3">
+        {!data.sheets.length && <p className="text-sm text-muted-foreground">{sheetsText.noSheets}</p>}
+        {!assignees && data.sheets.length > 0 && <div role="region" aria-label={appText.sheets} tabIndex={0} className="overflow-x-auto rounded-lg border focus-visible:ring-3 focus-visible:ring-ring/50">
+          <table className="w-full text-sm">
+            <TableHeader className="bg-muted/50"><TableRow><TableHead scope="col" className="pl-4">{sheetsText.sheet}</TableHead><TableHead scope="col">{sheetsText.status}</TableHead><TableHead scope="col">{sheetsText.actions}</TableHead></TableRow></TableHeader>
+            <TableBody>{data.sheets.map((sheet) => <TableRow key={sheet.sheet_id}>
+              <TableCell className="pl-4 font-medium whitespace-normal">{sheet.name}</TableCell>
+              <TableCell><Badge variant="secondary">{sheet.is_enabled ? sheetsText.enabled : sheetsText.disabledLabel}</Badge></TableCell>
+              <TableCell><ActionTooltip label={appText.configure}><Button asChild size="icon-sm" variant="outline"><Link aria-label={appText.configure + ': ' + sheet.name} to={routes.sheets + '/' + encodeURIComponent(sheet.sheet_id)}><Settings2 aria-hidden /></Link></Button></ActionTooltip></TableCell>
+            </TableRow>)}</TableBody>
+          </table>
+        </div>}
+        {assignees && !sheetId && data.sheets.length > 0 && <div role="region" aria-label={appText.assignees} tabIndex={0} className="overflow-x-auto rounded-lg border focus-visible:ring-3 focus-visible:ring-ring/50">
+          <table className="w-full text-sm">
+            <TableHeader className="bg-muted/50"><TableRow><TableHead scope="col" className="pl-4">{sheetsText.sheet}</TableHead><TableHead scope="col">{sheetsText.status}</TableHead><TableHead scope="col">{sheetsText.actions}</TableHead></TableRow></TableHeader>
+            <TableBody>{data.sheets.map((sheet) => <TableRow key={sheet.sheet_id}>
+              <TableCell className="pl-4 font-medium whitespace-normal">{sheet.name}</TableCell>
+              <TableCell><Badge variant="secondary">{sheet.is_enabled ? sheetsText.enabled : sheetsText.disabledLabel}</Badge></TableCell>
+              <TableCell><ActionTooltip label={sheetsText.seeAssignees}><Button asChild size="icon-sm" variant="outline"><Link aria-label={sheetsText.seeAssignees + ': ' + sheet.name} to={routes.assignees + '/' + encodeURIComponent(sheet.sheet_id)}><Eye aria-hidden /></Link></Button></ActionTooltip></TableCell>
+            </TableRow>)}</TableBody>
+          </table>
+        </div>}
+        {assignees && sheetId && data.sheets.filter((sheet) => sheet.sheet_id === activeSheet).map((sheet) => <section className="space-y-3" key={sheet.sheet_id}>
           <h2 className="text-lg font-semibold">{sheet.name}{!sheet.is_enabled && sheetsText.disabled}</h2>
-          {!assignees && <Link className="font-medium hover:underline" to={routes.sheets + '/' + encodeURIComponent(sheet.sheet_id)}>{appText.configure}</Link>}
-          {assignees && !linkId && <Button variant="outline" onClick={() => setParams(activeSheet === sheet.sheet_id ? {} : { sheet: sheet.sheet_id })}
-            aria-expanded={activeSheet === sheet.sheet_id}>
-            {activeSheet === sheet.sheet_id ? sheetsText.hideAssignees : sheetsText.seeAssignees}
-          </Button>}
-          {assignees && activeSheet === sheet.sheet_id && <SheetLinks key={sheet.sheet_id} sheet={sheet} users={data.users} onExpired={onExpired} />}
+          <div className="overflow-hidden rounded-lg border"><SheetLinks key={sheet.sheet_id} sheet={sheet} users={data.users} onExpired={onExpired} /></div>
         </section>)}
       </div>}
+
   </section>
 }

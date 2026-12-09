@@ -5,6 +5,8 @@ export const roleLabels: Record<string, string> = {
 export const appText = {
   navigation: 'Navegación principal',
   toggleSidebar: 'Mostrar u ocultar el menú',
+  themeDark: 'Activar modo oscuro',
+  themeLight: 'Activar modo claro',
   jobs: 'Proyectos',
   sentJobs: 'Listos',
   returnedJobs: 'Por corregir',

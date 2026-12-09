@@ -35,8 +35,8 @@ Una sola tabla en `app/router.tsx`, con React Router en modo de datos (`createBr
 
 - Pública: `/login`.
 - Con sesión: `/` (redirige a `/jobs`), `/jobs`, `/sent` y `/returned` (vistas Listos y Por corregir del diseñador, SPEC-06 punto 8), `/jobs/:sheetId/:rowId`, `/checklists/:checklistId` y `/checklists/:checklistId/history`.
-- Revisor: `/review`, `/review/:checklistId`, `/templates`, `/templates/new`, `/templates/:templateId/edit`, `/templates/assignments`, `/templates/drafts/:versionId` y `/templates/drafts/:versionId/items/:itemId` (`new` para agregar).
-- Superusuario: `/workload`, `/settings/sheets`, `/settings/sheets/new`, `/settings/sheets/:sheetId`, `/settings/assignees`, `/settings/assignees/:sheetId/:linkId`, `/settings/users` y `/settings/users/:accountId` (`new` para crear).
+- Revisor: `/review`, `/review/:checklistId`, `/templates`, `/templates/new`, `/templates/:templateId/edit`, `/templates/assignments`, `/templates/assignments/new`, `/templates/drafts/:versionId` y `/templates/drafts/:versionId/items/:itemId` (`new` para agregar).
+- Superusuario: `/workload`, `/settings/sheets`, `/settings/sheets/new`, `/settings/sheets/:sheetId`, `/settings/assignees`, `/settings/assignees/:sheetId`, `/settings/assignees/:sheetId/:linkId`, `/settings/users` y `/settings/users/:accountId` (`new` para crear).
 - Del sistema: `*` (no encontrado). "Admin de Django" es un enlace a `/admin/`, no una ruta de React.
 
 ## Datos (existente)
@@ -79,12 +79,12 @@ Decididas el 2026-12-08, tomadas del proyecto de referencia del usuario (ADR-16)
 
 ### Reglas del usuario (decidido)
 
-- Los colores salen del logo de KMV: blanco y naranja. El logo es blanco con cuadros naranjas sobre fondo transparente, así que va sobre un fondo oscuro. El negro se usa para resaltar algunas cosas, como el fondo del logo, y queda como base si algún día hay modo oscuro.
+- Los colores salen del logo de KMV: blanco y naranja. El logo es blanco con cuadros naranjas sobre fondo transparente, así que va sobre un fondo oscuro. El negro se usa para resaltar algunas cosas, como el fondo del logo, y como base del modo oscuro.
 - Un solo color de acento, el naranja de KMV, sobre blanco y grises. No uses un color distinto para cada estado si basta con texto.
-- Pocos íconos, sólo donde aclaran algo. Un botón con texto no necesita ícono.
+- Pocos íconos, sólo donde aclaran algo. Un botón con texto no necesita ícono. En la columna Acciones de las tablas se usan iconos de Lucide con tooltip de shadcn y nombre accesible; el tooltip aparece al pasar el mouse o enfocar.
 - Superficies planas: sin tarjetas dentro de tarjetas ni bordes dobles o triples alrededor de cada componente.
 - Crear o editar registros en una vista con URL propia, separada del listado. No agregar tablas ni formularios repetidos o superpuestos sin necesidad. El checklist conserva la edición directa de sus tareas; el borrador de plantilla permite agregar tareas por nombre en la misma lista.
-- Tablas simples: cada fila con una línea superior fina, encabezado con fondo suave y sin cajas extra.
+- Tablas simples: cada fila con una línea superior fina, encabezado con fondo suave y sin cajas extra. Plantillas, hojas y responsables usan componentes de tabla de shadcn; los responsables se consultan por hoja en una vista de detalle.
 - Referencia visual: el Figma "To-Do" que pasó el usuario, con barra lateral con íconos, panel blanco, tablas simples y botones naranjas.
 - La pantalla más importante es el checklist del diseñador: tareas claras, una casilla por fila y la evidencia a mano.
 - Nada que parezca adorno "hecho por IA". No agregues botones ni funciones que no se pidieron.
@@ -113,6 +113,8 @@ Comprobar estos criterios en la pantalla afectada. La compilación no sustituye 
 
 ### Jerarquía
 
+- La navegación de regreso usa una flecha con tooltip y nombre accesible; cada enlace lleva a la vista anterior correspondiente.
+- El contenido se alinea al inicio del panel. Las listas de proyectos usan el ancho disponible; las demás vistas conservan un ancho máximo para facilitar la lectura.
 - Un título principal, secciones cortas y una acción principal visible por paso. Las acciones secundarias usan borde y texto neutro.
 - En un checklist, el estado y el avance van arriba. Las tareas se agrupan por sección con divisores, una casilla por fila, la ayuda de la plantilla si existe, los comentarios y archivos de la tarea, el campo de comentario y el botón de adjuntar (PEN-18).
 - Siempre dinámico, sin pasos extra: no hay botón de guardar. La casilla tacha al instante (el nombre queda tachado y en gris) y se guarda sola; si falla, vuelve como estaba. El comentario se guarda con Enter o al salir del campo, y el archivo apenas se elige; lo que se está guardando aparece en la lista mientras tanto. Una tarea agregada también entra con Enter.
@@ -122,13 +124,13 @@ Comprobar estos criterios en la pantalla afectada. La compilación no sustituye 
 
 ### Estilos (existente)
 
-El 2026-12-08 el usuario descartó el diseño propio y pidió borrarlo, porque el CSS estaba desordenado y el primer rediseño no le gustó. Se borraron `styles/base.css`, `app/shell.css`, `features/checklists/checklist-layout.css`, las clases reutilizables de `app.css` y todos los atributos `className` de los componentes. El mismo día se configuró shadcn/ui (ADR-17) y se rehicieron con sus componentes el marco (bloque `sidebar-03`: menú lateral negro con el logo, en `app/AppSidebar.tsx`, que se oculta con un botón y en móvil se abre como panel), el inicio de sesión, la lista y el detalle de trabajos, el checklist completo y los estados compartidos (`QueryState`, `Pagination`, `RouteStates`). También se aplicó el tema a revisión, propuestas, plantillas, usuarios, hojas y pendientes por persona. Falta validarlas en navegador, en escritorio y móvil.
+El 2026-12-08 el usuario descartó el diseño propio y pidió borrarlo, porque el CSS estaba desordenado y el primer rediseño no le gustó. Se borraron `styles/base.css`, `app/shell.css`, `features/checklists/checklist-layout.css`, las clases reutilizables de `app.css` y todos los atributos `className` de los componentes. El mismo día se configuró shadcn/ui (ADR-17) y se rehicieron con sus componentes el marco (bloque `sidebar-03`: menú lateral negro con el logo, en `app/AppSidebar.tsx`, que se oculta con un botón y en móvil se abre como panel), el inicio de sesión, la lista y el detalle de trabajos, el checklist completo y los estados compartidos (`QueryState`, `Pagination`, `RouteStates`). También se aplicó el tema a revisión, plantillas, usuarios, hojas y pendientes por persona. El listado y la creación de asignaciones tienen vistas separadas. Falta validarlas en navegador, en escritorio y móvil.
 
 - `styles/app.css`: punto de entrada. Sólo importa Tailwind CSS v4 completo (ADR-16), las animaciones y variantes de shadcn/ui y `tokens.css`. No lleva clases propias.
 - `styles/tokens.css`: única fuente de colores, en tres partes. (1) Paleta del logo: `brand-50` a `brand-800` (con `brand-500` el naranja del logo), `gray-50` a `gray-800`, `ink`, `white`, `black` y `red-50`/`red-700`; `--color-*: initial` borra la paleta por defecto de Tailwind. (2) Tema de shadcn/ui: qué color de la paleta usa cada papel (`--primary` naranja con texto negro, `--muted`, `--border`, la barra lateral negra y `--reply` para la respuesta de QC). (3) Puente que vuelve cada papel una utilidad (`bg-primary`). Fuentes del sistema (DA-13).
 - `components.json` (en `frontend/`) dice a shadcn dónde poner cada cosa: componentes en `src/ui/` y `cn` en `src/lib/utils.ts`.
 - Un componente nuevo de shadcn se agrega con su CLI y queda en `src/ui/` como archivo propio. Las pantallas lo importan y le pasan utilidades de Tailwind; no se crean archivos CSS por pantalla ni por componente.
-- Sin modo oscuro: la variante `dark:` sólo aplica dentro de `.dark`, que la app no usa.
+- Modo claro y oscuro: la variante `dark:` usa `.dark` y los tokens de ADR-18. El control aparece en inicio de sesión y en la barra superior. Sin preferencia guardada se usa la del sistema; la preferencia visual se conserva localmente, sin guardar sesión ni trabajos.
 - Las reglas de diseño de arriba son el objetivo del nuevo diseño (receta P-11). Trampas: B-20.
 
 ## Cómo verificar un cambio

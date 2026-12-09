@@ -28,7 +28,7 @@ Prioridad: alta. Estado: backend terminado con la estructura del libro (capítul
 
 ### PEN-15 Panel de hojas y responsables
 
-Prioridad: alta. Estado: parcial. React permite descubrir, habilitar y mapear hojas, listar vínculos paginados y consultar pendientes por persona y hoja. Sigue abierta la clasificación de trabajos cerrados y sin clasificar (DA-10). Depende de la sesión y la base de React de PEN-11. [SPEC-08](../specs/SPEC-08-panel-hojas-smartsheet.md)
+Prioridad: alta. Estado: parcial. React permite descubrir, habilitar y mapear hojas, listar vínculos paginados y cambiar la cuenta de un responsable confirmado. La carga por persona y hoja se conserva por URL, fuera del menú por pedido del usuario. Sigue abierta la clasificación de trabajos cerrados y sin clasificar (DA-10). Depende de la sesión y la base de React de PEN-11. [SPEC-08](../specs/SPEC-08-panel-hojas-smartsheet.md)
 
 ### PEN-17 Lectura de Smartsheet ante fallas y caché vencida
 
@@ -72,7 +72,7 @@ Prioridad: media. Estado: primera entrega implementada. React usa rutas directas
 
 ### PEN-16 Rediseño del frontend
 
-Prioridad: media. Estado: en curso. El marco, sesión, proyectos, checklist, revisión, propuestas, plantillas, usuarios, hojas y carga por persona usan el tema y componentes existentes de shadcn/ui (ADR-17). `pnpm lint` y `pnpm build` pasaron en Windows. Falta la validación visual y funcional en navegador, en escritorio y móvil. [Frontend](../arquitectura/frontend.md#estilos-existente)
+Prioridad: media. Estado: en curso. El marco, sesión, proyectos, checklist, revisión, plantillas, usuarios, hojas y carga por persona usan el tema y componentes existentes de shadcn/ui (ADR-17). `pnpm lint` y `pnpm build` pasaron en Windows. El listado y la creación de asignaciones ya tienen vistas separadas. Plantillas, hojas y responsables usan tablas de shadcn con responsables en una vista de detalle por hoja. Las acciones de las tablas y la navegación de regreso usan iconos con tooltip y nombre accesible. El contenido se alinea al inicio del panel y las listas de proyectos usan el ancho disponible; la configuración de responsables usa casillas y hay temas claro y oscuro con la paleta KMV (ADR-18). Falta la validación visual y funcional en navegador, en escritorio y móvil. [Frontend](../arquitectura/frontend.md#estilos-existente)
 
 ### PEN-12 Despliegue en la red de la oficina
 

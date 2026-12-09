@@ -502,3 +502,80 @@ Estado: terminada
 Cambios: borrados `features/review/ProposalsPage.tsx` y `TemplateProposals.tsx`; quitados la ruta `/review/proposals`, sus consultas, su invalidación y sus textos. SPEC-01, SPEC-04 (punto 7, CA-06 y CA-07), contexto, guía del frontend y PEN-18 actualizados.
 Evidencia: `pnpm lint` y `pnpm build` correctos en una copia de `frontend` (B-14); búsqueda sin referencias a propuestas en `frontend/src`.
 Notas: `/review/proposals` ahora muestra «Página no encontrada». En el backend quedan sin uso los endpoints `/api/proposals`, `ItemProposal` y el campo `propose`; no se borraron sin pedido.
+
+## 2026-12-09 16:35 -05:00 Diseño de asignaciones (PEN-16)
+
+Estado: parcial
+Cambios: listado y creación de asignaciones en vistas separadas, errores visibles en el listado y separador corregido. Registro de verificación previa del CRUD de plantillas.
+Evidencia: `pnpm lint`, `pnpm build`, `git diff --check` y búsquedas de reglas sin errores. El 2026-12-08 el CRUD pasó 98 pruebas de Django y una prueba adicional.
+Notas: falta validar visualmente y con teclado en navegador, escritorio y móvil.
+
+## 2026-12-09 16:50 -05:00 Edición de tarea de plantilla (PEN-16)
+
+Estado: parcial
+Cambios: se eliminó la navegación duplicada, se reemplazó el título repetido por la acción y se limitó el ancho del formulario.
+Evidencia: `pnpm lint`, `pnpm build`, `git diff --check` y búsquedas de reglas sin hallazgos.
+Notas: falta verificar la vista en navegador.
+
+## 2026-12-09 17:03 -05:00 Tablas de plantillas, hojas y responsables (PEN-16)
+
+Estado: parcial
+Cambios: tablas y estados de shadcn existentes en plantillas, tareas del borrador, asignaciones, hojas y catálogo; responsables agrupados por hoja con tabla propia. Sin dependencias nuevas.
+Evidencia: `pnpm lint`, `pnpm build`, `git diff --check` y búsquedas de reglas sin hallazgos.
+Notas: falta validar las pantallas en navegador, escritorio y móvil.
+
+## 2026-12-09 17:04 -05:00 Detalle de responsables por hoja (PEN-16)
+
+Estado: parcial
+Cambios: el listado abre una vista por hoja; la confirmación vuelve al detalle y conserva la página. Se actualizó SPEC-08 y la guía del frontend.
+Evidencia: `pnpm lint`, `pnpm build`, `git diff --check` y búsquedas de reglas correctos.
+Notas: falta validación en navegador.
+
+## 2026-12-09 17:05 -05:00 Iconos en acciones de tablas (PEN-16)
+
+Estado: parcial
+Cambios: acciones de tablas con iconos de Lucide, tooltip de shadcn y nombre accesible en plantillas, asignaciones, hojas, responsables y usuarios; iconos de orden con tooltip. Sin dependencias nuevas.
+Evidencia: `pnpm lint`, `pnpm build`, `git diff --check` y búsquedas de reglas correctos.
+Notas: falta verificar ratón y teclado en navegador.
+
+## 2026-12-09 17:08 -05:00 Flecha de regreso (PEN-16)
+
+Estado: parcial
+Cambios: las vistas usan una flecha con tooltip y nombre accesible para regresar; la edición de usuarios vuelve al listado.
+Evidencia: `pnpm lint`, `pnpm build` y `git diff --check` correctos; búsqueda de enlaces de regreso revisada.
+Notas: falta validar en navegador y con teclado.
+
+## 2026-12-09 17:12 -05:00 Carga de trabajo fuera del menú (PEN-15)
+
+Estado: terminada
+Cambios: retirado el enlace del menú; se conservan ruta, vista y API.
+Evidencia: `pnpm lint`, `pnpm build` y `git diff --check` correctos.
+Notas: el usuario indicó que el resumen por hoja no le resulta útil.
+
+## 2026-12-09 17:17 -05:00 Distribución y selección de columnas (PEN-16)
+
+Estado: parcial
+Cambios: contenido alineado al inicio con ancho limitado; encabezado del borrador compacto; casillas para columnas de responsables con validación de al menos una. SPEC-08 y guía actualizados.
+Evidencia: `pnpm lint`, `pnpm build`, `git diff --check` y búsquedas de reglas sin hallazgos.
+Notas: las capturas previas mostraban margen amplio y selección múltiple poco clara. Falta comprobar el resultado y teclado en navegador.
+
+## 2026-12-09 17:18 -05:00 Modo oscuro de shadcn con colores KMV (PEN-16)
+
+Estado: parcial
+Cambios: tokens semánticos para `.dark`, selector en inicio de sesión y barra superior, preferencia visual local con modo del sistema como valor inicial. ADR-18 y SPEC-07 actualizados; sin dependencias nuevas.
+Evidencia: `pnpm lint`, `pnpm build` y cuatro pruebas de Node pasaron. Contrastes calculados de texto principal 16.90:1, texto secundario 10.21:1, botón principal 6.70:1 y respuesta 8.35:1.
+Notas: falta validar visualmente ambos temas en navegador, escritorio y móvil, y el control con teclado.
+
+## 2026-12-09 17:19 -05:00 Ancho de la tabla de proyectos (PEN-16)
+
+Estado: parcial
+Cambios: las vistas de proyectos usan el ancho disponible y ajustan nombres largos. Se mantienen 20 filas por página, según aclaración del usuario.
+Evidencia: `pnpm lint`, `pnpm build` y `git diff --check` correctos.
+Notas: falta validar en navegador, escritorio y móvil.
+
+## 2026-12-09 17:36 -05:00 Editar responsable vinculado (PEN-15)
+
+Estado: parcial
+Cambios: acción de edición y endpoint para cambiar la cuenta de un vínculo confirmado; sólo superusuario, hoja habilitada y usuario elegible. La consulta posterior de proyectos usa la correspondencia nueva; los checklists existentes no se modifican. SPEC-08 actualizada.
+Evidencia: `pnpm lint`, `pnpm build`, `manage.py check`, `makemigrations --check --dry-run` y 101 pruebas de Django pasaron; cuatro pruebas de hojas se repitieron con caché limpia y pasaron.
+Notas: falta validar el recorrido en navegador.

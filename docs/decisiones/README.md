@@ -20,7 +20,8 @@ Decisiones duraderas (ADR) y decisiones abiertas (DA). El texto completo de cada
 - ADR-14 HTTP sin cifrar dentro de la red de la oficina. Propuesta.
 - ADR-15 Backend con la estructura del libro. Vigente.
 - ADR-16 Estilos del frontend con Tailwind CSS v4 y convenciones del proyecto de referencia. Aceptada para Tailwind; las clases propias quedaron reemplazadas por ADR-17.
-- ADR-17 Componentes de interfaz con shadcn/ui. Aceptada y configurada; dependencias por instalar desde Windows.
+- ADR-17 Componentes de interfaz con shadcn/ui. Aceptada y configurada; el tema se amplía con ADR-18.
+- ADR-18 Tema claro y oscuro de shadcn con paleta KMV. Aceptada.
 
 ## Decisiones abiertas
 

@@ -10,6 +10,7 @@ import { ApiError } from '../../api/client'
 import { login } from './queries'
 import type { Session } from '../../api/types'
 import { BrandLogo } from '../../ui/BrandLogo'
+import { ThemeToggle } from '../../ui/ThemeToggle'
 import { Button } from '../../ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card'
 import { Input } from '../../ui/input'
@@ -47,7 +48,8 @@ export function Login({ onLogin, expired }: { onLogin: (session: Session) => voi
         <h1 className="text-3xl font-semibold tracking-tight">{authText.title}</h1>
         <p className="max-w-md text-sm text-sidebar-foreground/80">{authText.description}</p>
       </section>
-      <section className="flex items-center justify-center p-6 md:p-12">
+      <section className="relative flex items-center justify-center p-6 pt-16 md:p-12">
+        <div className="absolute right-4 top-4"><ThemeToggle /></div>
         <Card className="w-full max-w-sm">
           <CardHeader><CardTitle><h2 className="text-lg font-semibold">{authText.signIn}</h2></CardTitle></CardHeader>
           <CardContent>
