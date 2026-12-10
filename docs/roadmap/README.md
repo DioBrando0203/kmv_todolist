@@ -46,6 +46,10 @@ Prioridad: alta. Estado: código del capítulo 06 del libro aplicado (modelos, a
 
 Prioridad: alta. Estado: backend implementado. La API inicia un checklist por fila, registra ítems y evidencia y devuelve el avance con los trabajos. React muestra la plantilla publicada en el detalle y permite iniciar, marcar tareas con casillas, adjuntar archivos directamente desde las tareas pertinentes y enviar el checklist. El flujo de la plantilla de prueba está cubierto por una prueba de API y se comprobó en Edge con datos simulados. Falta validarlo en el navegador con la plantilla real (PEN-03). Desde PEN-18 la pantalla es una lista simple: casilla, comentario y archivo.
 
+### PEN-22 Migrar configuración para otra PC
+
+Prioridad: alta. Estado: implementado y probado con datos sintéticos; falta comprobar en la otra PC. Migración y comando opcionales leen una copia local de usuarios, hojas y vínculos confirmados, sin contraseñas y sin sobrescribir registros existentes.
+
 ### PEN-21 Imágenes adjuntas en tareas
 
 Prioridad: alta. Estado: implementado; falta validación visual en navegador. La primera imagen se muestra en la tarea y todos los archivos se pueden descargar, con acceso autenticado.

@@ -12,6 +12,8 @@ Cuando llega un pedido nuevo:
 
 ## Pedidos, tal como llegaron
 
+- **2026-12-10:** "agrega en la migracion los usuarios y hojas q se han vinculado para probar en otra pc actualmente" (PEN-22).
+
 - **2026-12-10:** "el proyecto debe poder leer imagenes dentro de la pantalla, y cuando es un pdf y otro archivo simplemente descargar archivo, pero si es una imagen mostrarla si son varias , ya seria mostrar la primera y boton de descargar xq hay mas" (PEN-21).
 
 - **2026-12-10:** "Cuando un diseñador, le da al boton de QC debe avisar recien o llenarse en la vista de review de los revisores, lo q tienen q revisar, porque de parte ellos es como un 2do qc y cualquier reviewer como [revisor] debe revisar o poder acceder incluso a las notas cuando esta en progreso o se inicio el checklist, y ver sus palabras en rojo cuando agreguen comentarios del mismo modo o usando los mismos componentes q ya estan establecidos , y al dar click al boton qc se debe cambiar el Project Status q estaba design in progress a needs qc, para q los reviewers puedan ver y hacer sus cosas y luego [revisor] y reviewers puede hacer correcciones o reclamos y devolverlo a design in progress dejemoslo ahi" (PEN-20; nombres y URL local omitidos por GEN-02).
@@ -307,3 +309,9 @@ Cuando llega un pedido nuevo:
 - [x] Mostrar la primera imagen de cada tarea y ofrecer descarga de todos los archivos.
 - [x] Verificar permisos, formato y descarga con pruebas de backend; lint y compilación del frontend.
 - [ ] Validar la visualización en navegador.
+
+### §32 Migrar configuración a otra PC (PEN-22)
+
+- [x] Preparar migración y copia local de usuarios, hojas y vínculos confirmados, sin contraseñas.
+- [x] Probar importación, registros existentes y cuentas sin contraseña con datos sintéticos.
+- [ ] Comprobar la importación en la otra PC.

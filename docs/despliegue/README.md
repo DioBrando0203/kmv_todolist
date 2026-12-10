@@ -59,6 +59,20 @@ python manage.py runserver
 
 Admin en `http://127.0.0.1:8000/admin`. Al escribir la contraseña en `createsuperuser` no se ve nada en pantalla; es normal. La API y su consola están en `http://127.0.0.1:8000/api/docs` y el contrato en `/api/openapi.json`.
 
+## Copiar configuración a otra PC
+
+La copia local `backend/local-migration-data.json` contiene usuarios, configuración de hojas y vínculos confirmados; no contiene contraseñas ni el token. Está ignorada por Git: trasladarla por un medio seguro a `backend` de la otra PC. Es una fotografía del momento en que se generó, no una sincronización continua.
+
+Antes de ejecutar las migraciones por primera vez en la otra PC, con su entorno virtual activado desde `backend` y su propio `.env` configurado, ejecutar en cmd:
+
+```cmd
+set "KMV_MIGRATION_SNAPSHOT=%CD%\local-migration-data.json"
+python manage.py migrate
+set "KMV_MIGRATION_SNAPSHOT="
+```
+
+La migración importa el archivo sólo cuando se indica esa variable. Si la migración ya estaba aplicada sin la variable, configúrala como arriba y ejecuta `python manage.py import_local_configuration`; después, limpia la variable. El comando también conserva los registros existentes. Las cuentas, hojas o vínculos ya existentes se conservan sin cambios. Las cuentas nuevas no tienen contraseña utilizable; asignarla con `python manage.py changepassword usuario` o con un superusuario. Las migraciones anteriores pueden haber creado algunas cuentas y asignado contraseña mediante `DESIGNER_INITIAL_PASSWORD`, si se configuró. El token de Smartsheet se configura por separado en el `.env` del equipo destino.
+
 ## Frontend desde cero
 
 IN-09 Desde `frontend`, en otra terminal:

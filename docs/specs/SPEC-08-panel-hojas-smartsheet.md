@@ -61,3 +61,5 @@ El listado de hojas abre los responsables de cada hoja en una vista con URL prop
 - DA-08 recoge las hojas de uso diario y sus columnas iniciales.
 - DA-09 define si más adelante se permite habilitar hojas automáticamente mediante reglas aprobadas y de qué carpetas o espacios de trabajo pueden venir. El descubrimiento y las sugerencias del panel ya forman parte de esta spec.
 - DA-10 define qué estados operativos cuentan como cerrados en cada hoja para calcular la carga pendiente.
+
+PEN-22: una migración opcional puede cargar una copia local explícitamente indicada de cuentas, hojas y vínculos confirmados. No contiene contraseñas ni modifica registros existentes; las cuentas nuevas no permiten iniciar sesión hasta asignarles contraseña. La copia no se versiona.

@@ -600,3 +600,10 @@ Estado: implementado; falta revisión visual en navegador.
 Cambios: se muestra la primera imagen de cada tarea mediante un endpoint autenticado; los archivos conservan descargas identificadas por nombre. PDF y formatos sin vista previa se descargan. SPEC-03 y arquitectura actualizadas.
 Evidencia: Django check, migraciones, 114 pruebas generales y prueba dirigida de permisos y formatos correctas; `pnpm lint` y `pnpm build` correctos. La búsqueda de reglas detectó el archivo preexistente `ui/sidebar.tsx` con más de 200 líneas.
 Notas: no se verificó en navegador ni con adjuntos reales.
+
+## 2026-12-10 18:58 -05:00 Copia local para otra PC (PEN-22)
+
+Estado: implementado; falta validar en el equipo destino.
+Cambios: migración y comando opcionales para importar una copia local ignorada por Git de cuentas, hojas y vínculos confirmados. No incluye contraseñas ni sobrescribe registros existentes; instrucciones en despliegue y SPEC-08.
+Evidencia: snapshot validado sin campos de contraseña; Django check, migraciones, 116 pruebas generales y dos pruebas dirigidas con datos sintéticos correctas; `pnpm lint` y `pnpm build` correctos.
+Notas: la copia debe trasladarse por separado. Las cuentas nuevas requieren contraseña; falta probar en la otra PC.

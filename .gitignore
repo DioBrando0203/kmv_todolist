@@ -8,3 +8,4 @@ backend/logs/
 
 backend/media/
 backend/*.dump
+backend/local-migration-data.json
