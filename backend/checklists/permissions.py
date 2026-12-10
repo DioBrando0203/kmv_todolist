@@ -34,11 +34,11 @@ def own_checklist(user, checklist_id: int) -> Checklist:
 
 
 def commentable_checklist(user, checklist_id: int) -> Checklist:
-    """The owner while editable, or another QC reviewer while it is in review: the reply (PEN-18)."""
+    """The owner while editable, or another reviewer on an active checklist (PEN-20)."""
     checklist = visible_checklist(user, checklist_id, for_update=True)
     if checklist.owner_id != user.id and is_reviewer(user):
-        if checklist.status != Checklist.Status.SUBMITTED:
-            raise ApiError(409, "CHECKLIST_NOT_SUBMITTED", "Reviewers reply while the checklist is in review.")
+        if checklist.status not in (*Checklist.EDITABLE, Checklist.Status.SUBMITTED):
+            raise ApiError(409, "CHECKLIST_LOCKED", "This checklist cannot change now.")
         return checklist
     if checklist.owner_id != user.id:
         raise ApiError(403, "NOT_CHECKLIST_OWNER", "Only the designer who owns it can change it.")

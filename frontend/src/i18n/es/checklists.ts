@@ -61,6 +61,7 @@ export const checklistText = {
   withdrawn: 'Retirada:',
   openLink: 'Abrir enlace',
   download: 'Descargar archivo',
+  imagePreview: 'Imagen adjunta a la tarea',
   withdraw: 'Retirar evidencia',
   confirmWithdraw: 'Confirmar retiro',
   evidenceKind: 'Tipo de evidencia',

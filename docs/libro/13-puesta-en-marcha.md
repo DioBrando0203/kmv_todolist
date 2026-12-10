@@ -51,7 +51,7 @@ ALTER USER kmv_todo WITH PASSWORD 'una_clave_nueva_y_larga';
 
 Cámbiala también en `DB_PASSWORD=` del `.env`. Si todavía usas el usuario `postgres` en la app, haz antes el Paso 2 del capítulo 01.
 
-Token de Smartsheet: uno propio de la app, de una cuenta con acceso de sólo lectura a las hojas habilitadas (capítulo 07, ADR-13). Va en `SMARTSHEET_ACCESS_TOKEN=`.
+Token de Smartsheet: uno propio de la app, de una cuenta con acceso de lectura y permiso para editar el estado de las hojas habilitadas (ADR-19). Va en `SMARTSHEET_ACCESS_TOKEN=`.
 
 ### `DEBUG` apagado y hosts permitidos
 

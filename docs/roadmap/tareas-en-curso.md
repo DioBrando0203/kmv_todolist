@@ -12,6 +12,10 @@ Cuando llega un pedido nuevo:
 
 ## Pedidos, tal como llegaron
 
+- **2026-12-10:** "el proyecto debe poder leer imagenes dentro de la pantalla, y cuando es un pdf y otro archivo simplemente descargar archivo, pero si es una imagen mostrarla si son varias , ya seria mostrar la primera y boton de descargar xq hay mas" (PEN-21).
+
+- **2026-12-10:** "Cuando un diseñador, le da al boton de QC debe avisar recien o llenarse en la vista de review de los revisores, lo q tienen q revisar, porque de parte ellos es como un 2do qc y cualquier reviewer como [revisor] debe revisar o poder acceder incluso a las notas cuando esta en progreso o se inicio el checklist, y ver sus palabras en rojo cuando agreguen comentarios del mismo modo o usando los mismos componentes q ya estan establecidos , y al dar click al boton qc se debe cambiar el Project Status q estaba design in progress a needs qc, para q los reviewers puedan ver y hacer sus cosas y luego [revisor] y reviewers puede hacer correcciones o reclamos y devolverlo a design in progress dejemoslo ahi" (PEN-20; nombres y URL local omitidos por GEN-02).
+
 - **2026-12-09:** "hay un atributo required q no me permite guardar y dejar en seleccionar responsable com si hubiera regresado a lo anterior" (PEN-15; ver §29).
 
 - **2026-12-09:** "no hay opcion de editar responsables" (vínculo ya confirmado; PEN-15, ver §28).
@@ -287,5 +291,19 @@ Cuando llega un pedido nuevo:
 
 ### §29 Dejar responsable sin vincular (PEN-15)
 
-- [~] Permitir que el superusuario quite la cuenta de un vínculo confirmado y vuelva a estado pendiente, sin borrar el registro.
-- [ ] Comprobar permisos, resolución y recorrido en navegador.
+- [x] Permitir que el superusuario quite la cuenta de un vínculo confirmado y vuelva a estado pendiente, sin borrar el registro.
+- [x] `pnpm lint`, `pnpm build`, Django check y 5 pruebas de hojas pasaron.
+- [ ] Comprobar el recorrido en navegador.
+
+### §30 Revisión y estado de Smartsheet (PEN-20)
+
+- [x] Separar la bandeja de enviados de la consulta de listas en progreso y permitir comentarios del revisor desde el inicio.
+- [x] Implementar transiciones de estado en Smartsheet al enviar y devolver: `2. Design Needs QC` y `2. Design Process`, confirmados por el usuario (ADR-19).
+- [x] Verificar permisos, fallas y transiciones mediante pruebas simuladas.
+- [ ] Validar el recorrido en navegador y los permisos de escritura de la cuenta de Smartsheet.
+
+### §31 Vista previa de imágenes (PEN-21)
+
+- [x] Mostrar la primera imagen de cada tarea y ofrecer descarga de todos los archivos.
+- [x] Verificar permisos, formato y descarga con pruebas de backend; lint y compilación del frontend.
+- [ ] Validar la visualización en navegador.

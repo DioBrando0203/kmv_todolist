@@ -58,6 +58,18 @@ class JobApiTests(TestCase):
         unresolved = [person["name"] for person in job["assignees"] if person["user_id"] is None]
         self.assertEqual(unresolved, ["Persona Tres"])
 
+    def test_submitted_job_remains_visible_when_source_needs_qc(self):
+        template = published_template(self.admin)
+        from qc_templates.models import TemplateAssignment
+        TemplateAssignment.objects.create(template=template)
+        checklist = checklist_services.start_checklist(self.designer, SHEET_ID, "2", template.id)
+        Checklist.objects.filter(pk=checklist.pk).update(status=Checklist.Status.SUBMITTED)
+        cache.clear()
+        self.get_rows.return_value = [make_row(2, project="KMV-TEST-0002", contacts=["persona1"], status="2. Design Needs QC")]
+        self.assertEqual(self.row_ids(self.designer, "?qc=sent"), ["2"])
+        self.client.force_login(self.designer)
+        self.assertEqual(self.client.get(f"/api/jobs/{SHEET_ID}/2").status_code, 200)
+
     def test_designer_views_by_checklist_state(self):  # SPEC-06 CA-09
         template = published_template(self.admin)
         from qc_templates.models import TemplateAssignment

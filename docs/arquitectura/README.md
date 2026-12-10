@@ -7,7 +7,7 @@ Estado 2026-12-08 (existente): Django expone sesión, trabajos, plantillas, chec
 - AR-01 Un solo backend Django sirve tres cosas: la API (`/api/`, Django Ninja), el admin (`/admin/`) y, en el despliegue, el build de React. Todo en el mismo origen (ADR-06).
 - AR-02 PostgreSQL guarda el estado local: usuarios, vínculos de responsables, plantillas, checklists, evidencia (metadatos) e historial. Los archivos de evidencia van a una carpeta del equipo (`MEDIA_ROOT`), fuera del repositorio.
 - AR-03 El frontend React sólo muestra y pide; toda regla de negocio y todo permiso se decide en el backend (DJ-05, FE-04).
-- AR-09 Django consulta la API oficial de Smartsheet en modo de sólo lectura. Usa IDs de hoja y columna configurados, pagina las filas y transforma contactos o nombres según SPEC-06. Los endpoints de `permisos_smartsheet`, `gis_permisos` y Railway quedan fuera de esta integración (ADR-13).
+- AR-09 Django consulta la API oficial de Smartsheet y sólo escribe el estado configurado al enviar o devolver QC (ADR-19). Usa IDs de hoja y columna configurados, pagina las filas y transforma contactos o nombres según SPEC-06. Los endpoints de `permisos_smartsheet`, `gis_permisos` y Railway quedan fuera de esta integración (ADR-13).
 
 ## Carpetas (existente)
 
@@ -23,7 +23,7 @@ kmv_todolist/
     audit/           eventos del historial
     qc_templates/    plantillas, versiones, secciones e ítems; comando import_template
     jobs/            hojas habilitadas, vínculos de responsables, consulta de trabajos
-      smartsheet/    cliente HTTP de sólo lectura y lectura de celdas
+      smartsheet/    cliente HTTP y lectura de celdas; escritura acotada del estado
     checklists/      checklist, ítems, evidencia, revisión, propuestas, historial y señales
   frontend/
     src/             capas app, api, features, ui, styles, i18n y lib (ver frontend.md)
@@ -61,7 +61,7 @@ Revisado contra el código el 2026-12-08. Código: `jobs/services.py` (caché y 
 - AR-13 Sólo lo necesario: se piden las columnas configuradas (`columnIds`), con contactos (`include=objectValue`), en páginas de 500 filas.
 - AR-14 Conexión reutilizada entre las páginas de una misma descarga (`httpx.Client`). El catálogo y las columnas abren una conexión por llamada.
 - AR-15 Reintentos con espera creciente: hasta 3 intentos, con pausas de 2 y 4 s, sólo ante 429, 5xx o errores de red. Límite de 30 s por intento.
-- AR-16 Filtro barato primero: las filas fuera de "2. Design Process" se descartan antes de resolver responsables.
+- AR-16 Filtro barato primero: las filas fuera de "2. Design Process" y "2. Design Needs QC" se descartan antes de resolver responsables.
 - AR-17 Detalle de una fila: si la hoja no está en caché, `get_job` pide sólo esa fila con `rowIds`.
 - AR-18 Respuesta parcial: si una hoja falla, se devuelven las demás y su nombre va en `unavailable_sheets`.
 - AR-19 Caché de metadatos: el catálogo de hojas y las columnas de cada hoja se guardan 120 s.
@@ -96,8 +96,8 @@ Prefijo `/api/`. El contrato vigente se publica en `/api/docs` y `/api/openapi.j
 - Sesión: `GET /api/auth/csrf`, `POST /api/auth/login`, `POST /api/auth/logout` y `GET /api/auth/me` (SPEC-01).
 - Plantillas: `GET /api/templates`, `GET /api/templates/{id}/current`, `POST /api/templates`, `POST /api/templates/{id}/draft` y edición y publicación bajo `/api/templates/drafts/{version_id}` (SPEC-02).
 - Trabajos: `GET /api/jobs/page` (listado paginado con filtros, entre ellos `qc=open|sent|returned`), `GET /api/jobs` (listado anterior, sin paginación) y `GET /api/jobs/{sheet_id}/{row_id}` (detalle) (SPEC-06).
-- Checklist: `POST /api/checklists`, `GET /api/checklists/{id}`, `PATCH /api/checklists/{id}/items/{item_id}`, `POST /api/checklists/{id}/items`, `POST /api/checklists/{id}/items/{item_id}/evidence`, `GET /api/checklists/{id}/evidence/{evidence_id}/file` y `POST /api/checklists/{id}/evidence/{evidence_id}/withdraw` (SPEC-03). El endpoint de evidencia recibe los comentarios y archivos del diseñador y, mientras el checklist está enviado, las respuestas del revisor de QC (PEN-18). La pantalla ya no usa el de retiro.
-- Revisión: `POST /api/checklists/{id}/submit`, `POST /api/checklists/{id}/review`, `GET /api/review/inbox` y `/inbox/page`, `GET /api/proposals`, `POST /api/proposals/{id}/promote` y `/reject` (SPEC-04).
+- Checklist: `POST /api/checklists`, `GET /api/checklists/{id}`, `PATCH /api/checklists/{id}/items/{item_id}`, `POST /api/checklists/{id}/items`, `POST /api/checklists/{id}/items/{item_id}/evidence`, `GET /api/checklists/{id}/evidence/{evidence_id}/file`, `/preview` y `POST /api/checklists/{id}/evidence/{evidence_id}/withdraw` (SPEC-03). El endpoint de evidencia recibe los comentarios y archivos del diseñador y, mientras el checklist está iniciado, devuelto o enviado, las respuestas del revisor de QC (PEN-18). La pantalla ya no usa el de retiro.
+- Revisión: `POST /api/checklists/{id}/submit`, `POST /api/checklists/{id}/review`, `GET /api/review/inbox`, `/inbox/page` y `/in-progress/page`, `GET /api/proposals`, `POST /api/proposals/{id}/promote` y `/reject` (SPEC-04).
 - Historial y señales: `GET /api/checklists/{id}/history` y `/history/page`, `GET /api/checklists/{id}/signals` y `POST /api/checklists/{id}/items/{item_id}/verify` (SPEC-05).
 - Usuarios: `/api/users` para el panel de cuentas del superusuario (SPEC-01).
 - Hojas y responsables: `/api/source-sheets` con catálogo, configuración de columnas, búsqueda de responsables, vínculos, resumen y carga por persona (SPEC-08).

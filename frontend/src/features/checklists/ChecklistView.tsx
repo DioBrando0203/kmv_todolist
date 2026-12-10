@@ -5,6 +5,7 @@
 //  - El diseñador agrega tareas y envía; el revisor de QC responde, verifica y decide.
 // ============================================================================
 import { ArrowDown, ArrowUp } from 'lucide-react'
+import { useSearchParams } from 'react-router'
 import { routes } from '../../lib/routes'
 import type { Session } from '../../api/types'
 import { QueryState } from '../../ui/QueryState'
@@ -30,6 +31,7 @@ export function ChecklistView({ id, session, onExpired, review = false }: {
   onExpired: () => void
   review?: boolean
 }) {
+  const [params] = useSearchParams()
   const path = '/checklists/' + id
   const { result, retry } = useChecklist(path, onExpired)
   const action = useChecklistAction(onExpired, retry)
@@ -37,7 +39,9 @@ export function ChecklistView({ id, session, onExpired, review = false }: {
   if (!checklist) return <QueryState error={result?.error} retry={retry} />
   const isOwner = session.id === checklist.owner_id
   const editable = !review && isOwner && ['in_progress', 'returned'].includes(checklist.status)
-  const canReview = review && !isOwner && session.roles.includes('reviewer') && checklist.status === 'submitted'
+  const isReviewer = review && !isOwner && session.roles.includes('reviewer')
+  const canComment = isReviewer && ['in_progress', 'returned', 'submitted'].includes(checklist.status)
+  const canReview = isReviewer && checklist.status === 'submitted'
   const resolved = checklist.items.filter((item) => item.status !== 'pending').length
   const items = checklist.items
   function move(index: number, offset: number) {
@@ -49,7 +53,7 @@ export function ChecklistView({ id, session, onExpired, review = false }: {
   const props = { path, onExpired, onSaved: retry }
 
   return <div className="space-y-6">
-    {review && <BackLink to={routes.review} label={checklistText.backToReview} />}
+    {review && <BackLink to={params.get('from') === 'progress' ? routes.review + '?view=progress' : routes.review} label={checklistText.backToReview} />}
     <Card>
       <CardHeader>
         <CardTitle><h2 className="text-lg font-semibold">
@@ -75,7 +79,7 @@ export function ChecklistView({ id, session, onExpired, review = false }: {
     </section>}
     <Card className="gap-0 py-0">
       <ul className="divide-y">{items.map((item, index) => <li key={item.id}>
-        <TaskCard item={item} ownerId={checklist.owner_id} editable={editable} canVerify={canReview} {...props} />
+        <TaskCard item={item} ownerId={checklist.owner_id} editable={editable} canComment={canComment} canVerify={canReview} {...props} />
         {editable && <div className="flex justify-end gap-1 px-4 pb-2">
           <Button size="icon" variant="ghost" aria-label={checklistText.moveUp + ': ' + item.text} disabled={action.pending || index === 0} onClick={() => move(index, -1)}><ArrowUp aria-hidden /></Button>
           <Button size="icon" variant="ghost" aria-label={checklistText.moveDown + ': ' + item.text} disabled={action.pending || index === items.length - 1} onClick={() => move(index, 1)}><ArrowDown aria-hidden /></Button>

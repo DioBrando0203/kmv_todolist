@@ -20,15 +20,55 @@ class ReviewTests(ChecklistTestMixin, TestCase):
         checklist = self.start()
         self.assertEqual(review.submit(self.designer, checklist.id).status, "submitted")
 
+    def test_sync_failure_does_not_submit_or_add_to_inbox(self):
+        from common.errors import ApiError
+
+        checklist = self.start()
+        self.sync_status.side_effect = ApiError(503, "SOURCE_STATUS_UNCONFIRMED", "Not confirmed")
+        self.assertApiError("SOURCE_STATUS_UNCONFIRMED", review.submit, self.designer, checklist.id)
+        checklist.refresh_from_db()
+        self.assertEqual(checklist.status, "in_progress")
+        self.assertEqual(list(review.inbox(self.reviewer)), [])
+
+    def test_return_sync_failure_preserves_submitted_review(self):
+        from common.errors import ApiError
+
+        checklist = self.start()
+        review.submit(self.designer, checklist.id)
+        self.sync_status.side_effect = ApiError(503, "SOURCE_STATUS_UNCONFIRMED", "Not confirmed")
+        self.assertApiError("SOURCE_STATUS_UNCONFIRMED", review.decide, self.reviewer, checklist.id, "returned", "Synthetic note")
+        checklist.refresh_from_db()
+        self.assertEqual(checklist.status, "submitted")
+        self.assertFalse(Review.objects.filter(checklist=checklist).exists())
+
     def test_reviewer_replies_while_in_review(self):  # CA-08, PEN-18
         checklist = self.ready_checklist()
         args = (checklist.id, checklist.items.first().id, "note")
-        reply_early = (services.add_evidence, self.reviewer, *args)
-        self.assertApiError("CHECKLIST_NOT_SUBMITTED", *reply_early, note="Synthetic reply")
+        early_reply = services.add_evidence(self.reviewer, *args, note="Synthetic early reply")
+        self.assertEqual(early_reply.uploaded_by, self.reviewer)
+        self.client.force_login(self.designer)
+        detail = self.client.get(f"/api/checklists/{checklist.id}").json()
+        self.assertEqual(detail["items"][0]["evidence"][0]["note"], "Synthetic early reply")
         review.submit(self.designer, checklist.id)
         reply = services.add_evidence(self.reviewer, *args, note="Synthetic reply")
         self.assertEqual(reply.uploaded_by, self.reviewer)
         self.assertApiError("CHECKLIST_LOCKED", services.add_evidence, self.designer, *args, note="Synthetic note")
+
+    def test_in_progress_stays_out_of_inbox_and_is_available_to_reviewers(self):
+        checklist = self.start()
+        self.client.force_login(self.reviewer)
+        inbox = self.client.get("/api/review/inbox/page").json()
+        progress = self.client.get("/api/review/in-progress/page").json()
+        self.assertEqual(inbox["items"], [])
+        self.assertEqual([item["id"] for item in progress["items"]], [checklist.id])
+        self.assertEqual(self.client.get(f"/api/checklists/{checklist.id}").status_code, 200)
+        self.assertEqual(self.client.post(f"/api/checklists/{checklist.id}/review", {"decision": "approved"}, content_type="application/json").status_code, 409)
+        self.client.force_login(self.designer)
+        self.assertEqual(self.client.get("/api/review/in-progress/page").status_code, 403)
+        review.submit(self.designer, checklist.id)
+        self.client.force_login(self.reviewer)
+        self.assertEqual(self.client.get("/api/review/in-progress/page").json()["items"], [])
+        self.assertEqual([item["id"] for item in self.client.get("/api/review/inbox/page").json()["items"]], [checklist.id])
 
     def test_reviewer_cannot_review_own_checklist(self):  # CA-02, DA-07
         self.designer.groups.add(Group.objects.get(name=REVIEWER))

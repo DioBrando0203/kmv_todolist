@@ -132,3 +132,12 @@ Fecha: 2026-12-09. Estado: aceptada por pedido del usuario. Modifica la parte si
 Contexto: el usuario pide adaptar el modo oscuro de shadcn a los colores de KMV.
 Decisión: usar la clase `.dark` y los tokens semánticos existentes de shadcn en `tokens.css`, con acento naranja y superficies neutras. Permitir alternar desde la sesión y el inicio de sesión; guardar sólo la preferencia visual en el navegador y usar el tema del sistema si no existe preferencia.
 Consecuencias: no se agregan dependencias. El modo oscuro se debe validar junto con el claro, también en móvil y con teclado. No se almacenan datos de sesión ni de trabajos (FE-11).
+
+## ADR-19 Estado de revisión en Smartsheet
+
+Fecha: 2026-12-10. Estado: aceptada por pedido expreso del usuario; amplía ADR-13, que establecía sólo lectura.
+Contexto: enviar a QC y devolver a diseño deben reflejarse en Project Status de la fila correspondiente.
+Decisión: permitir exclusivamente la escritura de esa celda en la hoja y fila vinculadas: `2. Design Process` a `2. Design Needs QC` al enviar, y el camino inverso al devolver. El revisor puede comentar listas en progreso, pero la bandeja muestra sólo listas enviadas.
+Consecuencias: el token debe tener permiso de edición de la celda; ante errores o confirmación incierta no se debe fingir éxito. Deben verificarse permisos, fallas, caché y consistencia entre PostgreSQL y Smartsheet. No se permite escribir otros campos.
+
+Smartsheet y PostgreSQL no comparten una transacción: si falla PostgreSQL después de confirmar el cambio remoto, reintentar la misma acción permite completar el estado local. La prueba operativa debe contemplar esta recuperación.

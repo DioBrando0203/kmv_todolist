@@ -16,7 +16,7 @@ class SmartsheetError(Exception):
 
 
 def _get(path: str, params: dict | None = None, *, transport=None) -> dict:
-    """The only HTTP call to Smartsheet. Read-only by design: always GET (SPEC-06 CA-06)."""
+    """Read from Smartsheet with bounded retries."""
     token = settings.SMARTSHEET_ACCESS_TOKEN
     if not token:
         logger.error("SMARTSHEET_ACCESS_TOKEN is missing in backend/.env")
@@ -39,6 +39,22 @@ def _get(path: str, params: dict | None = None, *, transport=None) -> dict:
             break
     logger.warning("Smartsheet GET %s failed after %d attempt(s): %s", path, attempt + 1, problem)
     raise SmartsheetError(f"GET {path} failed: {problem}")
+
+
+def update_status(sheet_id: str, row_id: str, column_id: str, value: str) -> None:
+    """Write only the configured status cell; never retry an ambiguous write (ADR-19)."""
+    token = settings.SMARTSHEET_ACCESS_TOKEN
+    if not token:
+        raise SmartsheetError("SMARTSHEET_ACCESS_TOKEN is missing in backend/.env")
+    payload = [{"id": int(row_id), "cells": [{"columnId": int(column_id), "value": value}]}]
+    try:
+        response = httpx.put(f"{settings.SMARTSHEET_API_URL}/sheets/{sheet_id}/rows",
+                             headers={"Authorization": f"Bearer {token}"}, json=payload, timeout=30)
+    except httpx.HTTPError as error:
+        raise SmartsheetError("Smartsheet status update was not confirmed.") from error
+    if response.status_code != 200:
+        logger.warning("Smartsheet status update failed with HTTP %s", response.status_code)
+        raise SmartsheetError("Smartsheet status update failed.")
 
 
 def list_sheets() -> list[dict]:

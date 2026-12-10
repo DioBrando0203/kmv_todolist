@@ -68,4 +68,4 @@ Superusuario:
 
 - El sistema no puede probar que una prueba de calidad se hizo. Reduce la posibilidad de marcar sin hacer mediante comentarios y archivos de prueba, tiempos por ítem, muestreo y revisión humana.
 - Al ser local, si el equipo que lo aloja está apagado nadie puede usarlo; y sin respaldos una falla de disco pierde todo.
-- La consulta a Smartsheet es de sólo lectura. Los cambios que se hagan allí aparecen al actualizar la vista, y la aprobación de QC queda registrada sólo en la app.
+- La consulta a Smartsheet es de lectura; al enviar o devolver QC se actualiza únicamente el estado configurado de la fila (ADR-19). Los cambios que se hagan allí aparecen al actualizar la vista, y la aprobación de QC queda registrada sólo en la app.

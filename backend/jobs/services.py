@@ -1,8 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date
-from threading import Lock
-from weakref import WeakValueDictionary
 
 from django.conf import settings
 from django.core.cache import cache
@@ -12,7 +10,9 @@ from common.errors import ApiError
 from common.pagination import page_of
 
 from .assignees import AssigneeResolver, normalize_name
+from .cache_locks import sheet_lock
 from .models import AssigneeLink, SourceSheet
+from .status_sync import DESIGN, NEEDS_QC
 from .qc import qc_summaries
 from .smartsheet import client
 from .smartsheet.cells import cell_date, cell_people, cell_text, cells_by_column
@@ -34,7 +34,7 @@ class JobRow:
 
     @property
     def is_in_design_process(self) -> bool:
-        return self.status.strip().casefold() == "2. design process"
+        return self.status.strip().casefold() in (DESIGN.casefold(), NEEDS_QC.casefold())
 
     @property
     def user_ids(self) -> set[int]:
@@ -46,19 +46,13 @@ def can_see_all_jobs(user) -> bool:
     return can_manage_project_view(user)
 
 
-_sheet_locks: WeakValueDictionary[str, Lock] = WeakValueDictionary()
-_sheet_locks_guard = Lock()
-
-
 def sheet_rows(sheet: SourceSheet) -> list[dict]:
     """Rows from Smartsheet, cached a short time so each click does not call the API."""
     key = f"smartsheet:{sheet.sheet_id}:{sheet.updated_at.timestamp()}"
     rows = cache.get(key)
     if rows is not None:
         return rows
-    with _sheet_locks_guard:
-        lock = _sheet_locks.setdefault(key, Lock())
-    with lock:
+    with sheet_lock(sheet.sheet_id):
         rows = cache.get(key)
         if rows is None:
             rows = client.get_rows(sheet.sheet_id, sheet.column_ids())
@@ -137,7 +131,7 @@ def list_jobs(user, filters, page_query=None, *, include_qc=True) -> dict:
                     continue
                 for row in rows:
                     status_cell = cells_by_column(row).get(sheet.status_column_id)
-                    if cell_text(status_cell).strip().casefold() != "2. design process":
+                    if cell_text(status_cell).strip().casefold() not in (DESIGN.casefold(), NEEDS_QC.casefold()):
                         continue
                     job = to_job_row(sheet, row, resolver)
                     if (sees_all or user.id in job.user_ids) and _matches(job, filters):

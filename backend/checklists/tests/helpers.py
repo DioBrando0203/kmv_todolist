@@ -40,6 +40,9 @@ class ChecklistTestMixin:
         patcher = patch("jobs.smartsheet.client.get_rows", return_value=[make_row(1, contacts=["persona1"])])
         patcher.start()
         self.addCleanup(patcher.stop)
+        status_patcher = patch('checklists.review.sync_status')
+        self.sync_status = status_patcher.start()
+        self.addCleanup(status_patcher.stop)
 
     def start(self, user=None, template=None):
         template = template or self.template

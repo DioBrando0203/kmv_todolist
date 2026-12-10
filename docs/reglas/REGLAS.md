@@ -8,7 +8,7 @@ Backend (DJ-xx), frontend (FE-xx) y generales (GEN-xx). Una regla se cambia aqu�
 - DJ-02 Archivos Python de 300 líneas como máximo y funciones de 60. Si crece, se divide en módulos con una responsabilidad.
 - DJ-03 Migraciones: todo cambio de modelo pasa por `makemigrations`; se revisa el SQL con `sqlmigrate` antes de `migrate`. Nunca se edita una migración ya aplicada: se corrige con otra nueva.
 - DJ-04 Secretos sólo en `backend/.env`, leídos con `os.environ`. Nunca en `settings.py`, docs, logs, respuestas de la API ni commits.
-- DJ-05 Toda regla (nadie aprueba lo suyo, el revisor sólo responde en checklists enviados, aprobado es de sólo lectura) se valida en el backend aunque el frontend también la muestre.
+- DJ-05 Toda regla (nadie aprueba lo suyo, el revisor responde en checklists iniciados, devueltos o enviados, sin aprobar el suyo, aprobado es de sólo lectura) se valida en el backend aunque el frontend también la muestre.
 - DJ-06 Cada endpoint verifica rol y propiedad: un diseñador sólo accede a sus checklists; el revisor a todos.
 - DJ-07 Toda transición de estado y toda marca de ítem crea un `audit.Event` en la misma transacción (`transaction.atomic`).
 - DJ-08 Fechas con zona: la base guarda UTC (`USE_TZ = True`); se muestran en America/Lima. Usar `django.utils.timezone.now()`, nunca `datetime.now()`.

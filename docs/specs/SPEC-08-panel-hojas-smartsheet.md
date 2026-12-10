@@ -5,7 +5,7 @@ Relacionadas: RQ-16 a RQ-20, PEN-11, PEN-14, PEN-15, DA-08 a DA-10, MD-20, MD-21
 
 ## Alcance
 
-Las cuentas superusuario pueden elegir qué hojas consulta KMV To-Do List, configurar qué columnas leer y relacionar responsables de Smartsheet con usuarios locales. La vista de trabajos permite ver por hoja y por persona qué tiene asignado, en qué estado está y qué trabajos siguen abiertos. La consulta a Smartsheet sigue siendo de sólo lectura.
+Las cuentas superusuario pueden elegir qué hojas consulta KMV To-Do List, configurar qué columnas leer y relacionar responsables de Smartsheet con usuarios locales. La vista de trabajos permite ver por hoja y por persona qué tiene asignado, en qué estado está y qué trabajos siguen abiertos. La configuración consulta Smartsheet; el envío y devolución de QC actualizan únicamente el estado de la fila (ADR-19).
 
 ## Alta y activación de hojas
 

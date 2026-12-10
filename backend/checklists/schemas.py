@@ -1,10 +1,11 @@
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Literal
 
 from django.utils import timezone
 from ninja import Field, Schema
 
-from .services import progress
+from .services import image_content_type, progress
 
 
 def display_name(user) -> str | None:
@@ -45,10 +46,20 @@ class EvidenceOut(Schema):
     url: str
     note: str
     has_file: bool
+    file_name: str
+    is_image: bool
     uploaded_by_id: int
     uploaded_at: datetime
     is_withdrawn: bool
     withdrawn_reason: str
+
+    @staticmethod
+    def resolve_file_name(obj):
+        return Path(obj.file.name).name if obj.file else ""
+
+    @staticmethod
+    def resolve_is_image(obj):
+        return bool(image_content_type(obj))
 
     @staticmethod
     def resolve_has_file(obj):

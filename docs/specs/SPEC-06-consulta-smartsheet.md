@@ -37,7 +37,7 @@ La búsqueda `project` compara el texto, sin distinguir mayúsculas, tanto con e
 - En las hojas anteriores, la documentación del proyecto de permisos describe `Designer1` y `Designer2` como listas de nombres en texto. La prueba de esta variante queda pendiente hasta elegir la hoja productiva (DA-08).
 - El cliente de `permisos_smartsheet` sirve de referencia para pedir sólo las columnas necesarias, extraer correos y reintentar errores transitorios. [Lectura de filas](https://github.com/DioBrando0203/permisos_smartsheet/blob/49dbd86ca8134b440bad3d6c75d6a9aaec29a0fb/backend/app/services/smartsheet/rows.py) · [Lectura de contactos](https://github.com/DioBrando0203/permisos_smartsheet/blob/49dbd86ca8134b440bad3d6c75d6a9aaec29a0fb/backend/app/services/smartsheet/mappers.py#L155) · [Transporte HTTP](https://github.com/DioBrando0203/permisos_smartsheet/blob/49dbd86ca8134b440bad3d6c75d6a9aaec29a0fb/backend/app/services/smartsheet/transport.py)
 
-La lista y el detalle sólo exponen filas cuyo estado de origen es `2. Design Process`, independientemente del rol. La comparación ignora mayúsculas y espacios exteriores. Los administradores (staff y superusuarios de Django) pueden consultar todas las filas habilitadas en ese estado. Las demás cuentas sólo pueden consultar sus propias asignaciones.
+La lista y el detalle sólo exponen filas cuyo estado de origen es `2. Design Process` o `2. Design Needs QC`, independientemente del rol. La comparación ignora mayúsculas y espacios exteriores. Los administradores (staff y superusuarios de Django) pueden consultar todas las filas habilitadas en ese estado. Las demás cuentas sólo pueden consultar sus propias asignaciones.
 
 ## Eficiencia de lectura
 
@@ -60,7 +60,7 @@ La lista y el detalle sólo exponen filas cuyo estado de origen es `2. Design Pr
 - CA-03 Una fila con dos contactos distintos aparece para ambos diseñadores. El mismo responsable repetido en dos columnas cuenta una sola vez.
 - CA-04 Un nombre en texto sin vínculo confirmado o con coincidencias ambiguas aparece como asignación por resolver para el superusuario y no concede acceso al trabajo.
 - CA-05 Dos filas del mismo proyecto con distintos IDs pueden tener checklists distintos. Abrir una fila entrega sólo su checklist local y conserva ambos estados.
-- CA-06 El backend solicita únicamente las columnas configuradas, usa `GET` para cada llamada a Smartsheet y mantiene el token fuera del navegador, logs y respuestas.
+- CA-06 El backend solicita únicamente las columnas configuradas, usa `GET` para consultas y `PUT` exclusivamente para el estado de QC (ADR-19), y mantiene el token fuera del navegador, logs y respuestas.
 - CA-07 Si Smartsheet falla, la interfaz indica la falta de datos de origen y los registros locales de QC se conservan.
 - CA-08 Una fila asignada con otro estado se excluye del listado y devuelve 404 en el detalle. Un filtro de estado distinto devuelve una lista vacía.
 - CA-09 Con `qc=open` el diseñador ve sus trabajos sin checklist o en progreso; al pasar a `submitted` el trabajo sale de esa vista y aparece con `qc=sent`; si vuelve `returned`, aparece con `qc=returned`. Sin `qc` los ve todos.
@@ -68,12 +68,12 @@ La lista y el detalle sólo exponen filas cuyo estado de origen es `2. Design Pr
 ## Plan de implementación
 
 1. Usar como piloto la maestra KMV 2.0 del espacio de pruebas con `Drawing Due Date` como fecha. Las hojas y campos de uso diario se confirman en DA-08.
-2. Integración en la app `jobs` (ADR-15): cliente de sólo lectura en `jobs/smartsheet/`, hojas habilitadas en `SourceSheet`, nombres vinculados en `AssigneeLink` y filtrado, acceso y API en `jobs/services.py` y `jobs/api.py`. Reemplaza al piloto que registraba en `accounts` las correspondencias de nombres que aprueba un superusuario.
+2. Integración en la app `jobs` (ADR-15): cliente en `jobs/smartsheet/` con escritura limitada al estado de QC (ADR-19), hojas habilitadas en `SourceSheet`, nombres vinculados en `AssigneeLink` y filtrado, acceso y API en `jobs/services.py` y `jobs/api.py`. Reemplaza al piloto que registraba en `accounts` las correspondencias de nombres que aprueba un superusuario.
 3. Probar con datos sintéticos contactos simples, múltiples y nombres en texto, permisos, filtros y fallos de la API. Comprobar la lectura de la hoja piloto.
 4. Conectar el listado y el detalle en React y enlazar el checklist local cuando se implemente SPEC-03 (PEN-11 y PEN-06).
 
 ## Hojas de producción habilitadas
 
-- En ambas hojas, las opciones de `Project Status` incluyen `2. Design Process`. La API filtra por ese estado de origen.
+- En ambas hojas, las opciones de `Project Status` incluyen `2. Design Process`. La API filtra por ese estado y `2. Design Needs QC` (ADR-19).
 
 - Crown Castle 2026 y Blue Stream 2026 usan `Tracking Project`, `Project Name`, `Project Status` y `Drawing Due Date`. Los responsables de `Designer1` y `Designer2` se vinculan por nombre mediante `AssigneeLink`, con alcance por hoja.

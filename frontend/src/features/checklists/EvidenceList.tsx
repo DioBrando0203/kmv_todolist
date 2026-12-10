@@ -2,8 +2,7 @@
 //  EvidenceList  ·  Comentarios y archivos de una tarea
 //  - Sin botón de guardar: el comentario se guarda al pulsar Enter o al salir
 //    del campo, y el archivo apenas se elige. Aparecen en la lista al instante.
-//  - El revisor de QC responde con el mismo campo mientras el checklist está en
-//    revisión; lo suyo sale en rojo y con «Respuesta del revisor:» (PEN-18).
+//  - El revisor de QC responde con el mismo campo desde que se inicia el checklist; lo suyo sale en rojo y con «Respuesta del revisor:» (PEN-18).
 // ============================================================================
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Paperclip } from 'lucide-react'
@@ -41,6 +40,7 @@ export function EvidenceList({ entries, path, itemPath, ownerId, canWrite, reply
   const [sending, setSending] = useState<{ text: string; after: number } | null>(null)
   const [uploading, setUploading] = useState('')
   const shown = entries.filter((entry) => !entry.is_withdrawn)
+  const firstImage = shown.find((entry) => entry.is_image)
   const pendingText = sending && shown.length <= sending.after ? sending.text : ''
 
   async function send(event?: FormEvent) {
@@ -83,8 +83,11 @@ export function EvidenceList({ entries, path, itemPath, ownerId, canWrite, reply
           {fromReviewer && <strong className="font-semibold">{checklistText.reviewerReply}</strong>}
           {entry.note && <span className="whitespace-pre-wrap">{entry.note}</span>}
           {link && <a className={linkStyle} href={link} target="_blank" rel="noreferrer">{checklistText.openLink}</a>}
+          {entry.id === firstImage?.id && <img
+            className="mt-2 max-h-80 max-w-full rounded-md object-contain" loading="lazy"
+            src={'/api' + path + '/evidence/' + entry.id + '/preview'} alt={checklistText.imagePreview} />}
           {entry.has_file && <a className={linkStyle} href={'/api' + path + '/evidence/' + entry.id + '/file'}>
-            {checklistText.download}</a>}
+            {checklistText.download}{entry.file_name && ': ' + entry.file_name}</a>}
         </li>
       })}
       {pendingText && <li className={pendingStyle}>{pendingText} · {checklistText.saving}</li>}

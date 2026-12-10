@@ -165,6 +165,36 @@ class ChecklistApiTests(ChecklistTestMixin, TestCase):
         download = self.client.get(f"/api/checklists/{checklist_id}/evidence/{evidence.json()['id']}/file")
         self.assertEqual(b"".join(download.streaming_content), b"synthetic")
 
+    def test_image_preview_is_authenticated_and_documents_download_only(self):
+        checklist = self.start()
+        item = checklist.items.first()
+        self.client.force_login(self.designer)
+        url = f"/api/checklists/{checklist.id}/items/{item.id}/evidence"
+        image = self.client.post(url, {"kind": "file", "file": SimpleUploadedFile("capture.png", b"image")}).json()
+        document = self.client.post(url, {"kind": "file", "file": SimpleUploadedFile("document.pdf", b"pdf")}).json()
+        svg = self.client.post(url, {"kind": "file", "file": SimpleUploadedFile("drawing.svg", b"svg")}).json()
+        self.assertTrue(image["is_image"])
+        self.assertEqual(image["file_name"], "capture.png")
+        self.assertFalse(document["is_image"])
+        self.assertFalse(svg["is_image"])
+        base = f"/api/checklists/{checklist.id}/evidence"
+        preview = self.client.get(f"{base}/{image['id']}/preview")
+        self.assertEqual(preview.status_code, 200)
+        self.assertEqual(preview["Content-Type"], "image/png")
+        self.assertEqual(preview["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(b"".join(preview.streaming_content), b"image")
+        self.assertEqual(self.client.get(f"{base}/{document['id']}/preview").status_code, 404)
+        self.assertEqual(self.client.get(f"{base}/{svg['id']}/preview").status_code, 404)
+        download = self.client.get(f"{base}/{document['id']}/file")
+        self.assertIn("attachment", download["Content-Disposition"])
+        self.client.force_login(self.reviewer)
+        reviewer_preview = self.client.get(f"{base}/{image['id']}/preview")
+        self.assertEqual(reviewer_preview.status_code, 200)
+        self.client.force_login(make_user("persona2", DESIGNER))
+        self.assertEqual(self.client.get(f"{base}/{image['id']}/preview").status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.client.get(f"{base}/{image['id']}/preview").status_code, 401)
+
     def test_trial_template_workflow_reaches_review_inbox(self):  # CA-10
         self.client.force_login(self.designer)
         template = next(

@@ -36,6 +36,11 @@ def review_inbox_page(request, query: Query[PageQuery]):
     return page_of(review.inbox(request.user), query)
 
 
+@inbox_router.get("/in-progress/page", response=InboxPageOut)
+def review_in_progress_page(request, query: Query[PageQuery]):
+    return page_of(review.in_progress(request.user), query)
+
+
 @proposals_router.get("", response=list[ProposalOut])
 def list_proposals(request):
     return review.pending_proposals(request.user)

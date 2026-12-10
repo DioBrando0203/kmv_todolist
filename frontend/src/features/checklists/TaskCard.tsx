@@ -15,11 +15,12 @@ import { Checkbox } from '../../ui/checkbox'
 import { EvidenceList } from './EvidenceList'
 import { useChecklistAction } from './queries'
 
-export function TaskCard({ item, path, ownerId, editable, canVerify, onExpired, onSaved }: {
+export function TaskCard({ item, path, ownerId, editable, canComment, canVerify, onExpired, onSaved }: {
   item: ChecklistItem
   path: string
   ownerId: number
   editable: boolean
+  canComment: boolean
   canVerify: boolean
   onExpired: () => void
   onSaved: () => void
@@ -53,7 +54,7 @@ export function TaskCard({ item, path, ownerId, editable, canVerify, onExpired, 
     </div>
     <div className="pl-8">
       <EvidenceList entries={item.evidence} path={path} itemPath={itemPath} ownerId={ownerId}
-        canWrite={editable || canVerify} reply={canVerify} onExpired={onExpired} onSaved={onSaved} />
+        canWrite={editable || canComment} reply={canComment} onExpired={onExpired} onSaved={onSaved} />
     </div>
     {action.error && <p role="alert" className="pl-8 text-sm text-destructive">{action.error}</p>}
   </div>

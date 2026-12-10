@@ -45,6 +45,13 @@ class ClientTests(SimpleTestCase):
         self.assertIn("HTTP 503", logs.output[0])
         self.assertNotIn("test-token", logs.output[0])  # CA-06: never in logs
 
+    @patch("jobs.smartsheet.client.httpx.put")
+    def test_update_status_sends_only_the_target_cell(self, http_put):
+        http_put.return_value = fake_response({})
+        client.update_status("1001", "2", "13", "2. Design Needs QC")
+        self.assertEqual(http_put.call_count, 1)
+        self.assertEqual(http_put.call_args.kwargs["json"], [{"id": 2, "cells": [{"columnId": 13, "value": "2. Design Needs QC"}]}])
+
     @override_settings(SMARTSHEET_ACCESS_TOKEN="")
     def test_missing_token(self):
         with self.assertLogs("jobs.smartsheet.client", "ERROR"), self.assertRaises(client.SmartsheetError):

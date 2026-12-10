@@ -14,7 +14,7 @@ export function refreshAfterMutation(cache: QueryClient, path: string) {
   if (path === '/checklists' || path.startsWith('/checklists/')) {
     const checklist = path.split('/').slice(0, 3).join('/')
     if (/^\/checklists\/\d+\/(items|evidence)(\/|$)/.test(path)) return refreshResources(cache, [checklist])
-    return refreshResources(cache, [checklist, '/jobs', '/review/inbox'])
+    return refreshResources(cache, [checklist, '/jobs', '/review/inbox', '/review/in-progress'])
   }
   if (path === '/templates' || path.startsWith('/templates/')) return refreshResources(cache, ['/templates'])
 }

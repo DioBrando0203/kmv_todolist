@@ -5,6 +5,7 @@ from audit.models import Event
 from audit.services import record_event
 from common.errors import ApiError
 from qc_templates import services as template_services
+from jobs.status_sync import DESIGN, NEEDS_QC, sync_status
 
 from .models import Checklist, ChecklistItem, ItemProposal, Review
 from .permissions import ensure_reviewer, own_checklist
@@ -27,6 +28,7 @@ def submit(user, checklist_id: int) -> Checklist:
     missing = missing_for_submit(checklist)
     if missing:
         raise ApiError(400, "CHECKLIST_NOT_SUBMITTABLE", "Some items are not ready.", {"items": missing})
+    sync_status(checklist.job, DESIGN, NEEDS_QC)
     checklist.status = Checklist.Status.SUBMITTED
     checklist.submitted_at = timezone.now()
     checklist.save()
@@ -43,6 +45,17 @@ def inbox(user):
         .exclude(owner=user)
         .select_related("job", "owner")
         .order_by("submitted_at", "id")
+    )
+
+
+def in_progress(user):
+    """Active designer checklists, separate from the submitted review inbox."""
+    ensure_reviewer(user)
+    return (
+        Checklist.objects.filter(status__in=Checklist.EDITABLE)
+        .exclude(owner=user)
+        .select_related("job", "owner")
+        .order_by("created_at", "id")
     )
 
 
@@ -64,6 +77,8 @@ def decide(user, checklist_id: int, decision: str, comments: str = "") -> Review
     comments = comments.strip()
     if decision == Review.Decision.RETURNED and not comments:
         raise ApiError(400, "REVIEW_COMMENTS_REQUIRED", "Write what the designer must fix.")
+    if decision == Review.Decision.RETURNED:
+        sync_status(checklist.job, NEEDS_QC, DESIGN)
     review = Review.objects.create(
         checklist=checklist, reviewer=user, round=checklist.review_round, decision=decision, comments=comments
     )

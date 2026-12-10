@@ -46,6 +46,14 @@ Prioridad: alta. Estado: código del capítulo 06 del libro aplicado (modelos, a
 
 Prioridad: alta. Estado: backend implementado. La API inicia un checklist por fila, registra ítems y evidencia y devuelve el avance con los trabajos. React muestra la plantilla publicada en el detalle y permite iniciar, marcar tareas con casillas, adjuntar archivos directamente desde las tareas pertinentes y enviar el checklist. El flujo de la plantilla de prueba está cubierto por una prueba de API y se comprobó en Edge con datos simulados. Falta validarlo en el navegador con la plantilla real (PEN-03). Desde PEN-18 la pantalla es una lista simple: casilla, comentario y archivo.
 
+### PEN-21 Imágenes adjuntas en tareas
+
+Prioridad: alta. Estado: implementado; falta validación visual en navegador. La primera imagen se muestra en la tarea y todos los archivos se pueden descargar, con acceso autenticado.
+
+### PEN-20 Revisión anticipada y estado de Smartsheet
+
+Prioridad: alta. Estado: implementado; falta validación operativa con cuentas y permisos reales. El revisor consulta y comenta listas iniciadas en una vista separada; la bandeja principal recibe las enviadas. Enviar y devolver sincroniza Project Status con Smartsheet (ADR-19).
+
 ### PEN-07 Revisión de QC
 
 Prioridad: alta. Estado: backend implementado. La API cubre envío, bandeja, aprobación, devolución y propuestas. React ofrece la bandeja, aprobación y devolución. Falta la validación operativa.
@@ -64,7 +72,7 @@ Prioridad: alta antes del uso real. Estado: sin empezar. Guía: capítulos 01 (u
 - Usuario de PostgreSQL propio para la app (hoy se usa `postgres`, superusuario del servidor).
 - Nueva `DJANGO_SECRET_KEY` y nueva contraseña de la base: las actuales se compartieron en una conversación.
 - `DJANGO_DEBUG` apagado y `ALLOWED_HOSTS` con el nombre o IP del equipo.
-- Configurar un token propio para la app, asociado a una cuenta con acceso de lectura a las hojas habilitadas (ADR-13).
+- Configurar un token propio para la app, asociado a una cuenta con acceso de lectura y permiso para editar el estado de las hojas habilitadas (ADR-19).
 
 ### PEN-11 Frontend
 

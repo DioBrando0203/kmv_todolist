@@ -1,6 +1,8 @@
 from django.http import FileResponse
 from ninja import File, Form, Router, UploadedFile
 
+from common.errors import ApiError
+
 from . import services
 from .schemas import AddItemIn, ChecklistOut, EvidenceOut, ItemOut, MarkIn, OrderIn, StartIn, WithdrawIn
 
@@ -62,3 +64,14 @@ def withdraw_evidence(request, checklist_id: int, evidence_id: int, payload: Wit
 def evidence_file(request, checklist_id: int, evidence_id: int):
     evidence = services.evidence_file(request.user, checklist_id, evidence_id)
     return FileResponse(evidence.file.open("rb"), as_attachment=True, filename=evidence.file.name.rsplit("/", 1)[-1])
+
+
+@router.get("/{checklist_id}/evidence/{evidence_id}/preview")
+def evidence_preview(request, checklist_id: int, evidence_id: int):
+    evidence = services.evidence_file(request.user, checklist_id, evidence_id)
+    content_type = services.image_content_type(evidence)
+    if not content_type:
+        raise ApiError(404, "EVIDENCE_NOT_FOUND", "Image not found.")
+    response = FileResponse(evidence.file.open("rb"), content_type=content_type)
+    response["X-Content-Type-Options"] = "nosniff"
+    return response

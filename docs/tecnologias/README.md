@@ -7,7 +7,7 @@
 - django-ninja 1.8.0: API con esquemas tipados, routers por app (ADR-05).
 - psycopg 3.3.9 (con `psycopg-binary`): conexión a PostgreSQL (ADR-04).
 - python-dotenv 1.2.4: carga `backend/.env` (ADR-12).
-- httpx 0.29.0: cliente HTTP de sólo lectura hacia Smartsheet (`jobs/smartsheet/`).
+- httpx 0.29.0: cliente HTTP hacia Smartsheet, con escritura del estado acotada por ADR-19 (`jobs/smartsheet/`).
 - PostgreSQL en el equipo de la oficina (el libro se probó con la versión 17).
 
 El resto de `requirements.txt` son dependencias de esas librerías (pydantic, anyio, sqlparse, tzdata...).

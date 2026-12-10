@@ -24,7 +24,7 @@ export const appText = {
   templates: 'Plantillas',
   administration: 'Administración',
   users: 'Usuarios',
-  sheets: 'Hojas',
+  sheets: 'Hojas        ',
   loggingOut: 'Saliendo…',
   logout: 'Cerrar sesión',
   retry: 'Reintentar',

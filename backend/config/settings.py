@@ -125,7 +125,7 @@ MAILERS = {
 }
 
 
-# Smartsheet (SPEC-06): read-only access with a backend token
+# Smartsheet (ADR-19): read access and limited status updates
 SMARTSHEET_ACCESS_TOKEN = os.environ.get("SMARTSHEET_ACCESS_TOKEN", "")
 SMARTSHEET_API_URL = "https://api.smartsheet.com/2.0"
 SMARTSHEET_CACHE_SECONDS = int(os.environ.get("SMARTSHEET_CACHE_SECONDS", "120"))

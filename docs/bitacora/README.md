@@ -579,3 +579,24 @@ Estado: parcial
 Cambios: acción de edición y endpoint para cambiar la cuenta de un vínculo confirmado; sólo superusuario, hoja habilitada y usuario elegible. La consulta posterior de proyectos usa la correspondencia nueva; los checklists existentes no se modifican. SPEC-08 actualizada.
 Evidencia: `pnpm lint`, `pnpm build`, `manage.py check`, `makemigrations --check --dry-run` y 101 pruebas de Django pasaron; cuatro pruebas de hojas se repitieron con caché limpia y pasaron.
 Notas: falta validar el recorrido en navegador.
+
+## 2026-12-10 15:34 -05:00 Responsable sin cuenta (PEN-15)
+
+Estado: parcial
+Cambios: un superusuario puede dejar vacía una correspondencia confirmada, que vuelve a pendiente; se conserva el registro y se puede confirmar otra vez.
+Evidencia: `pnpm lint`, `pnpm build`, Django check y cinco pruebas de hojas correctos.
+Notas: falta comprobar el recorrido en navegador. Pueden seguir aplicándose correspondencias más generales si existen.
+
+## 2026-12-10 15:41 -05:00 Revisión anticipada y estado en Smartsheet (PEN-20)
+
+Estado: implementado; falta validación operativa.
+Cambios: bandeja de enviados y vista separada de listas en progreso; comentarios y archivos del revisor desde el inicio. Al enviar o devolver se sincroniza solamente la celda de estado configurada (ADR-19), se confirma el valor y se invalida la caché. Las decisiones siguen impidiendo la autorrevisión.
+Evidencia: `pnpm lint`, `pnpm build`, Django check, revisión de migraciones y 113 pruebas de Django correctos; Smartsheet simulado sin escrituras reales.
+Notas: falta comprobar el recorrido en navegador, los permisos de edición del token y la recuperación ante una falla entre Smartsheet y PostgreSQL.
+
+## 2026-12-10 16:09 -05:00 Vista previa de imágenes (PEN-21)
+
+Estado: implementado; falta revisión visual en navegador.
+Cambios: se muestra la primera imagen de cada tarea mediante un endpoint autenticado; los archivos conservan descargas identificadas por nombre. PDF y formatos sin vista previa se descargan. SPEC-03 y arquitectura actualizadas.
+Evidencia: Django check, migraciones, 114 pruebas generales y prueba dirigida de permisos y formatos correctas; `pnpm lint` y `pnpm build` correctos. La búsqueda de reglas detectó el archivo preexistente `ui/sidebar.tsx` con más de 200 líneas.
+Notas: no se verificó en navegador ni con adjuntos reales.

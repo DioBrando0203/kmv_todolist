@@ -11,7 +11,7 @@ Si el usuario pregunta qué sigue o qué falta: leer `docs/roadmap/README.md` (P
 ## Requisitos permanentes
 
 - Proyecto aparte y local: Django y PostgreSQL corren en un equipo Windows de la oficina (ADR-01). La consulta de los trabajos requiere conexión directa a Smartsheet y usa los endpoints del To-Do List (ADR-13).
-- Smartsheet es la fuente de verdad de proyectos y asignaciones. Se consulta sólo en lectura. El checklist de QC se guarda en PostgreSQL y se enlaza al trabajo por ID de hoja y fila (ADR-13, SPEC-06).
+- Smartsheet es la fuente de verdad de proyectos y asignaciones. Se consulta en lectura y se permite escribir exclusivamente el estado de la fila al enviar o devolver QC (ADR-19). El checklist de QC se guarda en PostgreSQL y se enlaza al trabajo por ID de hoja y fila (ADR-13, SPEC-06).
 - Ningún diseñador aprueba su propio trabajo (RQ-09).
 - Una plantilla publicada no cambia los checklists ya iniciados: cada checklist guarda su copia (ADR-09).
 - El historial no se edita ni se borra (ADR-10).

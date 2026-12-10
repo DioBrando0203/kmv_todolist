@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
@@ -209,3 +211,15 @@ def evidence_file(user, checklist_id: int, evidence_id: int) -> Evidence:
     if evidence is None:
         raise ApiError(404, "EVIDENCE_NOT_FOUND", "Evidence file not found.")
     return evidence
+
+
+IMAGE_CONTENT_TYPES = {
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+    ".gif": "image/gif", ".webp": "image/webp", ".bmp": "image/bmp", ".avif": "image/avif",
+}
+
+
+def image_content_type(evidence: Evidence) -> str | None:
+    if not evidence.file or evidence.is_withdrawn:
+        return None
+    return IMAGE_CONTENT_TYPES.get(Path(evidence.file.name).suffix.lower())
