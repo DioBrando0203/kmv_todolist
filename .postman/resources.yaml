@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: 6ff5afd4-f76c-40df-84b6-c2e03cc7c3aa
+
+localResources:
+  collections:
+    - ../docs/calidad/kmv-todolist.postman_collection.json

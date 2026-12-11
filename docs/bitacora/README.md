@@ -607,3 +607,14 @@ Estado: implementado; falta validar en el equipo destino.
 Cambios: migración y comando opcionales para importar una copia local ignorada por Git de cuentas, hojas y vínculos confirmados. No incluye contraseñas ni sobrescribe registros existentes; instrucciones en despliegue y SPEC-08.
 Evidencia: snapshot validado sin campos de contraseña; Django check, migraciones, 116 pruebas generales y dos pruebas dirigidas con datos sintéticos correctas; `pnpm lint` y `pnpm build` correctos.
 Notas: la copia debe trasladarse por separado. Las cuentas nuevas requieren contraseña; falta probar en la otra PC.
+
+## 2026-12-11 - Evaluación de uso local y API de Smartsheet
+
+Estado: revisión de código y documentación oficial, sin pruebas de carga ni cambios de aplicación.
+Hallazgos: token compartido, caché y candados por proceso, tres solicitudes habituales al enviar o devolver QC y reintentos de lectura ante 429. La cantidad real de peticiones y usuarios simultáneos no se ha medido. La configuración de desarrollo no habilita por sí sola el acceso desde otros equipos; instalaciones separadas tendrían datos locales separados. PEN-17 y PEN-20 siguen pendientes de validación operativa.
+Fuente: https://developers.smartsheet.com/api/smartsheet/guides/advanced-topics/scalability-options
+
+## 2026-12-11 - Acceso de Postman
+
+Estado: cuenta local existente verificada; sin cambiar contraseñas ni la colección.
+Evidencia: CSRF, inicio de sesión, sesión autenticada y cierre correctos con el cliente de Django. La cuenta es superusuaria y no tiene roles de diseñador o revisor. Las credenciales no se guardaron en la colección.

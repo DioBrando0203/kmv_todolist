@@ -12,6 +12,10 @@ Cuando llega un pedido nuevo:
 
 ## Pedidos, tal como llegaron
 
+- **2026-12-11:** Prueba de la API con Postman y cuenta local solicitada (credenciales omitidas).
+
+- **2026-12-11:** "El proyecto esta bien, pero evalua tendriamos problemas con smartsheet el uso de apis ? su consumo y nuestros usuarios de forma local?" (evaluación; PEN-17 y PEN-20).
+
 - **2026-12-10:** "agrega en la migracion los usuarios y hojas q se han vinculado para probar en otra pc actualmente" (PEN-22).
 
 - **2026-12-10:** "el proyecto debe poder leer imagenes dentro de la pantalla, y cuando es un pdf y otro archivo simplemente descargar archivo, pero si es una imagen mostrarla si son varias , ya seria mostrar la primera y boton de descargar xq hay mas" (PEN-21).
